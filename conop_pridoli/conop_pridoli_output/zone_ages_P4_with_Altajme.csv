@@ -1,0 +1,50 @@
+"scheme","zone","zone_full","base_Ma","base_median_Ma","base_pm2s_kyr","top_Ma","duration_kyr","duration_median_kyr","duration_pm2s_kyr","gts2020_base_Ma","gts2020_duration_kyr","shift_kyr"
+"stage","Gorstian","Gorstian",426.626,426.626,607,425.531,1094,1084,337,426.74,1730,-114
+"stage","Ludfordian","Ludfordian",425.531,425.531,740,422.762,2769,2780,655,425.01,2280,521
+"stage","Pridoli","Pridoli",422.762,422.762,528,418.501,4261,4262,329,422.73,3730,32
+"stage","Lochkovian","Lochkovian",418.501,418.501,571,412.096,6405,6412,1638,419,6600,-499
+"graptolite","nilssoni","Neodiversograptus nilssoni",426.626,426.626,607,426.188,438,408,446,426.74,200,-114
+"graptolite","scanicus","Lobograptus scanicus",426.188,426.188,801,425.531,657,669,372,426.54,1530,-352
+"graptolite","leintwardinensis","Saetograptus leintwardinensis",425.531,425.531,740,424.964,567,527,365,425.01,760,521
+"graptolite","Bohemograptus","Bohemograptus",424.964,424.964,646,424.4,565,559,457,424.25,610,714
+"graptolite","kozlowskii-podoliensis","Neocolonograptus kozlowskii - Polonograptus podoliensis",424.4,424.4,517,423.983,417,414,136,423.64,500,760
+"graptolite","formosus","Formosograptus formosus",423.983,423.983,514,422.762,1220,1226,257,423.14,410,843
+"graptolite","parultimus-ultimus","Neocolonograptus parultimus - N. ultimus [Storch 2023: Skalograptus parultimus-ultimus]",422.762,422.762,528,422.484,279,265,383,422.73,480,32
+"graptolite","branikensis-lochkovensis","Neocolonograptus branikensis - N. lochkovensis [Storch 2023: Neocolonograptus lochkovensis (incl. pridoliensis Subzone)]",422.484,422.484,712,421.913,571,550,432,422.25,770,234
+"graptolite","bouceki","Monograptus bouceki [Storch 2023: Monograptus bouceki (incl. Slovinograptus beatus Subzone)]",421.913,421.913,791,421.071,842,791,1471,421.48,530,433
+"graptolite","perneri-transgrediens","Monograptus perneri - Neocolonograptus? transgrediens [Storch 2023: Monograptus perneri + Skalograptus transgrediens]",421.071,421.071,1268,418.501,2570,2595,1150,420.95,1950,121
+"conodont","variabilis IZ","Kockelella variabilis variabilis Interval Zone [Cellon (Arts et al. 2024)]",426.116,426.116,672,425.596,519,519,80,426.36,1082,-245
+"conodont","ploeckensis","Ancoradella ploeckensis [Cellon (Arts et al. 2024)]",425.596,425.596,676,425.158,439,439,73,425.278,869,318
+"conodont","siluricus","Polygnathoides siluricus [Cellon (Arts et al. 2024)]",425.158,425.158,673,423.999,1159,1159,544,424.409,1195,748
+"conodont","latialata-snajdri IZ","Pelekysgnathus latialata - Ozarkodina snajdri Interval Zone [Kosov (Arts et al. 2026)]",423.999,423.999,513,423.083,916,925,289,423.215,341,784
+"conodont","crispa","Ozarkodina crispa [Cellon, 405-kyr axis (this study)]",423.083,423.083,521,422.719,364,364,107,422.874,193,209
+"conodont","eosteinhornensis s.l. IZ","'Ozarkodina' eosteinhornensis s.l. Interval Zone [Cellon, 405-kyr axis (this study)]",422.719,422.719,519,421.678,1040,1039,150,422.68,1660,38
+"conodont","Lower detortus","Lower Oulodus elegans detortus [Cellon, 405-kyr axis (this study)]",421.678,421.678,539,419.485,2194,2188,247,421.02,1503,658
+"conodont","Upper detortus","Upper Oulodus elegans detortus [Cellon, 405-kyr axis (this study)]",419.485,419.485,625,418.501,984,989,335,419.517,517,-32
+"conodont","hesperius","Cypricriodus hesperius (conodont)",418.501,418.501,571,417.776,725,723,451,419,1390,-499
+"conodont","postwoschmidti","Caudicriodus postwoschmidti (conodont)",417.776,417.776,497,417.498,278,265,332,417.61,880,166
+"conodont","omoalpha","Lanea omoalpha (conodont)",417.498,417.498,508,416.955,543,525,727,416.73,430,768
+"conodont","carlsi","Ancyrodelloides carlsi (conodont); base middle Lochkovian",416.955,416.955,779,416.472,482,458,817,416.3,330,655
+"conodont","eoeleanorae","Ancyrodelloides eoeleanorae (conodont)",416.472,416.472,1428,415.719,753,781,847,415.97,550,502
+"conodont","transitans","Ancyrodelloides transitans (conodont)",415.719,415.719,2095,415.137,582,595,448,415.42,430,299
+"conodont","eleanorae","Ancyrodelloides eleanorae (conodont)",415.137,415.137,2260,414.55,587,549,403,414.99,420,147
+"conodont","trigonicus","Ancyrodelloides trigonicus (conodont)",414.55,414.55,2246,414.103,447,407,329,414.57,330,-20
+"conodont","kutscheri","Ancyrodelloides kutscheri (conodont)",414.103,414.103,2200,413.702,401,352,307,414.24,300,-137
+"conodont","pandora beta","Masaraella pandora morphotype beta (conodont); base upper Lochkovian",413.702,413.702,2139,412.928,774,694,643,413.94,640,-238
+"conodont","gilberti","Pedavis gilberti (conodont)",412.928,412.928,1994,412.096,832,812,846,413.3,900,-372
+"astrochronozone","Ludf-6","Ludf-6",424.067,424.063,559,423.662,405,405,30,NA,NA,NA
+"astrochronozone","Ludf-7","Ludf-7",423.662,423.658,553,423.257,405,405,30,NA,NA,NA
+"astrochronozone","Ludf-8","Ludf-8",423.257,423.254,548,422.851,405,405,30,NA,NA,NA
+"astrochronozone","Prid-1","Prid-1",422.851,422.849,546,422.446,405,405,30,NA,NA,NA
+"astrochronozone","Prid-2","Prid-2",422.446,422.443,546,422.041,405,405,30,NA,NA,NA
+"astrochronozone","Prid-3","Prid-3",422.041,422.039,545,421.636,405,405,30,NA,NA,NA
+"astrochronozone","Prid-4","Prid-4",421.636,421.635,549,421.231,405,405,30,NA,NA,NA
+"astrochronozone","Prid-5","Prid-5",421.231,421.229,551,420.826,405,405,30,NA,NA,NA
+"astrochronozone","Prid-6","Prid-6",420.826,420.824,556,420.421,405,405,30,NA,NA,NA
+"astrochronozone","Prid-7","Prid-7",420.421,420.421,564,420.016,405,405,30,NA,NA,NA
+"astrochronozone","Prid-8","Prid-8",420.016,420.014,570,419.611,405,405,30,NA,NA,NA
+"astrochronozone","Prid-9","Prid-9",419.611,419.608,576,419.205,405,405,30,NA,NA,NA
+"astrochronozone","Prid-10","Prid-10",419.205,419.204,585,418.8,405,405,30,NA,NA,NA
+"astrochronozone","Prid-11","Prid-11",418.8,418.798,596,418.395,405,405,30,NA,NA,NA
+"astrochronozone","Loch-1","Loch-1",418.395,418.393,607,417.99,405,405,30,NA,NA,NA
+"astrochronozone","Loch-2","Loch-2",417.99,417.988,619,417.585,405,405,30,NA,NA,NA

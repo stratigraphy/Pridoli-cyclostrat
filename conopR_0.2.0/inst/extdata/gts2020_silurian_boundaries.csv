@@ -1,0 +1,97 @@
+boundary,kind,stage,zone,x_gts2020,sd2_gts2020,source
+base Tremadocian,stage,Tremadocian,,486.85,1.53,"GTS2020 Table 20.4 / Fig. 20.15 (base Ordovician, conodont GSSP)"
+base I. fluctivagus,zone,Tremadocian,Iapetognathus fluctivagus (conodont) = base Ordovician,486.85,,GTS2020 base Ordovician (start of the extended composite)
+base R. praeparabola,zone,Tremadocian,Rhabdinopora praeparabola,486.45,,GTS2020 Table 20.1 (spline age)
+base R. parabola,zone,Tremadocian,Rhabdinopora parabola,485.22,,GTS2020 Table 20.1 (spline age)
+base A. matanensis,zone,Tremadocian,Anisograptus matanensis,484.34,,GTS2020 Table 20.1 (spline age)
+base R. f. anglica,zone,Tremadocian,Rhabdinopora flabelliformis anglica,484.07,,GTS2020 Table 20.1 (spline age)
+base A. tenellus,zone,Tremadocian,Adelograptus tenellus,482.69,,GTS2020 Table 20.1 (spline age)
+base A. victoriae,zone,Tremadocian,Aorograptus victoriae (La2a),481.78,,GTS2020 Table 20.1 (spline age)
+base A. murrayi,zone,Tremadocian,Araneograptus murrayi (La2b),481.12,,GTS2020 Table 20.1 (spline age)
+base Floian,stage,Floian,,477.08,1.2,GTS2020 Table 20.1/20.4
+base T. approximatus,zone,Floian,Tetragraptus approximatus (La3) = base Floian,477.08,,GTS2020 Table 20.1 (spline age)
+base T. fruticosus,zone,Floian,Tshallograptus fruticosus (Be1-4),474.90,,GTS2020 Table 20.1 (spline age)
+base D. bifidus,zone,Floian,Didymograptellus bifidus (Ch1-2),473.14,,GTS2020 Table 20.1 (spline age)
+base Dapingian,stage,Dapingian,,471.26,1.0,GTS2020 Table 20.1/20.4 (graptolite proxy)
+base I. v. lunatus,zone,Dapingian,Isograptus victoriae lunatus (Ca1) = graptolite base Dapingian,471.26,,GTS2020 Table 20.1 (spline age)
+base I. v. victoriae,zone,Dapingian,Isograptus victoriae victoriae (Ca2),471.15,,GTS2020 Table 20.1 (spline age)
+base I. v. maximus,zone,Dapingian,Isograptus victoriae maximus (Ca3),470.64,,GTS2020 Table 20.1 (spline age)
+base O. upsilon,zone,Dapingian,Oncograptus upsilon (Ya1-2),470.39,,GTS2020 Table 20.1 (spline age)
+base Darriwilian,stage,Darriwilian,,469.42,0.9,GTS2020 Table 20.1/20.4
+base L. austrodentatus,zone,Darriwilian,Levisograptus austrodentatus (Da1) = base Darriwilian,469.42,,GTS2020 Table 20.1 (spline age)
+base L. dentatus,zone,Darriwilian,Levisograptus dentatus (Da2),469.23,,GTS2020 Table 20.1 (spline age)
+base A. decoratus,zone,Darriwilian,Archiclimacograptus decoratus (Da3),466.33,,GTS2020 Table 20.1 (spline age)
+base P. distichus,zone,Darriwilian,Pseudamplexograptus distichus (Da4),461.43,,GTS2020 Table 20.1 (spline age)
+base Sandbian,stage,Sandbian,,458.18,0.7,GTS2020 Table 20.1/20.4
+base N. gracilis,zone,Sandbian,Nemagraptus gracilis (Gi1) = base Sandbian,458.18,,GTS2020 Table 20.1 (spline age)
+base C. bicornis,zone,Sandbian,Climacograptus bicornis (Gi2),456.80,,GTS2020 Table 20.1 (spline age)
+base Katian,stage,Katian,,452.75,0.7,GTS2020 Table 20.1/20.4
+base D. caudatus,zone,Katian,Diplacanthograptus caudatus (Ea1-2; incl. D. lanceolatus and D. spiniferus) = base Katian,452.75,,GTS2020 Table 20.1 (spline age)
+base S. tubuliferus,zone,Katian,Styracograptus tubuliferus (Ea3),450.39,,GTS2020 Table 20.1 (spline age)
+base D. gravis,zone,Katian,Dicellograptus gravis (Ea4),450.01,,GTS2020 Table 20.1 (spline age)
+base D. complanatus,zone,Katian,Dicellograptus complanatus (~Bo1),449.40,,GTS2020 Table 20.1 (spline age)
+base D. complexus,zone,Katian,Dicellograptus complexus,449.13,,GTS2020 Table 20.1 (spline age)
+base P. pacificus,zone,Katian,Paraorthograptus pacificus,448.59,,GTS2020 Table 20.1 (spline age)
+base Hirnantian,stage,Hirnantian,,445.21,0.86,GTS2020 Table 14A.2
+base M. extraordinarius,zone,Hirnantian,Metabolograptus extraordinarius,445.21,,GTS2020 Table 20.1 (Hirnantian base)
+base M. persculptus,zone,Hirnantian,Metabolograptus persculptus,443.95,,GTS2020 Table 20.1
+base Rhuddanian,stage,Rhuddanian,,443.07,0.91,GTS2020 Table 14A.2
+base A. ascensus,zone,Rhuddanian,Akidograptus ascensus,443.07,0.91,GTS2020 Table 21.1
+base P. acuminatus,zone,Rhuddanian,Parakidograptus acuminatus,442.39,0.93,GTS2020 Table 21.1
+base C. vesiculosus,zone,Rhuddanian,Cystograptus vesiculosus,441.54,0.96,GTS2020 Table 21.1
+base C. cyphus,zone,Rhuddanian,Coronograptus cyphus,440.82,0.98,GTS2020 Table 21.1
+base Aeronian,stage,Aeronian,,440.49,0.99,GTS2020 Table 14A.2
+base D. triangulatus,zone,Aeronian,Demirastrites triangulatus - D. pectinatus,440.49,0.99,GTS2020 Table 21.1
+base P. argenteus,zone,Aeronian,Pernerograptus argenteus - Pribylograptus leptotheca,439.60,1.01,GTS2020 Table 21.1
+base L. convolutus,zone,Aeronian,Lituigraptus convolutus,439.43,1.02,GTS2020 Table 21.1
+base S. sedgwickii,zone,Aeronian,Stimulograptus sedgwickii - S. halli,438.85,1.03,GTS2020 Table 21.1
+base Telychian,stage,Telychian,,438.59,1.05,GTS2020 Table 14A.2
+base S. guerichi,zone,Telychian,Spirograptus guerichi,438.59,1.04,GTS2020 Table 21.1
+base S. turriculatus,zone,Telychian,Spirograptus turriculatus,438.19,1.05,GTS2020 Table 21.1
+base S. crispus,zone,Telychian,Streptograptus crispus,437.04,1.10,GTS2020 Table 21.1
+base M. griestoniensis,zone,Telychian,Monoclimacis griestoniensis,436.44,1.12,GTS2020 Table 21.1
+base M. crenulata,zone,Telychian,Monoclimacis crenulata,436.36,1.12,GTS2020 Table 21.1
+base O. spiralis,zone,Telychian,Oktavites spiralis,435.63,1.14,GTS2020 Table 21.1
+base C. lapworthi,zone,Telychian,Cyrtograptus lapworthi,434.89,1.17,GTS2020 Table 21.1
+base C. insectus,zone,Telychian,Cyrtograptus insectus,433.70,1.21,GTS2020 Table 21.1
+base C. centrifugus,zone,Telychian,Cyrtograptus centrifugus,433.56,1.22,GTS2020 Table 21.1
+base C. murchisoni,zone,Telychian,Cyrtograptus murchisoni,433.06,1.23,GTS2020 Table 21.1
+base Sheinwoodian,stage,Sheinwoodian,,432.93,1.24,GTS2020 Table 14A.2 / 21.1
+base M. firmus,zone,Sheinwoodian,Monograptus firmus - M. riccartonensis,432.10,1.27,GTS2020 Table 21.1
+base M. belophorus,zone,Sheinwoodian,Monograptus belophorus - M. antennularius - Cyrtograptus rigidus,431.91,1.27,GTS2020 Table 21.1
+base Homerian,stage,Homerian,,430.62,1.32,GTS2020 Table 14A.2
+base C. lundgreni,zone,Homerian,Cyrtograptus lundgreni,430.62,1.32,GTS2020 Table 21.1
+base P. parvus,zone,Homerian,Pristiograptus parvus - Gothograptus nassa,429.04,1.38,GTS2020 Table 21.1
+base C. praedeubeli,zone,Homerian,Colonograptus praedeubeli - C. deubeli,428.34,1.41,GTS2020 Table 21.1
+base C. ludensis,zone,Homerian,Colonograptus ludensis,427.86,1.42,GTS2020 Table 21.1
+base Gorstian,stage,Gorstian,,426.74,1.47,GTS2020 Table 14A.2
+base N. nilssoni,zone,Gorstian,Neodiversograptus nilssoni,426.74,1.47,GTS2020 Table 21.1
+base L. scanicus,zone,Gorstian,Lobograptus scanicus,426.54,1.47,GTS2020 Table 21.1
+base Ludfordian,stage,Ludfordian,,425.01,1.53,GTS2020 Table 14A.2
+base S. leintwardinensis,zone,Ludfordian,Saetograptus leintwardinensis,425.01,1.53,GTS2020 Table 21.1
+base Bohemograptus,zone,Ludfordian,Bohemograptus,424.25,1.56,GTS2020 Table 21.1
+base N. kozlowskii,zone,Ludfordian,Neocolonograptus kozlowskii - Polonograptus podoliensis,423.64,1.59,GTS2020 Table 21.1
+base F. formosus,zone,Ludfordian,Formosograptus formosus,423.14,1.61,GTS2020 Table 21.1
+base Pridoli,stage,Pridoli,,422.73,1.62,GTS2020 Table 14A.2
+base N. parultimus,zone,Pridoli,Neocolonograptus parultimus - N. ultimus,422.73,1.62,GTS2020 Table 21.1
+base N. branikensis,zone,Pridoli,Neocolonograptus branikensis - N. lochkovensis,422.25,1.64,GTS2020 Table 21.1
+base M. bouceki,zone,Pridoli,Monograptus bouceki,421.48,1.67,GTS2020 Table 21.1
+base M. perneri,zone,Pridoli,Monograptus perneri - Neocolonograptus? transgrediens,420.95,1.69,GTS2020 Table 21.1
+base Lochkovian,stage,Lochkovian,,419.00,1.77,GTS2020 Table 14A.2 / 22.3
+base C. hesperius,zone,Lochkovian,Cypricriodus hesperius (conodont),419.00,,GTS2020 Fig. 22.11 (= base Lochkovian)
+base C. postwoschmidti,zone,Lochkovian,Caudicriodus postwoschmidti (conodont),417.61,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base L. omoalpha,zone,Lochkovian,Lanea omoalpha (conodont),416.73,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base A. carlsi,zone,Lochkovian,Ancyrodelloides carlsi (conodont); base middle Lochkovian,416.30,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base A. eoeleanorae,zone,Lochkovian,Ancyrodelloides eoeleanorae (conodont),415.97,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base A. transitans,zone,Lochkovian,Ancyrodelloides transitans (conodont),415.42,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base A. eleanorae,zone,Lochkovian,Ancyrodelloides eleanorae (conodont),414.99,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base A. trigonicus,zone,Lochkovian,Ancyrodelloides trigonicus (conodont),414.57,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base A. kutscheri,zone,Lochkovian,Ancyrodelloides kutscheri (conodont),414.24,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base M. pandora beta,zone,Lochkovian,Masaraella pandora morphotype beta (conodont); base upper Lochkovian,413.94,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base P. gilberti,zone,Lochkovian,Pedavis gilberti (conodont),413.30,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base Pragian,stage,Pragian,,412.40,1.1,GTS2020 Table 22.3
+base G. irregularis,zone,Pragian,Gondwania irregularis (conodont) = base Pragian,412.40,,GTS2020 Fig. 22.11
+base G. profunda,zone,Pragian,Gondwania profunda (conodont),411.85,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base P. serratus,zone,Pragian,Pelekysgnathus serratus (conodont),410.91,,"GTS2020 Fig. 22.11 (zone base read from the age scale, +-0.03 Myr)"
+base Emsian,stage,Emsian,,410.50,1.2,"GTS2020 Table 22.3 (current Emsian GSSP, base E. kitabicus; top of the extended composite)"
+base E. kitabicus,zone,Emsian,Eocostapolygnathus kitabicus (conodont) = current base Emsian,410.50,,GTS2020 Fig. 22.11

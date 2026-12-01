@@ -1,0 +1,20 @@
+Package: conopR
+Type: Package
+Title: Run CONOP9 Stratigraphic Correlation from R and Recalibrate Composite Time Scales
+Version: 0.2.0
+Authors@R: c(person("Michiel", "Arts", role = c("aut", "cre"), email = "michiel025@gmail.com"))
+Description: Writes input and configuration files for the CONOP9 constrained
+    optimization program of Sadler, runs the Windows executable from R (natively on
+    Windows, through Wine elsewhere), reads the composite sequence and line of
+    correlation back, and calibrates composite sections to numerical age with a
+    monotone, smoothness-penalised fit to radioisotopic dates and astrochronological
+    durations, with Monte Carlo uncertainty. Ships a Silurian data set to
+    recalibrate the GTS2020 graptolite composite (Melchin et al. 2020).
+    Method: Kemple, Sadler and Strauss (1995, SEPM Special Publication 53).
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0)
+Imports: stats, utils, graphics, grDevices, parallel
+Suggests: testthat (>= 3.0.0), Rcpp (>= 1.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1

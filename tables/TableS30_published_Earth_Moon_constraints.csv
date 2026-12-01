@@ -1,0 +1,46 @@
+set,age_ma,a_RE,a_sd,lod_h,lod_sd,k_arcsec,k_sd,observable,converted_by,site,reference
+post2022,41,59.9376,0.1411,23.8,0.13,51.28,0.56,precession frequency,Zhou et al. 2024,Newfoundland Ridge,De Vleeschouwer et al. 2023
+cyclo22,55,59.94,0.26,23.8,0.24,51.28,1.02,precession frequency,Farhat et al. 2022,Walvis Ridge,Meyers and Malinverno 2018
+post2022,245,58.6378,0.5268,22.6,0.46,56.7,2.26,precession frequency,AstroGeo22 tool,Guandao,Huang et al. 2024
+post2022,259,58.8322,0.301,22.8,0.26,55.86,1.3,precession frequency,Zhou et al. 2024,Wujiaping,Zhou et al. 2022
+cyclo22,268,58.57,0.31,22.56,0.27,57.01,1.37,precession frequency,Farhat et al. 2022,Lucaogou (a),Huang et al. 2020
+cyclo22,270,58.95,0.12,22.9,0.11,55.36,0.51,precession frequency,Farhat et al. 2022,Lucaogou (b),Huang et al. 2020
+post2022,290,58.5594,0.312,22.5,0.28,57.1,1.36,precession frequency,AstroGeo22 tool,Lucaogou,Huang et al. 2024
+rhythmite,310,58.89,0.59,22.85,0.52,55.6,2.55,lunar months per year,Farhat et al. 2022,Mansfield,Sonett and Chan 1998
+post2022,363.5,57.75,0.763,21.864,0.626,60.76,3.45,precession constant,this script,Sullivan core 60 m-top,Zeeden et al. 2023
+post2022,369,57.882,0.924,21.973,0.765,60.17,4.13,precession constant,this script,Sullivan core 0-30 m,Zeeden et al. 2023
+post2022,375,57.5403,0.7259,22.1,0.62,59.5,3.24,precession frequency,AstroGeo22 tool,H-32 core,Huang et al. 2024
+post2022,385,56.678,0.463,21.014,0.354,65.82,2.27,precession constant,this script,La Thure,Zeeden et al. 2023
+post2022,388,57.446,0.27,21.617,0.218,62.16,1.25,precession constant,this script,Baileux,Zeeden et al. 2023
+post2022,400,57.3475,0.138,21.56,0.11,62.62,0.67,precession and obliquity periods,Zhou et al. 2024,Devonian synthesis (combined),Zeeden et al. 2023
+post2022,404.5,58.076,0.511,22.134,0.428,59.31,2.25,precession constant,this script,Pod Barrandovem 92-160 m,Zeeden et al. 2023
+post2022,406,58.076,0.511,22.134,0.428,59.31,2.25,precession constant,this script,Pod Barrandovem 55-92 m,Zeeden et al. 2023
+post2022,408,56.767,0.365,21.083,0.281,65.39,1.78,precession constant,this script,Pod Barrandovem 12-55 m,Zeeden et al. 2023
+post2022,409.5,55.866,0.483,20.409,0.351,69.94,2.53,precession constant,this script,Pod Barrandovem 0-12 m,Zeeden et al. 2023
+post2022,410,57.5403,0.4186,22.1,0.36,59.7,1.89,precession frequency,AstroGeo22 tool,Pozar-CS,Huang et al. 2024
+this_study,421,57.43,0.105,21.6,0.0825,,,precession frequency,this study,Cellon,this study
+cyclo22,445,58.52,0.12,22.53,0.1,57.19,0.53,precession frequency,Farhat et al. 2022,Yangtze Block,Zhong et al. 2020
+post2022,448,58.1204,0.3637,22.2,0.31,59,1.63,precession frequency,AstroGeo22 tool,Vaureal,Huang et al. 2024
+post2022,455,57.9762,0.5644,22.08,0.47,59.71,2.59,precession frequency,Zhou et al. 2024,Pingliang,Zhou et al. 2022
+post2022,470,58.0734,0.2869,22.2,0.24,59.2,1.29,precession frequency,AstroGeo22 tool,Liangjiashan,Huang et al. 2024
+cyclo22,493,57.88,0.34,21.99,0.28,60.11,1.59,precession frequency,Farhat et al. 2022,Alum Shale,Sorensen et al. 2020
+post2022,493,57.3208,0.5942,21.5,0.48,62.8,2.81,precession frequency,AstroGeo22 tool,Alum Shale,Huang et al. 2024
+cyclo22,500,57.67,0.2,21.82,0.16,61.06,0.94,precession frequency,Farhat et al. 2022,Luoyixi,Fang et al. 2020
+post2022,570,57.164,0.6115,21.4,0.49,63.5,2.92,precession frequency,AstroGeo22 tool,Doushantuo,Huang et al. 2024
+rhythmite,620,56.04,0.03,20.56,0.02,69.24,0.13,lunar months per year,Farhat et al. 2022,Elatina (Sonett),Sonett and Chan 1998
+rhythmite,620,58.22,0.28,22.27,0.23,58.55,1.24,lunar months per year,Farhat et al. 2022,Elatina (Williams),"Williams 1997, 2000"
+post2022,655,55.8658,0.3841,20.44,0.28,70.21,2.08,precession frequency,Zhou et al. 2024,Datangpo,Zhou et al. 2022
+rhythmite,900,55.06,1.44,19.87,0.99,74.68,8.32,lunar months per year,Farhat et al. 2022,Big Cottonwood,Sonett and Chan 1998
+post2022,1215,53.5219,0.2665,18.86,0.17,84.15,1.74,precession frequency,AstroGeo22 tool,Yemahe,Zhou et al. 2024
+cyclo22,1400,53.27,0.41,18.7,0.25,85.79,2.72,precession frequency,Farhat et al. 2022,Xiamaling,Meyers and Malinverno 2018
+post2022,1480,52.2974,0.3292,18.12,0.19,92.62,2.39,precession frequency,AstroGeo22 tool,Wumishan,Zhou et al. 2024
+post2022,1634,51.7847,0.2571,17.82,0.15,96.4,1.94,precession frequency,AstroGeo22 tool,Chuanlinggou,Zhou et al. 2024
+post2022,1787,51.6972,0.1392,17.69,0.08,98.12,1.07,obliquity period (k+s3),AstroGeo22 tool,Dagushi,Fan et al. 2026
+post2022,1787,51.9418,0.2267,17.91,0.13,95.2,1.68,precession frequency (TimeOptMCMC),AstroGeo22 tool,Dagushi,Fan et al. 2026
+rhythmite,2450,52.01,2.29,17.95,1.32,94.71,17.19,lunar months per year,Farhat et al. 2022,Weeli Wolli (a),"Williams 1990, 2000"
+rhythmite,2450,54.66,1.18,19.59,0.79,77.04,7.03,lunar months per year,Farhat et al. 2022,Weeli Wolli (b),Walker and Zahnle 1986
+cyclo22,2460,50.24,0.96,16.98,0.5,108.91,8.28,precession frequency,Farhat et al. 2022,Joffre (BIF),"Lantink et al. 2022, preprint values"
+post2022,2460,50.4536,1.0191,16.9,0.2,108.6,8.5,precession frequency,Lantink et al. 2022,Joffre (BIF),"Lantink et al. 2022, PNAS"
+post2022,2465,50.6715,0.1615,17.2,0.09,105.26,1.35,precession frequency,Zhou et al. 2024,Dales Gorge,Zhou et al. 2022
+rhythmite,3200,46.45,1.5,15.17,0.65,148.36,18.61,Earth-Moon distance,Farhat et al. 2022,Moodies Group,Eriksson and Simpson 2000; de Azarevich and Azarevich 2017
+post2022,3220,42.0998,NA,13,NA,NA,NA,tidal bundles,"authors, approximate",Moodies Group,Eulenfeld and Heubeck 2023

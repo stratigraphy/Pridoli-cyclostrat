@@ -1,0 +1,12 @@
+section,event,type,level,age,age_sd2
+Section_A,Taxon_01,FAD,2.10,,
+Section_A,Taxon_01,LAD,14.75,,
+Section_A,Taxon_02,FAD,5.30,,
+Section_A,Taxon_02,LAD,9.80,,
+Section_A,Ash_1,AGE,7.25,431.44,0.47
+Section_B,Taxon_01,FAD,-120.5,,
+Section_B,Taxon_01,LAD,-98.2,,
+Section_B,Taxon_02,FAD,-110.0,,
+Section_B,Taxon_02,LAD,-104.3,,
+Section_B,Marker_bed,ASH,-101.0,,
+Section_A,Marker_bed,ASH,11.20,,

@@ -1,0 +1,6 @@
+"quantity","value","lo95","hi95","unit","age_Ma","astrochronozone","range_95"
+"onset of enhanced extinction",3003,1053,3403,"axis kyr",421.62,"Prid-4","Prid-3 to Prid-8"
+"end of enhanced extinction",1953,503,2953,"axis kyr",420.57,"Prid-6","Prid-4 to Prid-10"
+"mean extinction rate before",0.56,0.04,0.93,"per lineage-Myr",NA,NA,NA
+"mean extinction rate during",2.01,1,11.52,"per lineage-Myr",NA,NA,NA
+"mean extinction rate after",0.29,-0.02,0.71,"per lineage-Myr",NA,NA,NA

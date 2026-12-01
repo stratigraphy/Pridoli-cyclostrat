@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+title: "Code, data and recalibrated zonation tables for: An astrochronozonation for the Silurian Přídolí Series"
+message: "If you use this workflow, astrochronozonation, or recalibrated zonation tables, please cite both this archive and the accompanying article."
+type: software
+license: GPL-3.0-or-later
+repository-code: "https://github.com/stratigraphy/Pridoli-cyclostrat"
+authors:
+  - family-names: Arts
+    given-names: Michiel
+    affiliation: "SEDICLIM Laboratory, Department of Geology, University of Liège, Belgium"
+    email: michiel.arts@uliege.be
+  - family-names: Corradini
+    given-names: Carlo
+    affiliation: "Dipartimento di Matematica, Informatica e Geoscienze, Università degli Studi di Trieste, Italy"
+  - family-names: "Frýda"
+    given-names: "Jiří"
+    affiliation: "Czech University of Life Sciences Prague & Czech Geological Survey, Czech Republic"
+  - family-names: "Radzevičius"
+    given-names: Sigitas
+    affiliation: "Institute of Geosciences, Vilnius University, Lithuania"
+  - family-names: Spiridonov
+    given-names: Andrej
+    affiliation: "Institute of Geosciences, Vilnius University, Lithuania"
+  - family-names: Wichern
+    given-names: Nina
+    affiliation: "University of Münster, Germany & University of Vienna, Austria"
+  - family-names: Da Silva
+    given-names: Anne-Christine
+    affiliation: "SEDICLIM Laboratory, Department of Geology, University of Liège, Belgium"
+keywords:
+  - Přídolí
+  - Silurian
+  - Devonian
+  - astrochronology
+  - astrochronozonation
+  - cyclostratigraphy
+  - 405-kyr eccentricity
+  - CONOP

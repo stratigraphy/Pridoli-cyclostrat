@@ -1,0 +1,20 @@
+# R session & RStudio user state
+.Rproj.user/
+.Rhistory
+.RData
+.RDataTmp*
+.DS_Store
+Thumbs.db
+
+# Local auto-installed package library (conopR_0.2.0/ source is tracked and auto-installed)
+.Rlib/
+
+# Large regenerable intermediate caches (>100 MB; archived separately for optional fast reload)
+saved_results/*.rds
+saved_results/*.RData
+saved_results/working_figures/
+conop_pridoli/conop_pridoli_output/*.rds
+conop_pridoli/conop_pridoli_output/tiff_figures/
+
+# Keep small input RDS files in data/ tracked
+!data/*.rds

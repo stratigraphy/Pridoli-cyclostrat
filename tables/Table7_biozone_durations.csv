@@ -1,0 +1,19 @@
+"type","zone","dated_by","base_Ma","base_pm95_kyr","duration_kyr","duration_pm95_kyr","base_above_LP_kyr","base_above_LP_pm95_kyr","base_fraction_of_Pridoli","duration_without_this_study_kyr","gts2020_base_Ma","gts2020_duration_kyr"
+"stage","Ludfordian","recalibrated GTS2020 composite",424.92,808,2152,661,NA,NA,NA,2096,425.01,2280
+"stage","Přídolí","recalibrated GTS2020 composite",422.768,528,4237,337,0,0,0,4066,422.73,3730
+"graptolite","S. leintwardinensis","recalibrated GTS2020 composite",424.92,808,358,402,NA,NA,NA,345,425.01,760
+"graptolite","Bohemograptus","recalibrated GTS2020 composite",424.562,589,212,211,NA,NA,NA,203,424.25,610
+"graptolite","N. kozlowskii-P. podoliensis","recalibrated GTS2020 composite",424.35,525,399,128,NA,NA,NA,399,423.64,500
+"graptolite","F. formosus","recalibrated GTS2020 composite",423.951,521,1183,279,NA,NA,NA,1149,423.14,410
+"graptolite","Sk. parultimus-Sk. ultimus","recalibrated GTS2020 composite",422.768,528,245,358,0,0,0,171,422.73,480
+"graptolite","Sk. lochkovensis (N. branikensis-N. lochkovensis)","recalibrated GTS2020 composite",422.523,699,589,398,245,358,0.06,676,422.25,770
+"graptolite","W. bouceki","recalibrated GTS2020 composite",421.934,762,833,1371,834,506,0.2,897,421.48,530
+"graptolite","W. perneri + Sk. transgrediens","recalibrated GTS2020 composite",421.1,1180,2570,1054,1667,1091,0.39,2321,420.95,1950
+"conodont","A. ploeckensis","Cellon (Arts et al. 2024)",425.082,674,439,72,NA,NA,NA,439,425.278,869
+"conodont","P. siluricus","Cellon (Arts et al. 2024)",424.642,667,677,393,NA,NA,NA,658,424.409,1194
+"conodont","Pe. latialata-Oz. snajdri IZ","Kosov (Arts et al. 2026)",423.966,518,867,298,NA,NA,NA,928,423.215,341
+"conodont","Oz. crispa","Cellon, astrochronozone axis (this study)",423.099,531,364,106,NA,NA,NA,211,422.874,194
+"conodont","“Oz.” eosteinhornensis s.l. IZ","Cellon, astrochronozone axis (this study)",422.735,529,1040,151,33,204,0.01,1081,422.68,1660
+"conodont","Lower Oul. el. detortus","Cellon, astrochronozone axis (this study)",421.695,545,2191,246,1073,252,0.25,2157,421.02,1503
+"conodont","Upper Oul. el. detortus","Cellon, astrochronozone axis (this study)",419.503,635,973,346,3265,405,0.77,854,419.517,517
+"conodont","Icr. hesperius","recalibrated GTS2020 composite",418.531,576,736,447,NA,NA,NA,941,419,1390
