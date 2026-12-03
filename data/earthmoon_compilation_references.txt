@@ -1,24 +1,27 @@
 de Azarevich, V.L.L. and Azarevich, M.B. 2017. Geo-Marine Letters 37, 333-344. doi:10.1007/s00367-017-0500-z
-Boulila, S. and Hinnov, L.A. 2022. Global and Planetary Change 216, 103925. doi:10.1016/j.gloplacha.2022.103925
 De Vleeschouwer, D. et al. 2023. Paleoceanography and Paleoclimatology 38, e2022PA004555. doi:10.1029/2022PA004555
 Eriksson, K.A. and Simpson, E.L. 2000. Geology 28, 831-834. doi:10.1130/0091-7613(2000)28<831:QTOTRT>2.0.CO;2
 Eulenfeld, T. and Heubeck, C. 2023. JGR Planets 128, e2022JE007466. doi:10.1029/2022JE007466
 Fan, X. et al. 2026. Symmetry 18, 778. doi:10.3390/sym18050778
 Fang, Q. et al. 2020. Palaeogeogr. Palaeoclimatol. Palaeoecol. 540, 109530. doi:10.1016/j.palaeo.2019.109530
 Farhat, M., Auclair-Desrotour, P., Boue, G. and Laskar, J. 2022. A&A 665, L1. doi:10.1051/0004-6361/202243445
+Ge, Z. et al. 2026. Gondwana Research 153, 362-376. doi:10.1016/j.gr.2026.01.001
 Huang, H. et al. 2020. Palaeogeogr. Palaeoclimatol. Palaeoecol. 550, 109735. doi:10.1016/j.palaeo.2020.109735
 Huang, H. et al. 2024. PNAS 121, e2317051121. doi:10.1073/pnas.2317051121
 Lantink, M.L., Davies, J.H.F.L., Ovtcharova, M. and Hilgen, F.J. 2022. PNAS 119, e2117146119. doi:10.1073/pnas.2117146119
+Lantink, M.L., Eyster, A., Kocken, I.J., Meyers, S.R. and Zeebe, R.E. 2026. Nature Geoscience 19, 1272-1275. doi:10.1038/s41561-026-02100-3
 Laskar, J. et al. 2024. Sedimentologika 2, e21.1271. doi:10.57035/journals/sdk.2024.e21.1271
 Meyers, S.R. and Malinverno, A. 2018. PNAS 115, 6363-6368. doi:10.1073/pnas.1717689115
+Shi, J. et al. 2023. JGR Solid Earth 128, e2023JB027050. doi:10.1029/2023JB027050
 Sonett, C.P. and Chan, M.A. 1998. Geophysical Research Letters 25, 539-542. doi:10.1029/98GL00048
 Sorensen, A.L. et al. 2020. Earth and Planetary Science Letters 548, 116475. doi:10.1016/j.epsl.2020.116475
 Walker, J.C.G. and Zahnle, K.J. 1986. Nature 320, 600-602. doi:10.1038/320600a0
 Williams, G.E. 1990. Journal of Physics of the Earth 38, 475-491. doi:10.4294/jpe1952.38.475
 Williams, G.E. 1997. Geophysical Research Letters 24, 421-424. doi:10.1029/97GL00234
 Williams, G.E. 2000. Reviews of Geophysics 38, 37-59. doi:10.1029/1999RG900016
-Wu, H., Malinverno, A., Meyers, S.R. and Hinnov, L.A. 2024. Science Advances 10, eado2412. doi:10.1126/sciadv.ado2412
+Wu, Y., Malinverno, A., Meyers, S.R. and Hinnov, L.A. 2024. Science Advances 10, eado2412. doi:10.1126/sciadv.ado2412
 Zeeden, C. et al. 2023. Earth and Planetary Science Letters 621, 118348. doi:10.1016/j.epsl.2023.118348
+Zhang, T. et al. 2022. Earth and Planetary Science Letters 583, 117420. doi:10.1016/j.epsl.2022.117420
 Zhong, Y. et al. 2020. Palaeogeogr. Palaeoclimatol. Palaeoecol. 540, 109520. doi:10.1016/j.palaeo.2019.109520
 Zhou, M. et al. 2022. Geophysical Research Letters 49, e2022GL098304. doi:10.1029/2022GL098304
 Zhou, M. et al. 2024. Science Advances 10, eadn7674. doi:10.1126/sciadv.adn7674

@@ -12615,18 +12615,14 @@ legend(20.8, n+0.75, c("below 90% (AR(1))", "90-95%", "95-99%", "above 99%"),
     pch=16, pt.cex=c(0.6,0.6,1.1,1.1), lwd=c(2,2,5,5), bty="n", cex=0.75,
     col=paste0("#555555", c("38","7A","B0","FF")), y.intersp=0.95)
 mtext("(a) MTM peaks in the multiplet bands", 3, 1.75, adj=0, cex=0.9)
-## (b-d) the Earth-Moon state from the three inversions.
-## E holds the three solutions for k (kyr) with 95% Monte Carlo limits (klo, khi) as typed in from the inversion results.
-## (b-d) the Earth-Moon state from the three inversions
-## NOTE: the k values and limits are hard-coded here, not computed in this chunk; they are not re-derived from k_search.rds.
-E <- data.frame(sol=c("Cellon","Milaičiai-103",
-    "obliquity only"),
+## (b-d) the Earth-Moon state from the three inversions (k in arcsec/yr, with top 2*pi/k kyr ticks)
+E <- data.frame(sol=c("Cellon","Milaičiai-103","obliquity only"),
     k=c(20.818,20.339,20.624), klo=c(20.529,19.942,19.959),
     khi=c(21.172,20.819,21.282))
-## st: Earth-Moon state (list with a_RE, lod_solar_h, days_per_year) at 421 Ma for a precession constant k (kyr; converted to yr).
-## In the loop below the lo columns are taken from khi and the hi columns from klo (the reverse order).
+E$k_arcsec <- 1296 / E$k
+E$k_arcsec_lo <- 1296 / E$khi
+E$k_arcsec_hi <- 1296 / E$klo
 st <- function(k) earthmoon_state(k_yr=k*1000, age_ma=421)
-## st_vec(kv, q): quantity q of st(k) for every k in kv (one value per k).
 st_vec <- function(kv, q) {
   out <- vector("list", length(kv))
   for (i in seq_along(kv)) {
@@ -12639,98 +12635,114 @@ for (q in c("a_RE","lod_solar_h","days_per_year")) {
   E[[paste0(q,"lo")]] <- st_vec(E$khi, q)
   E[[paste0(q,"hi")]] <- st_vec(E$klo, q)
 }
-## The next four lines overwrite a_RElo/a_REhi and lod_solar_hlo/hi with the opposite assignment (klo, khi); the earlier loop values for these two quantities are replaced.
 E$a_RElo <- st_vec(E$klo, "a_RE")
 E$a_REhi <- st_vec(E$khi, "a_RE")
 E$lod_solar_hlo <- st_vec(E$klo, "lod_solar_h")
 E$lod_solar_hhi <- st_vec(E$khi, "lod_solar_h")
-## CE: colours of the three solutions (Cellon, Milaičiai-103, obliquity alone).
 m <- nrow(E)
 ye <- m:1
 CE <- c(PAL["C"], PAL["M"], "grey25")
-## pan.fig_astro: draw one panel of solutions as horizontal intervals (lo-hi) with a dot at the estimate x.
-## ref = AstroGeo22 value (dashed grey), zee = Zeeden et al. 2023 value (dotted red), xlab, lab = axis label and title, xlim = x range.
-## Returns NULL; draws into the current device; labels the rows from global E$sol.
-pan.fig_astro <- function(x,lo,hi,ref,zee,xlab,lab,xlim){
-  par(mar=c(3.4,0.4,3.2,0.4))
+WUC_REF <- data.frame(
+    age_ma = c(0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650),
+    k_arcsec = c(50.468, 51.224, 52.671, 53.328, 53.856, 56.427, 58.460, 60.506,
+        61.096, 62.137, 63.066, 63.481, 64.162, 66.154),
+    a_RE = c(60.270, 60.076, 59.711, 59.549, 59.420, 58.810, 58.347, 57.897,
+        57.770, 57.549, 57.356, 57.270, 57.131, 56.732),
+    lod_h = c(23.936, 23.752, 23.413, 23.264, 23.148, 22.610, 22.217, 21.846,
+        21.744, 21.567, 21.415, 21.348, 21.240, 20.936))
+pan.fig_astro <- function(x,lo,hi,ref,wu_ref,zee,xlab,lab,xlim,top_kyr=FALSE){
+  par(mar=c(3.4,0.75,3.2,0.55))
   plot(NA, xlim=xlim, ylim=c(0.5,m+0.8), yaxt="n", xlab=xlab, ylab="")
-  abline(v=ref, col="grey40", lty=2)
-  abline(v=zee, col="#B2182B", lty=3)
+  abline(v=ref, col="grey35", lty=2, lwd=1.2)
+  abline(v=wu_ref, col="#6A3D9A", lty=4, lwd=1.1)
+  abline(v=zee, col="#B2182B", lty=3, lwd=1.2)
   segments(lo, ye, hi, ye, col=CE, lwd=3)
   points(x, ye, pch=16, col=CE, cex=1.1)
-  text(par("usr")[1]+0.03*diff(par("usr")[1:2]), ye+0.32, E$sol, cex=0.8, pos=4, offset=0)
-  mtext(lab, 3, 0.4, adj=0, cex=0.9)
+  text(par("usr")[1]+0.03*diff(par("usr")[1:2]), ye+0.32, E$sol, cex=0.78, pos=4, offset=0)
+  if (top_kyr) {
+    kyr_ticks <- c(21.5, 21.0, 20.5, 20.0)
+    axis(3, at=1296/kyr_ticks, labels=sprintf("%.1f", kyr_ticks), cex.axis=0.68, mgp=c(1.2,0.2,0), tcl=-0.2)
+    mtext(expression(2*pi/italic(k)~"(kyr)"), 3, 1.05, cex=0.65, col="grey30")
+    mtext(lab, 3, 2.0, adj=0, cex=0.88)
+  } else {
+    mtext(lab, 3, 0.5, adj=0, cex=0.88)
+  }
   box()
 }
-## ag: AstroGeo22 model state at 421 Ma; zk: state for k = 20.70 kyr (Devonian synthesis of Zeeden et al. 2023).
 ag <- astrogeo22(421)
 zk <- st(20.70)
-pan.fig_astro(E$k, E$klo, E$khi, ag$p_kyr, 20.70, "k (kyr)", "(b) precession\nconstant", c(19.3,21.9))
-pan.fig_astro(E$a_RE, E$a_RElo, E$a_REhi, ag$a_RE, zk$a_RE,
-    expression("distance ("*R[E]*")"), "(c) Earth-Moon\ndistance", c(56.5,58.1))
-pan.fig_astro(E$lod_solar_h, E$lod_solar_hlo, E$lod_solar_hhi, ag$lod_solar_h, zk$lod_solar_h,
-    "solar day (h)", "(d) length\nof day", c(20.9,22.1))
-## (e) and (f): the Phanerozoic compilation
-## (e) and (f): the Phanerozoic compilation
-## The published geological constraints on the Earth-Moon system, with the
-## AstroGeo22 model curve.  Data: data/earthmoon_compilation.csv, assembled in
-## astro_parameters.R; the AstroGeo22 model from data/AstroGeo22.txt.
+pan.fig_astro(E$k_arcsec, E$k_arcsec_lo, E$k_arcsec_hi, ag$p_arcsec,
+    approx(WUC_REF$age_ma, WUC_REF$k_arcsec, 421)$y, 1296/20.70,
+    "k (arcsec/yr)", "(b) precession const.", c(59.8,65.8), top_kyr=TRUE)
+pan.fig_astro(E$a_RE, E$a_RElo, E$a_REhi, ag$a_RE,
+    approx(WUC_REF$age_ma, WUC_REF$a_RE, 421)$y, zk$a_RE,
+    expression("distance ("*R[E]*")"), "(c) Earth-Moon\ndistance", c(56.6,58.0))
+pan.fig_astro(E$lod_solar_h, E$lod_solar_hlo, E$lod_solar_hhi, ag$lod_solar_h,
+    approx(WUC_REF$age_ma, WUC_REF$lod_h, 421)$y, zk$lod_solar_h,
+    "solar day (h)", "(d) length\nof day", c(21.0,22.0))
+## (e) and (f): the Phanerozoic compilation (including AstroGeo22 envelope and Wu et al. 2024 curve & records)
 CMP <- read.csv(file.path(DATA, "earthmoon_compilation.csv"))
 AGT <- read.table(file.path(DATA, "AstroGeo22.txt"), comment.char="%")
-AG  <- data.frame(age_ma=AGT[[1]]*1000, a_RE=AGT[[2]], lod=AGT[[5]])
-## Plot the Phanerozoic only: 0-560 Ma.
-XR  <- c(0, 560)                      # Phanerozoic
-CMP <- CMP[CMP$age_ma <= XR[2], ]
-## Marker colours and shapes for the three data sets: constraints used by AstroGeo22, tidal rhythmites, and studies published since.
-CC  <- c(cyclo22="#2166AC", rhythmite="#E6A100", post2022="#B2182B")
-PP  <- c(cyclo22=21, rhythmite=22, post2022=24)
-## 'ours': this study's Cellon solution (row 1 of E) at 421 Ma.
+AG  <- data.frame(age_ma=AGT[[1]]*1000, a_RE=AGT[[2]], a_min=AGT[[3]], a_max=AGT[[4]],
+    lod=AGT[[5]], lod_min=AGT[[6]], lod_max=AGT[[7]])
+XR  <- c(0, 560)
+CMP <- CMP[CMP$age_ma <= XR[2] & CMP$set %in% c("cyclo22", "rhythmite", "wu2024", "post2022"), ]
+WUC <- WUC_REF[WUC_REF$age_ma <= XR[2], ]
+CC  <- c(wu2024="#6A3D9A", post2022="#B2182B", cyclo22="#2166AC", rhythmite="#E6A100")
+PP  <- c(wu2024=21, post2022=24, cyclo22=21, rhythmite=22)
 ours <- list(a=E[1, c("a_RE","a_RElo","a_REhi")],
     l=E[1, c("lod_solar_h","lod_solar_hlo","lod_solar_hhi")])
-## cpanel: draw one compilation panel. Arguments: yv = column of CMP with the value, sdv = its 1 sigma column,
-## agv = column of AG with the AstroGeo22 curve, ylab, lab = labels. Draws the model curve, the data with error bars,
-## and this study as a blue diamond with its interval. Returns NULL; uses globals CMP, AG, XR, CC, PP, ours.
-cpanel <- function(yv, sdv, agv, ylab, lab) {
-  par(mar=c(3.4, 3.6, 2.4, 0.6))
+cpanel <- function(yv, sdv, agv, agmin, agmax, ylab, lab) {
+  par(mar=c(3.4, 3.6, 2.2, 0.6))
   k <- AG$age_ma <= XR[2]
   yy <- c(CMP[[yv]] - ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]),
-      CMP[[yv]] + ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]), AG[[agv]][k])
+      CMP[[yv]] + ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]), AG[[agmin]][k], AG[[agmax]][k])
   plot(NA, xlim=XR, ylim=range(yy, na.rm=TRUE), xlab="age (Ma)", ylab=ylab)
-  lines(AG$age_ma[k], AG[[agv]][k], col="grey25", lwd=2.5)
-  for (g in names(CC)) {
+  polygon(c(AG$age_ma[k], rev(AG$age_ma[k])),
+      c(AG[[agmin]][k], rev(AG[[agmax]][k])), col="#00000018", border=NA)
+  lines(AG$age_ma[k], AG[[agv]][k], col="grey20", lwd=2.3)
+  lines(WUC$age_ma, WUC[[yv]], col="#6A3D9A", lwd=1.7, lty=4)
+  for (g in c("wu2024", "post2022", "rhythmite", "cyclo22")) {
     d <- CMP[CMP$set==g, ]
     if (!nrow(d)) {
       next
     }
     ok <- is.finite(d[[sdv]])
+    al_err <- if (g=="wu2024") "66" else "AA"
+    al_pt  <- if (g=="wu2024") "88" else "CC"
+    cex_pt <- if (g=="wu2024") 0.80 else 0.95
     if (any(ok)) {
       arrows(d$age_ma[ok], d[[yv]][ok]-d[[sdv]][ok], d$age_ma[ok],
-          d[[yv]][ok]+d[[sdv]][ok], length=0.02, angle=90, code=3,
-          col=CC[[g]], lwd=1)
+          d[[yv]][ok]+d[[sdv]][ok], length=0.018, angle=90, code=3,
+          col=paste0(CC[[g]], al_err), lwd=0.85)
     }
-    points(d$age_ma, d[[yv]], pch=PP[[g]], bg=paste0(CC[[g]],"CC"), col=CC[[g]], cex=1.0)
+    points(d$age_ma, d[[yv]], pch=PP[[g]], bg=paste0(CC[[g]], al_pt), col=CC[[g]], cex=cex_pt, lwd=0.8)
   }
   o <- if (yv=="a_RE") { ours$a } else { ours$l }
   arrows(421, as.numeric(o[2]), 421, as.numeric(o[3]), length=0.03, angle=90,
-      code=3, col="#0072B2", lwd=2.2)
-  points(421, as.numeric(o[1]), pch=23, bg="#0072B2", col="black", cex=1.7, lwd=1.2)
-  mtext(lab, 3, 0.6, adj=0, cex=0.9)
+      code=3, col="#009E73", lwd=2.2)
+  points(421, as.numeric(o[1]), pch=23, bg="#009E73", col="black", cex=1.65, lwd=1.2)
+  mtext(lab, 3, 0.5, adj=0, cex=0.9)
 }
-## (e) Earth-Moon distance and (f) length of day, with a legend placed in the first panel.
-cpanel("a_RE", "a_sd", "a_RE", expression("Earth-Moon distance ("*R[E]*")"),
+cpanel("a_RE", "a_sd", "a_RE", "a_min", "a_max", expression("Earth-Moon distance ("*R[E]*")"),
     "(e) Earth-Moon distance through time")
-legend("bottomleft", bty="n", cex=0.78,
-    legend=c("AstroGeo22 (Farhat et al. 2022)", "cyclostratigraphy used by AstroGeo22",
-        "tidal rhythmites used by AstroGeo22", "published since AstroGeo22", "this study"),
-    pch=c(NA,21,22,24,23), pt.bg=c(NA,CC[["cyclo22"]],CC[["rhythmite"]],CC[["post2022"]],"#0072B2"),
-    col=c("grey25",CC[["cyclo22"]],CC[["rhythmite"]],CC[["post2022"]],"black"),
-    lty=c(1,NA,NA,NA,NA), lwd=c(2.5,NA,NA,NA,NA))
-cpanel("lod_h", "lod_sd", "lod", "length of solar day (h)",
+legend("bottomleft", bty="n", cex=0.68, y.intersp=0.92,
+    legend=c("AstroGeo22 + envelope (Farhat et al. 2022)",
+        "Wu et al. (2024) curve & records",
+        "cyclostratigraphy (Farhat et al. 2022)",
+        "tidal rhythmites (Farhat et al. 2022)",
+        "other post-2022 studies",
+        "this study (Cellon, 421 Ma)"),
+    pch=c(NA,21,21,22,24,23),
+    pt.bg=c("transparent","#6A3D9A88","#2166ACCC","#E6A100CC","#B2182BCC","#009E73"),
+    pt.cex=c(1,0.9,1.0,1.0,1.0,1.35),
+    col=c("grey20","#6A3D9A","#2166AC","#E6A100","#B2182B","black"),
+    lty=c(1,4,NA,NA,NA,NA), lwd=c(2.3,1.7,NA,NA,NA,NA))
+cpanel("lod_h", "lod_sd", "lod", "lod_min", "lod_max", "length of solar day (h)",
     "(f) length of day through time")
-## Titles; the subtitle describes the confidence shading and the reference values.
 mtext("The astronomical multiplet on the Přídolí time scale and the Earth-Moon state it implies",
     3, outer=TRUE, line=0.3, cex=1.0, adj=0.02)
-register_recorded("FigS6_astro_params", 7.0, 6.6, 9)
+register_recorded("FigS6_astro_params", 7.2, 6.8, 9)
 cat("written\n")
 
 
@@ -15225,15 +15237,18 @@ for (nm in names(KREC)) {
           record = nm, ar1_level = sl, ftest = ft,
           n_peaks_12_40kyr = if (is.null(r$spec$peaks)) { 0 } else { nrow(r$spec$peaks) },
           n_solutions = if (is.null(s)) { 0 } else { nrow(s) },
-          k_best = if (is.null(s)) { NA } else { round(s$k[1], 2) },
+          k_arcsec_best = if (is.null(s)) { NA } else { round(1296 / s$k[1], 2) },
+          p_kyr_best = if (is.null(s)) { NA } else { round(s$k[1], 2) },
           terms_best = if (is.null(s)) { NA } else { s$n[1] },
-          k_leading = if (is.null(s)) { NA } else { paste(sprintf("%.2f (%d)", s$k[s$n >= 4], s$n[s$n >= 4]), collapse = "; ") },
-          k_reported = if (is.null(kc)) { NA } else { round(kc$k, 2) }, sd_reported = if (is.null(kc)) { NA } else { round(kc$sd, 2) },
+          k_arcsec_leading = if (is.null(s)) { NA } else { paste(sprintf("%.2f [%.2f kyr] (%d)", 1296 / s$k[s$n >= 4], s$k[s$n >= 4], s$n[s$n >= 4]), collapse = "; ") },
+          k_arcsec_reported = if (is.null(kc)) { NA } else { round(1296 / kc$k, 2) },
+          sd_arcsec_reported = if (is.null(kc)) { NA } else { round(1296 * kc$sd / (kc$k^2), 2) },
+          p_kyr_reported = if (is.null(kc)) { NA } else { round(kc$k, 2) }, sd_kyr_reported = if (is.null(kc)) { NA } else { round(kc$sd, 2) },
           basis = if (is.null(kc)) { NA } else { kc$what }, status = r$k_status))
     }
   }
 }
-print(S31[, c("record", "ar1_level", "ftest", "n_peaks_12_40kyr", "k_best", "terms_best", "k_reported", "basis")])
+print(S31[, c("record", "ar1_level", "ftest", "n_peaks_12_40kyr", "k_arcsec_best", "p_kyr_best", "terms_best", "k_arcsec_reported", "basis")])
 write.csv(S31, file.path(OUT, "tables", "TableS31_peak_assignment.csv"), row.names = FALSE)
 
 cat("\nDone. Figures in", file.path(OUT,"figures"), "and tables in", file.path(OUT,"tables"), "\n")
