@@ -9,46 +9,46 @@ Mean midpoint 2059 kyr (range 1918-2148; spread 230 kyr); 405-kyr maximum in the
 405-kyr maximum in the middle of Prid-6:  Milaiciai-103 1046.52 m (0.52 of its Pridoli); Klonk 32.24 m (0.53 of its Pridoli); Cellon 47.88 m (0.48 of its Pridoli) 
 
 == candidate levels ==
-       section                                                     level
-     all three                      Equal-duration level (mean midpoint)
-     all three                   405-kyr maximum in the middle of Prid-6
- Milaiciai-103            FAD Oul. el. detortus (Spiridonov et al. 2020)
- Milaiciai-103 FAD Oul. el. detortus (alternative, this study Sect. 5.3)
- Milaiciai-103       Onset of Silale low (d13C, conodont impoverishment)
- Milaiciai-103                                         End of Silale low
- Milaiciai-103                          Minija / Jura formation boundary
- Milaiciai-103                              Base of assemblage zone Pc-3
- Milaiciai-103                              Base of assemblage zone Pc-4
- Milaiciai-103                                  Onset of Klonk excursion
-        Cellon                                     FAD Oul. el. detortus
-        Cellon                 Base of Oz. eosteinhornensis s.s. horizon
-        Cellon                  Top of Oz. eosteinhornensis s.s. horizon
-        Cellon     Base of Upper Oul. el. detortus Zone (Z. ivochlupaci)
-        Cellon                               Onset of S-D boundary event
-         Klonk                       Onset of Klonk (S-D boundary) event
-         Klonk                 "Oz." eosteinhornensis s.s. Zone (bed 10)
-         Klonk                       Base of Z. klonkensis Zone (bed 11)
-   depth axis_kyr    zone frac_own frac_mean Jarovian_kyr Radotinian_kyr
-      NA     2059  Prid-6       NA      0.50         2182           2182
-      NA     2026  Prid-6       NA      0.51         2215           2149
- 1055.50     2153  Prid-6     0.49      0.48         2088           2276
- 1113.00     3317  Prid-3     0.22      0.21          924           3440
- 1117.30     3388  Prid-3     0.21      0.20          853           3511
- 1062.00     2239  Prid-5     0.47      0.46         2002           2362
- 1016.50     1558  Prid-7     0.63      0.61         2683           1681
- 1066.00     2292  Prid-5     0.46      0.45         1949           2415
- 1046.00     2028  Prid-6     0.52      0.51         2213           2151
-  974.00      399 Prid-10     0.89      0.88         3842            522
-   44.28     2917  Prid-4     0.27      0.30         1324           3040
-   48.08     1968  Prid-6     0.49      0.52         2273           2091
-   49.26     1626  Prid-7     0.57      0.60         2615           1749
-   52.22      727  Prid-9     0.78      0.81         3514            850
-   52.90      470 Prid-10     0.84      0.86         3771            593
-   27.50      534 Prid-10     0.86      0.85         3707            657
-   27.51      537 Prid-10     0.86      0.85         3704            660
-   27.31      490 Prid-10     0.87      0.86         3751            613
+       section                                                    level   depth
+     all three                     Equal-duration level (mean midpoint)      NA
+     all three                  405-kyr maximum in the middle of Prid-6      NA
+ Milaiciai-103           FAD Oul. el. detortus (Spiridonov et al. 2020) 1055.50
+ Milaiciai-103 Base of Pc-2 (pre-impoverishment zone-base test, 1113 m) 1113.00
+ Milaiciai-103                              Onset of Silale NCIE (d13C) 1117.30
+ Milaiciai-103                                End of Silale NCIE (d13C) 1062.00
+ Milaiciai-103                         Minija / Jura formation boundary 1016.50
+ Milaiciai-103                             Base of assemblage zone Pc-3 1066.00
+ Milaiciai-103                             Base of assemblage zone Pc-4 1046.00
+ Milaiciai-103                                 Onset of Klonk excursion  974.00
+        Cellon                                    FAD Oul. el. detortus   44.28
+        Cellon                Base of Oz. eosteinhornensis s.s. horizon   48.08
+        Cellon                 Top of Oz. eosteinhornensis s.s. horizon   49.26
+        Cellon    Base of Upper Oul. el. detortus Zone (Z. ivochlupaci)   52.22
+        Cellon                              Onset of S-D boundary event   52.90
+         Klonk                      Onset of Klonk (S-D boundary) event   27.50
+         Klonk                "Oz." eosteinhornensis s.s. Zone (bed 10)   27.51
+         Klonk                      Base of Z. klonkensis Zone (bed 11)   27.31
+ axis_kyr    zone frac_own frac_mean Jarovian_kyr Radotinian_kyr
+     2059  Prid-6       NA      0.50         2182           2182
+     2026  Prid-6       NA      0.51         2215           2149
+     2153  Prid-6     0.49      0.48         2088           2276
+     3317  Prid-3     0.22      0.21          924           3440
+     3388  Prid-3     0.21      0.20          853           3511
+     2239  Prid-5     0.47      0.46         2002           2362
+     1558  Prid-7     0.63      0.61         2683           1681
+     2292  Prid-5     0.46      0.45         1949           2415
+     2028  Prid-6     0.52      0.51         2213           2151
+      399 Prid-10     0.89      0.88         3842            522
+     2917  Prid-4     0.27      0.30         1324           3040
+     1968  Prid-6     0.49      0.52         2273           2091
+     1626  Prid-7     0.57      0.60         2615           1749
+      727  Prid-9     0.78      0.81         3514            850
+      470 Prid-10     0.84      0.86         3771            593
+      534 Prid-10     0.86      0.85         3707            657
+      537 Prid-10     0.86      0.85         3704            660
+      490 Prid-10     0.87      0.86         3751            613
 
-FAD detortus: Cellon 2917 vs Milaiciai 2153 (offset 764 kyr); vs alternative 3317 (offset -400 kyr)
+FAD detortus: Cellon 2917 vs Milaiciai 2153 (offset 764 kyr); vs 1113 m 3317 (offset -400 kyr)
 
 Mean Pridoli d13C and sample spacing on the axis:
   Milaiciai-103  n = 390, mean -0.20 permil, median spacing 10 kyr

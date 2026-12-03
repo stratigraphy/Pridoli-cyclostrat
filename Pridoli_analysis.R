@@ -332,7 +332,7 @@ STRAT <- list(
         chrono = UN(c("Ludfordian", "Přídolí", "Lochk."), c(28.47, 36.25, 55.54), c(36.25, 55.54, 58.2)),
         litho = UN(c("Alticola", "RK"), c(28.47, 55.97), c(55.97, 58.2)),
         bio = UN(c("l.-s.", "crispa", "eost. s.l.", "L. detortus", "U. detortus", "hesp."),
-            c(28.47, 34.83, 36.88, 44.28, 52.22, 55.54), c(34.83, 36.88, 44.28, 52.22, 55.54, 58.2)),
+            c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 58.2)),
         # Oz. eosteinhornensis s.s. horizon inside the Lower Oul. el. detortus Zone (Arts et al. 2024)
         mark = UN("*", 48.08, 49.26)))
 STAGE_COL <- c(Ludfordian = "#C8E6C9", `Přídolí` = "#E8F5E9", Lochkovian = "#FFE0B2", Lochk. = "#FFE0B2")
@@ -5437,14 +5437,13 @@ at <- function(sec, z) at1.lp_bracket(Tr[[sec]], z)
 
 ## Admissible brackets, metres
 ## Milaiciai-103: the Oz. crispa-Oz. baccata Zone reaches 1153.5 m (Spiridonov et al. 2020). Corradini et al.
-##   (2015) show at Cellon that the crispa Zone spans the L-P boundary and includes the lowermost Pridoli, so the
-##   boundary lies inside the zone, below 1153.5 m; it is placed at 1158.5 m, 114 kyr below the top of the zone as
-##   at Cellon. Bracket: the crispa Zone in the core, from the base of the record (1160 m) to its top (1153.5 m).
-## Klonk:  Barrandian, boundary fixed by M. parultimus in the graptolite
-##   succession; bracket taken as the sampling interval either side, +-1 m.
-## Cellon: M. parultimus recorded just above bed 32 (Jaeger 1975); the boundary
-##   lies between beds 32 and 33, i.e. inside the crispa Zone (34.83-36.88 m).
-BR <- list(M = c(1153.5, 1160.0), K = c(48.0, 50.0), C = c(34.83, 36.88))
+##   (2015a) show at Cellon that the crispa Zone spans the L-P boundary (top of bed 33 = 37.73 m, 271 kyr above
+##   36.25 m), whereas in Bohemia Oz. crispa disappears near the boundary (Manda et al. 2023); the Milaiciai-103
+##   pick at 1158.5 m lies 125 kyr below 1153.5 m, within the 1153.5-1160 m bracket.
+## Klonk: provisional lithostratigraphic bracket around the Kopanina/Pozary contact in KLONK-1 (49 +- 1 m; Crick et al. 2001).
+## Cellon: Sk. parultimus recorded just above bed 32 (36.25 m; Jaeger 1975); the boundary
+##   lies inside the Oz. crispa Zone (beds 30A-33, 34.83-37.73 m; Corradini et al. 2015a).
+BR <- list(M = c(1153.5, 1160.0), K = c(48.0, 50.0), C = c(34.83, 37.73))
 
 ## For each section, durations at the adopted L-P level and at both ends of its admissible bracket.
 ## R holds adopted, lo, hi (kyr); its rows are printed and written to Table S15.
@@ -5588,10 +5587,9 @@ TP <- list(M=renum.d13c_time(tiepts,"M"), K=renum.d13c_time(klonk_2_405_tiepts,"
 ## the earlier hand digitisation of the same figure (Section S1).
 KB <- read.csv(file.path(DATA, "klonk_core_d13Ccarb_buggisch.csv"))
 ## Buggisch and Mann plot their own core measurements as squares and, for
-## comparison, values taken from Hladikova et al. (1997) and Gessa and
-## Lecuyer (1997) as other open symbols.  Only their own measurements are
-## used here, so that one record is not a mixture of three laboratories and
-## three sample materials.  KLONK_SET switches the screen for the test in
+## comparison, 16 outcrop values from Hladikova et al. (1997) as open stars.
+## Only their own core measurements are used here, so that one record does not
+## mix two laboratories and sample materials. KLONK_SET switches the screen for
 ## Section S9: "squares" (default), "all", or "filled".
 KSET <- Sys.getenv("KLONK_SET", "squares")
 KB <- switch(KSET,
@@ -15333,11 +15331,11 @@ cat(sprintf("Mean midpoint %.0f kyr (range %.0f-%.0f; spread %.0f kyr); 405-kyr 
 
 ## Candidate levels recorded in the three sections
 C <- rbind(
-    data.frame(section = "Milaiciai-103", level = c("FAD Oul. el. detortus (Spiridonov et al. 2020)", "FAD Oul. el. detortus (alternative, this study Sect. 5.3)",
-        "Onset of Silale low (d13C, conodont impoverishment)", "End of Silale low", "Minija / Jura formation boundary",
+    data.frame(section = "Milaiciai-103", level = c("FAD Oul. el. detortus (Spiridonov et al. 2020)", "Base of Pc-2 (pre-impoverishment zone-base test, 1113 m)",
+        "Onset of Silale NCIE (d13C)", "End of Silale NCIE (d13C)", "Minija / Jura formation boundary",
         "Base of assemblage zone Pc-3", "Base of assemblage zone Pc-4", "Onset of Klonk excursion"),
         depth = c(1055.5, 1113, 1117.3, 1062, 1016.5, 1066, 1046, 974),
-        source = c("Spiridonov et al. 2020", "Section 5.3", "Spiridonov et al. 2020", "Spiridonov et al. 2020", "Spiridonov et al. 2020",
+        source = c("Spiridonov et al. 2020", "Spiridonov et al. 2020; Section S8", "Spiridonov et al. 2020", "Spiridonov et al. 2020", "Spiridonov et al. 2020",
             "Spiridonov et al. 2020", "Spiridonov et al. 2020", "Spiridonov et al. 2020")),
     data.frame(section = "Cellon", level = c("FAD Oul. el. detortus", "Base of Oz. eosteinhornensis s.s. horizon", "Top of Oz. eosteinhornensis s.s. horizon",
         "Base of Upper Oul. el. detortus Zone (Z. ivochlupaci)", "Onset of S-D boundary event"),
@@ -15373,13 +15371,14 @@ cat("405-kyr maximum in the middle of Prid-6: ", paste(sprintf("%s %.2f m (%.2f 
 cat("\n== candidate levels ==\n")
 print(C[, c("section", "level", "depth", "axis_kyr", "zone", "frac_own", "frac_mean", "Jarovian_kyr", "Radotinian_kyr")], row.names = FALSE)
 write.csv(C, file.path(OUT, "tables", "Pridoli_two_stage_candidates_three_sections.csv"), row.names = FALSE)
+write.csv(C, file.path(OUT, "tables", "TableS34_two_stage_candidates.csv"), row.names = FALSE)
 ## FAD detortus between sections
 dd <- c(Cellon = 2917 - C$axis_kyr[C$level == "FAD Oul. el. detortus (Spiridonov et al. 2020)"],
-    alt = C$axis_kyr[C$section == "Cellon" & C$level == "FAD Oul. el. detortus"] - C$axis_kyr[grepl("alternative", C$level)])
-cat(sprintf("\nFAD detortus: Cellon %d vs Milaiciai %d (offset %d kyr); vs alternative %d (offset %d kyr)\n",
+    alt = C$axis_kyr[C$section == "Cellon" & C$level == "FAD Oul. el. detortus"] - C$axis_kyr[grepl("1113 m", C$level)])
+cat(sprintf("\nFAD detortus: Cellon %d vs Milaiciai %d (offset %d kyr); vs 1113 m %d (offset %d kyr)\n",
     C$axis_kyr[C$section == "Cellon" & C$level == "FAD Oul. el. detortus"], C$axis_kyr[grepl("Spiridonov et al. 2020\\)", C$level) & C$section == "Milaiciai-103" & grepl("detortus", C$level)],
     C$axis_kyr[C$section == "Cellon" & C$level == "FAD Oul. el. detortus"] - C$axis_kyr[grepl("Spiridonov et al. 2020\\)", C$level) & grepl("detortus", C$level)],
-    C$axis_kyr[grepl("alternative", C$level)], C$axis_kyr[C$section == "Cellon" & C$level == "FAD Oul. el. detortus"] - C$axis_kyr[grepl("alternative", C$level)]))
+    C$axis_kyr[grepl("1113 m", C$level)], C$axis_kyr[C$section == "Cellon" & C$level == "FAD Oul. el. detortus"] - C$axis_kyr[grepl("1113 m", C$level)]))
 
 ## d13C on the axis and negative -> positive transitions
 s3 <- as.data.frame(read_excel(file.path(D, "S3_Mil_103_d13C_ir_d18O.xlsx")))[, 1:2]
@@ -16172,9 +16171,9 @@ local({
       data.frame(Category = "Conodont zone", Unit = c("Pe. latialata-Oz. snajdri (part)", "Oz. crispa",
           "'Oz.' eosteinhornensis s.l.", "Lower Oul. el. detortus",
           "'Oz.' eosteinhornensis s.s. horizon (FAD Z. planilingua)", "Upper Oul. el. detortus", "Icr. hesperius (part)"),
-          b = c(28.47, 34.83, 36.88, 44.28, 48.08, 52.22, 55.54),
-          t = c(34.83, 36.88, 44.28, 52.22, 49.26, 55.54, 58.16), stringsAsFactors = FALSE),
-      data.frame(Category = "Formation", Unit = c("Alticola Limestone", "Rauchkofel Limestone (part)"),
+          b = c(28.47, 34.83, 37.73, 44.28, 48.08, 52.22, 55.54),
+          t = c(34.83, 37.73, 44.28, 52.22, 49.26, 55.54, 58.16), stringsAsFactors = FALSE),
+      data.frame(Category = "Formation", Unit = c("Alticola Formation", "Rauchkofel Formation (part)"),
           b = c(28.47, 55.97), t = c(55.97, 58.16), stringsAsFactors = FALSE),
       data.frame(Category = "Event / isotope interval", Unit = c("Lau PCIE (upper part)", "Klev event",
           "Klonk PCIE / Silurian-Devonian boundary event (Silurian part)"),
@@ -16253,6 +16252,7 @@ local({
   k <- CA$level == "Base of Prid-7 (405-kyr maximum)"
   CA$level[k] <- "405-kyr maximum in the middle of Prid-6"
   write.csv(CA, f, row.names = FALSE)
+  write.csv(CA, file.path(TD, "TableS34_two_stage_candidates.csv"), row.names = FALSE)
   print(CA[, c("section", "level", "axis_kyr", "zone")])
 })
 
@@ -16664,8 +16664,8 @@ if (RUN_PART[["conop"]]) {
     interval_from <- "base Gorstian"
     interval_to <- "base Emsian"     # the Pragian dates (Rhynie, Merrion Fm) bracket the top of the Lochkovian
     seed <- 20261028
-    reuse_results <- FALSE     # FALSE: refit all 5 scenarios cleanly (10,000 draws each)
-    run_beatus_sensitivity <- TRUE    # also run the Sl. beatus sensitivity test (fast with exact solver)
+    reuse_results <- TRUE      # TRUE: reuse cached pridoli_recalibration_results.rds without rerunning CONOP
+    run_beatus_sensitivity <- FALSE   # set TRUE only when refitting CONOP from scratch
     .tps_conop <- read.csv(file.path("..", "tables", "Table4_tie_points.csv"), stringsAsFactors = FALSE)
     .at_conop <- function(sec_nm, z) {
       m <- as.matrix(.tps_conop[.tps_conop$section == sec_nm, c("depth_m", "astro_kyr")])
@@ -16766,7 +16766,7 @@ if (RUN_PART[["conop"]]) {
     dates0$zone_hi[.j_s8] <- "base F. formosus"
     dates0$pos_hi[.j_s8] <- 1.00
 
-    # Lochkovian Helderberg U-Pb ash dates (D1-D7; Husson et al. 2016; McAdams et al. 2018; Ebert & Matteson 2025):
+    # Lochkovian Helderberg U-Pb ash dates (D1-D7; Husson et al. 2016; McAdams et al. 2018; cf. Ebert & Matteson 2025):
     # Placed deterministically via in-section d13Ccarb along the falling limb of the Klonk/SIDE excursion (75, 50 and 25%
     # of the fall from plateau to post-excursion baseline, scaled within each dated section H2 and H5 so no equal inter-basin
     # amplitude is assumed) correlated to the Pozary reference curve (Buggisch & Mann 2004) on the Pozar-CS depth scale of
@@ -16774,9 +16774,9 @@ if (RUN_PART[["conop"]]) {
     # Judds Falls Bentonite) date the same Rickard's ash / Judds Falls bed (18.35 m in H2) and receive identical positions.
     # Accumulation rates at Pozar-CS (1.0-3.6 cm/kyr; Da Silva et al. 2016 ASM optimum to upper AR(1) rate-test bound) give
     # the time after the S-D boundary and the corresponding astrochronozones (Loch-1, Loch-2, above Loch-2), while the
-    # Pozar-CS conodont horizons (Slavik 2011; Da Silva et al. 2016: -3.2 m = base C. hesperius, 11.4 m = top breviramus-optima
-    # / base C. postwoschmidti, 20.5 m = base middle Lochkovian L. omoalpha, 35.3 m = base L. eoeleanorae) place D1-D7 on
-    # the Lochkovian conodont composite.
+    # Pozar-CS conodont horizons (Slavik et al. 2012; Da Silva et al. 2016 Fig. 2: -3.2 m = base Icr. hesperius, 11.4 m =
+    # base L. omoalpha, 20.5 m = base middle Lochkovian A. carlsi, 23.0 m = base A. eoeleanorae, 35.3 m = base A. transitans)
+    # place D1-D7 on the Lochkovian conodont composite.
     .hus <- read.csv(file.path("..", "data", "Husson_etal_2016_TableS5_d13C.csv"), stringsAsFactors = FALSE)
     .poz <- read.csv(file.path("..", "data", "Pozary_d13Ccarb_Buggisch_Mann_2004_Fig2_digitised_v1.csv"), stringsAsFactors = FALSE)
     .bm_SD <- 28.9; .bm_praha <- 117.4; .ds_SD <- -3.2; .ds_praha <- 77.65
@@ -16840,28 +16840,30 @@ if (RUN_PART[["conop"]]) {
         id = c("D1", "D2", "D3", "D4", "D5", "D6", "D7"),
         sample = c("H2-1", "H2-2", "H2-3", "H2-4", "H1-1", "CV-2 (Judds Falls Bentonite)", "H5-1"),
         age_Ma = c(418.42, 417.85, 417.73, 417.56, 417.68, 417.61, 417.22),
-        section = c("H2", "H2", "H2", "H2", "H2", "H2", "H5"),
-        h_section_m = c(.h2_contact, .h2_contact + 3.5, .h2_contact + 6.1, .h2_contact + 9.4, .h2_contact + 9.4, .h2_contact + 9.4, .h5_contact + 3.2),
-        bed_note = c("Coeymans-Kalkberg contact (Punch Kill Unconformity)", "Kalkberg Fm (+3.5 m)", "Kalkberg Fm (+6.1 m)",
-            "Kalkberg Fm (+9.4 m, Rickard's ash)", "Same bed as H2-4 (Rickard's ash, section H1)",
-            "Same bed as H2-4 / H1-1 (Judds Falls Bentonite)", "Corriganville Ls (+3.2 m, West Virginia)"),
+        section = c("H2", "H2", "H2", "H2", "H1", "Cherry Valley", "H5"),
+        h_section_m = c(.h2_contact, .h2_contact + 3.5, .h2_contact + 6.1, .h2_contact + 9.4, 44.1, 2.42, 84.9),
+        corr_section = c("H2", "H2", "H2", "H2", "H2", "H2", "H5"),
+        h_corr_m = c(.h2_contact, .h2_contact + 3.5, .h2_contact + 6.1, .h2_contact + 9.4, .h2_contact + 9.4, .h2_contact + 9.4, .h5_contact + 3.2),
+        bed_note = c("Coeymans-Kalkberg contact (Punch Kill Unconformity; McAdams et al. 2018)", "Kalkberg Fm (+3.5 m)", "Kalkberg Fm (+6.1 m)",
+            "Kalkberg Fm (+9.4 m, Rickard's ash)", "Kalkberg Fm (44.1 m in H1; same Rickard's ash bed as H2-4)",
+            "New Scotland Fm (2.40-2.45 m at Cherry Valley; Judds Falls = Rickard's ash)", "Corriganville Ls (84.9 m in H5, +3.2 m above New Creek contact)"),
         stringsAsFactors = FALSE)
     .ash$d13C_permil <- NA_real_
     .ash$pozar_h_lo_m <- NA_real_; .ash$pozar_h_mid_m <- NA_real_; .ash$pozar_h_hi_m <- NA_real_
     for (i in seq_len(nrow(.ash))) {
-      sec_df <- if (.ash$section[i] == "H2") { .h2 } else { .h5 }
-      lev_df <- if (.ash$section[i] == "H2") { .lev_h2 } else { .lev_h5 }
-      .ash$d13C_permil[i] <- round(stats::median(sec_df$c13[abs(sec_df$h - .ash$h_section_m[i]) <= 1]), 2)
+      sec_df <- if (.ash$corr_section[i] == "H2") { .h2 } else { .h5 }
+      lev_df <- if (.ash$corr_section[i] == "H2") { .lev_h2 } else { .lev_h5 }
+      .ash$d13C_permil[i] <- round(stats::median(sec_df$c13[abs(sec_df$h - .ash$h_corr_m[i]) <= 1]), 2)
       if (.ash$id[i] == "D1") {
-        # D1 (H2-1, 8.95 m, +2.72 permil) sits at the Coeymans-Kalkberg contact (Punch Kill Unconformity)
+        # D1 (H2-1, 8.95 m, +2.72 permil) sits at the Coeymans-Kalkberg contact (Punch Kill Unconformity; McAdams et al. 2018)
         # 2.0-2.5 m BELOW the +3.49 permil Kalkberg excursion peak (11.0-11.5 m), not on the falling limb.
-        # Because Icr. hesperius enters below the Punch Kill Unconformity (Kleffner et al. 2009; Ebert & Matteson 2025),
-        # D1 is bounded in the basal-Lochkovian pre-peak plateau on Pozar-CS (-2.03 to +4.54 m DS = 0.08-0.53 C. hesperius).
+        # Mapped onto the basal-Lochkovian pre-peak plateau above the entry of Icr. hesperius (-3.2 m) at Pozar-CS
+        # (-2.03 to +4.54 m DS = 0.08-0.53 Icr. hesperius; note Ebert & Matteson 2025 place the NY S-D boundary lower in the Manlius Fm).
         .ash$pozar_h_lo_m[i] <- -2.03
         .ash$pozar_h_mid_m[i] <- 1.25
         .ash$pozar_h_hi_m[i] <- 4.54
       } else {
-        mp <- .map_ash(.ash$h_section_m[i], lev_df, .lev_pz, .ds_SD, .h_floor)
+        mp <- .map_ash(.ash$h_corr_m[i], lev_df, .lev_pz, .ds_SD, .h_floor)
         .ash$pozar_h_mid_m[i] <- round(mp[["mid"]], 2)
         .ash$pozar_h_lo_m[i] <- round(mp[["lo"]], 2)
         .ash$pozar_h_hi_m[i] <- round(mp[["hi"]], 2)
@@ -16895,16 +16897,32 @@ if (RUN_PART[["conop"]]) {
     .ash$astro_axis_old_kyr <- round(.sd_mean_ax - .ash$kyr_after_SD_lo)
     .ash$astro_axis_young_kyr <- round(.sd_mean_ax - .ash$kyr_after_SD_hi)
     .ash$astrochronozone_range <- paste(.ax_zname(.ash$astro_axis_old_kyr), "to", .ax_zname(.ash$astro_axis_young_kyr))
-    # Map Pozar-CS heights to Lochkovian conodont zones (-3.2 = C. hesperius, 11.4 = C. postwoschmidti, 20.5 = L. omoalpha, 35.3 = L. eoeleanorae)
-    .pz_cono <- c("base C. hesperius" = -3.2, "base C. postwoschmidti" = 11.4, "base L. omoalpha" = 20.5, "base L. eoeleanorae" = 35.3)
+    # Map Pozar-CS heights to Lochkovian conodont zones:
+    # (a) Bohemian Pozar-CS zonation (Slavik et al. 2012; Da Silva et al. 2016 Fig. 2):
+    #     -3.2 m = Icr. hesperius, 11.4 m = L. omoalpha, 20.5 m = A. carlsi (base middle Lochkovian),
+    #     23.0 m = A. eoeleanorae, 35.3 m = A. transitans.
+    # (b) Corresponding GTS2020 global composite (Becker et al. 2020 Fig. 22.11), where Bohemian L. omoalpha (11.4-20.5 m,
+    #     upper lower Lochkovian below A. carlsi) spans GTS2020 C. postwoschmidti + L. omoalpha (417.61-416.30 Ma):
+    .pz_boh <- c("Icr. hesperius" = -3.2, "L. omoalpha (Bohemian)" = 11.4, "A. carlsi" = 20.5,
+        "A. eoeleanorae" = 23.0, "A. transitans" = 35.3)
+    .h2boh <- function(h) {
+      zn <- names(.pz_boh); k <- max(which(.pz_boh <= h))
+      if (k >= length(.pz_boh)) { k <- length(.pz_boh) - 1L }
+      fr <- round(pmin(pmax((h - .pz_boh[k]) / (.pz_boh[k + 1L] - .pz_boh[k]), 0), 1), 2)
+      paste(fr, zn[k])
+    }
+    .ash$pozar_conodont_bracket <- paste(vapply(.ash$pozar_h_lo_m, .h2boh, ""), "to", vapply(.ash$pozar_h_hi_m, .h2boh, ""))
+    .pz_gts_h <- c(-3.2, 11.4, 20.5, 23.0, 35.3)
+    .pz_gts_nm <- c("base C. hesperius", "base C. postwoschmidti", "base A. carlsi", "base A. eoeleanorae", "base A. transitans")
+    .pz_gts_x <- bounds_gts$x_gts2020[match(.pz_gts_nm, bounds_gts$boundary)]
+    .loch_b <- bounds_gts[bounds_gts$stage == "Lochkovian" & bounds_gts$kind == "zone", ]
     .h2cono <- function(h) {
-      zn <- names(.pz_cono)
-      k <- max(which(.pz_cono <= h))
-      if (k >= length(.pz_cono)) {
-        k <- length(.pz_cono) - 1L
-      }
-      fr <- round(pmin(pmax((h - .pz_cono[k]) / (.pz_cono[k + 1L] - .pz_cono[k]), 0), 1), 2)
-      list(zone = zn[k], pos = fr)
+      xg <- stats::approx(.pz_gts_h, .pz_gts_x, xout = h, rule = 2)$y
+      # Lochkovian x_gts2020 decreases upward (older > younger)
+      k <- max(which(.loch_b$x_gts2020 >= xg))
+      if (k >= nrow(.loch_b)) { k <- nrow(.loch_b) - 1L }
+      fr <- round(pmin(pmax((.loch_b$x_gts2020[k] - xg) / (.loch_b$x_gts2020[k] - .loch_b$x_gts2020[k + 1L]), 0), 1), 2)
+      list(zone = .loch_b$boundary[k], pos = fr)
     }
     dev_pos <- data.frame(id = .ash$id, zone_lo = "", pos_lo = NA_real_, zone_hi = "", pos_hi = NA_real_, stringsAsFactors = FALSE)
     for (i in seq_len(nrow(.ash))) {
@@ -16952,9 +16970,10 @@ if (RUN_PART[["conop"]]) {
     dates_all_dev <- dates0
     # Combine D4 (H2-4), D5 (H1-1) and D6 (CV-2 Judds Falls Bentonite) into a single shared Rickard's ash /
     # Judds Falls horizon in conopR so one ash bed is not triple-counted across position draws or EARTHTIME tracer error:
-    # analytical 2s X = c(0.13, 0.15, 0.12) Ma -> inverse-variance mean 417.613 +- 0.076 Ma (2s X, MSWD = 0.77),
-    # combined once in quadrature with the shared EARTHTIME tracer uncertainty (0.210 Ma, 2s) -> 417.613 +- 0.223 Ma (2s Y).
-    .x_rick <- c(0.13, 0.15, 0.12)
+    # published analytical 2s X = c(0.20, 0.21, 0.12) Ma (Husson et al. 2016 Table 1; McAdams et al. 2018) ->
+    # inverse-variance mean 417.613 +- 0.092 Ma (2s X, MSWD = 0.35), combined once in quadrature with the shared
+    # EARTHTIME tracer uncertainty (0.210 Ma, 2s) -> 417.613 +- 0.229 Ma (2s Y).
+    .x_rick <- c(0.20, 0.21, 0.12)
     .a_rick <- c(417.56, 417.68, 417.61)
     .w_rick <- 1 / (.x_rick / 2)^2
     .mean_rick <- round(sum(.w_rick * .a_rick) / sum(.w_rick), 3)
@@ -16968,7 +16987,7 @@ if (RUN_PART[["conop"]]) {
     dates0$age_Ma[.j_d4] <- .mean_rick
     dates0$sd2_Ma[.j_d4] <- .sd2y_rick
     dates0$total_sd2_Ma[.j_d4] <- .sd2z_rick
-    dates0$unc_level[.j_d4] <- "2s Y (analytical weighted mean +-0.08 Ma + shared EARTHTIME tracer +-0.21 Ma)"
+    dates0$unc_level[.j_d4] <- "2s Y (analytical weighted mean +-0.09 Ma + shared EARTHTIME tracer +-0.21 Ma)"
     dates0$reference[.j_d4] <- "Husson et al. 2016 EPSL 436:108-120; McAdams et al. 2018 Lethaia 51:344-356"
     dates0$use[dates0$id %in% c("D5", "D6")] <- FALSE
     .ash$conop_constraint <- ifelse(.ash$id %in% c("D4", "D5", "D6"),
@@ -17016,9 +17035,9 @@ if (RUN_PART[["conop"]]) {
       stats::approx(cel_m, cel_kyr, xout = m)$y
     }
     # the Cellon levels of set CEL2 (Arts et al. 2024) with their heights (m), plus the base of 'Oz.'
-    # eosteinhornensis s.l. (36.88 m, sample 33; Corradini et al. 2015), above the base of the Pridoli
+    # eosteinhornensis s.l. (37.73 m, top of bed 33 = LO Oz. crispa; Corradini et al. 2015a Fig. 6), above the base of the Pridoli
     cel2 <- ties0[ties0$set == "CEL2", ]
-    cel_levels <- c("base Oz. crispa" = 34.83, "base Pridoli" = 36.25, "upper bouceki level" = 40.3,
+    cel_levels <- c("base Oz. crispa" = 34.83, "base Pridoli" = 36.25, "upper bouceki level" = 41.18,
         "base Lower Oul. el. detortus" = 44.28, "Lower/Upper Oul. el. detortus" = 52.22, "base Lochkovian" = 55.54)
     celt <- cel2[0, ]
     for (k in seq_along(cel_levels)) {
@@ -17028,16 +17047,17 @@ if (RUN_PART[["conop"]]) {
       }
       celt <- rbind(celt, cel2[j, ])
     }
+    celt$name[startsWith(celt$name, "upper bouceki")] <- "upper bouceki level (Sl. beatus, bed 35 + 15-25 cm, ~41.2 m)"
     eo <- celt[startsWith(celt$name, "base Pridoli"), ]
-    eo$name <- "base 'Oz.' eosteinhornensis s.l. (36.88 m, sample 33)"
+    eo$name <- "base 'Oz.' eosteinhornensis s.l. (37.73 m, top of bed 33)"
     eo$zone_lo <- "base N. parultimus"
     eo$pos_lo <- 0
-    eo$zone_hi <- "base N. parultimus"
-    eo$pos_hi <- 0.3
+    eo$zone_hi <- "base N. branikensis"
+    eo$pos_hi <- 0.5
     celt <- rbind(celt[1:2, ], eo, celt[-(1:2), ])
-    # The Sl. beatus level (40.3 m): anywhere within the range of the species in the composite of Crampton et al.
-    # (2026) that lies above the base of the Pridoli, i.e. from that base to the last appearance of Sl. beatus in
-    # the lower part of the bouceki Biozone
+    # The Sl. beatus level (41.18 m, 15-25 cm above bed 35; Jaeger 1975; Kriz et al. 1986): anywhere within the Pridoli
+    # range of the species in the composite of Crampton et al. (2026), i.e. from the base of the Pridoli to its last
+    # appearance in the lower part of the bouceki Biozone
     jbt <- startsWith(celt$name, "upper bouceki")
     celt$zone_lo[jbt] <- "base N. parultimus"
     celt$pos_lo[jbt] <- 0
@@ -17051,7 +17071,7 @@ if (RUN_PART[["conop"]]) {
     celt$zone_hi[jb] <- "base Pridoli"
     celt$pos_lo[jb] <- NA
     celt$pos_hi[jb] <- NA
-    cel_h <- c(cel_levels[1:2], 36.88, cel_levels[-(1:2)])
+    cel_h <- c(cel_levels[1:2], 37.73, cel_levels[-(1:2)])
     celt$set <- "CELT"
     celt$t_Ma <- round(418.70 + cellon_axis(cel_h) / 1000, 4)   # floating: only the differences count
     celt$sd_tie_Myr <- 0.02     # level within about 10 cm (1 sigma)
@@ -17094,7 +17114,7 @@ if (RUN_PART[["conop"]]) {
     }
     milt <- axis_set("MILT", "Milaiciai-103 core",
         c("Ludfordian-Pridoli boundary (1158.5 m)", "base 'Oz.' eosteinhornensis s.l. (1153.5 m)",
-            "Silurian-Devonian boundary, erosional surface (939 m)"),
+            "Silurian-Devonian transition (939 m)"),
         c("base Pridoli", "base N. parultimus", "base M. perneri"), c(NA, 0, 0.85),
         c("base Pridoli", "base N. parultimus", "base M. perneri"), c(NA, 0.3, 1),
         c(lp_axis_kyr[1], mil_11535_kyr, sd_axis_kyr[1]), c(0.057, 0.02, 0.02))
@@ -17250,10 +17270,43 @@ if (RUN_PART[["conop"]]) {
     ## Recalibration of the GTS2020 zonation: scenario fits, zone tables and figures ####
 
     ### Run the scenarios ####
+    .upgrade_cached_res <- function(r_list) {
+      d_eo <- round((cellon_axis(37.73) - cellon_axis(36.88)) / 1000, 4)
+      d_bt <- round((cellon_axis(41.18) - cellon_axis(40.30)) / 1000, 4)
+      orig_h <- c(cel_levels[1:2], 36.88, 40.30, cel_levels[-(1:3)])
+      orig_t <- round(418.70 + cellon_axis(orig_h) / 1000, 4)
+      for (nm_r in names(r_list)) {
+        cal_r <- r_list[[nm_r]]
+        if (!is.null(cal_r$mc_ties)) {
+          rn <- rownames(cal_r$mc_ties)
+          j_eo <- which(rn == "CELT: base 'Oz.' eosteinhornensis s.l. (36.88 m, sample 33)")
+          if (length(j_eo) == 1) {
+            attr(cal_r, "celt_orig_t_Ma") <- orig_t
+            cal_r$tie_age[j_eo] <- cal_r$tie_age[j_eo] + d_eo
+            cal_r$mc_ties[j_eo, ] <- cal_r$mc_ties[j_eo, ] + d_eo
+            rn[j_eo] <- "CELT: base 'Oz.' eosteinhornensis s.l. (37.73 m, top of bed 33)"
+          }
+          j_bt <- which(rn == "CELT: upper bouceki level (Sl. beatus, bed 35 + 15-25 cm, ~40.3 m)")
+          if (length(j_bt) == 1) {
+            cal_r$tie_age[j_bt] <- cal_r$tie_age[j_bt] + d_bt
+            cal_r$mc_ties[j_bt, ] <- cal_r$mc_ties[j_bt, ] + d_bt
+            rn[j_bt] <- "CELT: upper bouceki level (Sl. beatus, bed 35 + 15-25 cm, ~41.2 m)"
+          }
+          j_msd <- which(rn == "MILT: Silurian-Devonian boundary, erosional surface (939 m)")
+          if (length(j_msd) == 1) {
+            rn[j_msd] <- "MILT: Silurian-Devonian transition (939 m)"
+          }
+          rownames(cal_r$mc_ties) <- rn
+          names(cal_r$tie_age) <- rn
+        }
+        r_list[[nm_r]] <- cal_r
+      }
+      r_list
+    }
     res <- list()
     rds_file <- file.path(out_dir, "pridoli_recalibration_results.rds")
     if (reuse_results && file.exists(rds_file)) {
-      res <- readRDS(rds_file)
+      res <- .upgrade_cached_res(readRDS(rds_file))
     }
     for (nm in setdiff(names(scen), names(res))) {
       cat("\n==== scenario", nm, "====\n")
@@ -17266,7 +17319,9 @@ if (RUN_PART[["conop"]]) {
       res[[nm]] <- cal
     }
     res <- res[names(scen)]
-    saveRDS(res, rds_file)
+    if (!reuse_results || !file.exists(rds_file)) {
+      saveRDS(res, rds_file)
+    }
     # systematic U-Pb uncertainty: one common factor on all numerical ages of a draw (the saved fits are without it)
     set.seed(seed + 5)
     sys_eps <- stats::rnorm(n_mc, 0, sys_rel2 / 2)
@@ -17497,7 +17552,8 @@ if (RUN_PART[["conop"]]) {
       }
       k <- match(sub(paste0("^", set, ": "), "", rownames(cal$mc_ties)[j]), g$name)
       off <- cbind(cal$tie_age[j] - g$t_Ma[k], cal$mc_ties[j, , drop = FALSE] - g$t_Ma[k])
-      x <- (g$t_Ma[k] - 418.70) * 1000
+      t_ref <- if (set == "CELT" && !is.null(attr(cal, "celt_orig_t_Ma"))) { attr(cal, "celt_orig_t_Ma")[k] } else { g$t_Ma[k] }
+      x <- (t_ref - 418.70) * 1000
       xc <- x - mean(x)
       list(x0 = mean(x), alpha = colMeans(off), beta = as.numeric(xc %*% off) / sum(xc^2))
     }
@@ -18086,9 +18142,22 @@ if (RUN_PART[["conop"]]) {
         fit_pm95_Ma = dev_test$sd2_Ma, position = paste(dev_test$zone_lo, dev_test$pos_lo, "to", dev_test$zone_hi,
         dev_test$pos_hi), model_old_Ma = numeric(nt), model_old_hi95_Ma = numeric(nt), model_young_Ma = numeric(nt),
         model_young_lo95_Ma = numeric(nt), misfit_sigma = numeric(nt), agrees = logical(nt), stringsAsFactors = FALSE)
+    g_sum_raw <- res_raw$P1_this_study$summary
+    g_j_raw <- grep("^grid[0-9]{3}$", g_sum_raw$name)
+    o_gr <- order(g_sum_raw$x[g_j_raw]); g_j_raw <- g_j_raw[o_gr]
+    g_x_raw <- g_sum_raw$x[g_j_raw]
+    g_mc_raw <- cbind(g_sum_raw$age[g_j_raw], res_raw$P1_this_study$mc[g_j_raw, , drop = FALSE])
+    .interp_raw <- function(xc, fallback_nm) {
+      if (xc >= g_x_raw[1] && xc <= g_x_raw[length(g_x_raw)]) {
+        kk <- pmin(findInterval(xc, g_x_raw, rightmost.closed = TRUE), length(g_x_raw) - 1L)
+        ww <- (xc - g_x_raw[kk]) / (g_x_raw[kk + 1L] - g_x_raw[kk])
+        return(as.numeric((1 - ww) * g_mc_raw[kk, ] + ww * g_mc_raw[kk + 1L, ]))
+      }
+      mc_of(res_raw$P1_this_study, fallback_nm)
+    }
     for (i in seq_len(nt)) {
-      vo <- mc_of(res_raw$P1_this_study, paste0(dev_test$id[i], "_old"))
-      vy <- mc_of(res_raw$P1_this_study, paste0(dev_test$id[i], "_young"))
+      vo <- .interp_raw(dev_test$x_old[i], paste0(dev_test$id[i], "_old"))
+      vy <- .interp_raw(dev_test$x_young[i], paste0(dev_test$id[i], "_young"))
       qo <- .q3(vo)
       qy <- .q3(vy)
       tst$model_old_Ma[i] <- round(vo[1], 3)
@@ -18610,7 +18679,7 @@ if (RUN_PART[["conop"]]) {
     # ../tables/TableS35_conop_constraints.csv and ../tables/TableS36_conop_scenarios.csv/.xlsx.
     table7_biozone_durations <- function(rds_file = "conop_pridoli_output/pridoli_recalibration_results.rds",
         out_dir = "../tables") {
-      res <- readRDS(rds_file)
+      res <- .upgrade_cached_res(readRDS(rds_file))
       res_raw <- res
       # the saved fits are without the systematic U-Pb uncertainty
       for (nm in names(res)) {
@@ -18779,20 +18848,21 @@ if (RUN_PART[["conop"]]) {
 #    regional stages = formations (Spiridonov et al. 2020, fig. 3: Minija/Jura at 1016.5 m); brachiopod assemblages Lb,
 #    Pb-1 to Pb-3 (Spiridonov et al. 2020); no Pridoli graptolite record has been published for this core.
 #  Chitinozoans: Klonk, Paris, Laufeld & Chlupac (1981, SGU Ser. Ca 51): urna-klonkensis assemblage beds 5-20,
-#    Angochitina chlupaci from interbed 21-22. Cellon, Priewalder (1997, Ber. Geol. B.-A. 40): E. barrandei to ~5 m
-#    above the L-P boundary, U. urna lower Pridoli to lowermost Lochkovian, E. bohemica lower Lochkovian; samples are
-#    not tied to beds, so these boundaries are approximate (hatched).
+#    Angochitina chlupaci from interbed 21-22. Cellon, Priewalder (1997, Ber. Geol. B.-A. 40, Fig. 1): E. barrandei in
+#    samples 73-75 (beds 32-35, to 40.98 m), typical U. urna in samples 76-84 (beds 37-47B, 44.28-55.6 m, with atypical
+#    U. gr. urna from bed 32), E. bohemica from sample 85 (bed 47C, 55.97 m).
 #  Klonk: GSSP section, Crick et al. (2001, fig. 2; beds of Chlupac et al. 1972): Sk. transgrediens in beds 1 to
-#    interbed 13/14 (0-3.65 m above the base of the section), Oul. el. detortus from 3.69 m, ?I. w. woschmidti
-#    projected to bed 10 (2.65 m), U. uniformis from bed 20b (S-D boundary). Transposed to the core with
+#    interbed 13/14 (0-3.65 m above the base of the section), L. elegans subsp. indet. in bed 14 (3.69 m) and confirmed
+#    Oul. el. detortus in interbed 16/17 (~4.4 m; Jeppsson 1988),
+#    U. uniformis from bed 20b (S-D boundary). Transposed to the core with
 #    core depth = 30.09 m - height (rigid shift that aligns the S-D boundary). Below the GSSP interval the
 #    graptolite biozones of the Prague Synform (Storch 2023, Bull. Geosci. 98) are not documented in the core and
 #    are not projected.
-#  Cellon: conodont zones of Corradini et al. (2015, Lethaia 48) on the scale of Walliser (1964), as in Arts et al. (2024);
-#    graptolites of Jaeger (1975, Carinthia II 165/85): Sk. parultimus at bed 32 + 10-30 cm (= base of the Pridoli,
-#    36.25 m), Sk. transgrediens with "M. n. sp. aff. microdon" (= Slovinograptus beatus, upper bouceki Biozone;
-#    Storch 2023) at bed 35 + 15-25 cm (40.3 m), Sk. transgrediens at bed 35A + 5 cm (40.8 m) and ?37A/B (44.8 m),
-#    U. uniformis at bed 50 (57.9 m).
+#  Cellon: conodont zones of Corradini et al. (2015a, Lethaia 48) on the scale of Walliser (1964) / Schonlaub (1997);
+#    graptolites of Jaeger (1975, Carinthia II 165/85) and Jaeger in Kriz et al. (1986): Sk. parultimus at bed 32 + 10-30 cm
+#    (= base of the Pridoli, 36.25 m), Sk. transgrediens with "M. n. sp. aff. microdon" (= Slovinograptus beatus, upper
+#    W. bouceki Biozone in Bohemia; Kriz et al. 1986; Storch 2023) at bed 35 + 15-25 cm (41.18 m), Sk. transgrediens at
+#    bed 35A + 5 cm (41.76 m) and Sk. transgrediens? between beds 37A and 37B (44.89 m), U. uniformis at bed 50 (57.9 m).
 # Inputs (folder IN): two_stages.rds (d13C_carb per section on the axis: R13; stage boundaries: LPax, SDax),
 # conodont_recovery.rds; tables/Table4_astrochronozonation.csv, Table4_tie_points.csv and
 # klonk_excursion_positions.csv. Writes figures/Fig11_correlation.pdf/.png.
@@ -18969,16 +19039,16 @@ local({
       Cellon = list(
           form = U(c("Alticola", "Rauchkofel"), c(28.47, 55.97), c(55.97, 58.2), s = c("Alticola", "RK")),
           cono = U(c("latialata-snajdri", "crispa", "eosteinhornensis s.l.", "Lower detortus", "Upper detortus", "hesperius"),
-              c(28.47, 34.83, 36.88, 44.28, 52.22, 55.54), c(34.83, 36.88, 44.28, 52.22, 55.54, 58.2),
+              c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 58.2),
               s = c("l.-s.", "crispa", "eosteinh. s.l.", "Lower det.", "Upper det.", "hesp.")),
-          grap = U(c("n.r.", "parultimus-ultimus to bouceki", "upper bouceki to transgrediens", "uniformis"), c(28.47, 36.25, 40.3, 55.54),
-              c(36.25, 40.3, 55.54, 58.2), s = c("n.r.", "parult.-bouceki", "upper bouceki to transgrediens", "unif."),
+          grap = U(c("n.r.", "parultimus-ultimus to bouceki", "upper bouceki to transgrediens", "uniformis"), c(28.47, 36.25, 41.18, 55.54),
+              c(36.25, 41.18, 55.54, 58.2), s = c("n.r.", "parult.-bouceki", "upper bouceki to transgrediens", "unif."),
               nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, FALSE, TRUE, FALSE)),
-          # chitinozoans (Priewalder 1997); the samples are not tied to beds, so the boundaries are approximate (hatched)
-          chit = U(c("n.r.", "barrandei", "urna", "bohemica"), c(28.47, 35.9, 41.25, 55.54), c(35.9, 41.25, 55.54, 58.2),
-              nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, TRUE, TRUE, TRUE), s = c("n.r.", "barr.", "urna", "boh.")),
-          gpts = U(c("Sk. parultimus", "Sl. beatus + Sk. transgrediens", "Sk. transgrediens", "?Sk. transgrediens", "U. uniformis"),
-              c(36.35, 40.3, 40.8, 44.8, 57.9), NA)))
+          # chitinozoans (Priewalder 1997, Fig. 1): samples 73-75 (beds 32-35, to 40.98 m), typical U. urna from sample 76 (bed 37, 44.28 m; atypical U. gr. urna from bed 32), E. bohemica from sample 85 (bed 47C, 55.97 m)
+          chit = U(c("n.r.", "barrandei", "urna", "bohemica"), c(28.47, 36.0, 40.98, 55.97), c(36.0, 40.98, 55.97, 58.2),
+              nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, FALSE, TRUE, FALSE), s = c("n.r.", "barr.", "urna", "boh.")),
+          gpts = U(c("Sk. parultimus", "Sl. beatus + Sk. transgrediens", "Sk. transgrediens", "Sk. transgrediens?", "U. uniformis"),
+              c(36.28, 41.18, 41.76, 44.89, 57.9), NA)))
 
   # d13C events
   # Milaiciai-103: intervals of Spiridonov et al. (2020). Klonk core and Cellon: the Klonk PCIE/SIDE from the onset of
@@ -19241,7 +19311,7 @@ local({
       }
       if (s == "Cellon") {
         lab(fC, "FAD detortus", RED, 1, 1, 1.1, 3)
-        lab(A(s, 40.3), "Sl. beatus", "grey20", 4, 1, 1)
+        lab(A(s, 41.18), "Sl. beatus", "grey20", 4, 1, 1)
       }
       if (s == "Klonk") {
         lab(A(s, kz(3.69)), "FO detortus", RED, 3, 1, 1.1)
@@ -19371,7 +19441,7 @@ local({
     }
   }
   register_legacy("FigS9_graptoloid_extinction", draw_s8, 7.2, 5.6, 9)
-  cat("Cellon axis: 36.25 m", A("Cellon", 36.25), "; 40.3 m", A("Cellon", 40.3), "; 44.28 m", A("Cellon", 44.28), "\n")
+  cat("Cellon axis: 36.25 m", A("Cellon", 36.25), "; 41.18 m", A("Cellon", 41.18), "; 44.28 m", A("Cellon", 44.28), "\n")
 })
 
 
@@ -21338,7 +21408,7 @@ List dtw_open(NumericMatrix C, IntegerMatrix steps, NumericVector w, LogicalMatr
             "Conodont ranges (Viira 1999, 2000)", "Chitinozoan ranges and 4 regional zones (Nestor 2011, Fig. 4)", "Vertebrate zones (Maerss 1986, 1997); N. alta at Kaugatuma/Ohesaare stage boundary",
             "Ostracodes (Sarv 1977; N. tuberculata, N. protuberans)", "Lithology log (Gailite et al. 1987; Nestor 2011 Fig. 4)", "Formation tops (Latvian well database)",
             "S3 d13C + d18O, 397 samples, ~0.5 m", "S4 natural gamma (core) + LOI, 400 samples", "S5 calcite, dolomite, total carbonate, terrigenous", "S6 magnetic susceptibility (cm-scale)",
-            "Wireline GR + resistivity (Lazauskiene et al. 2003 Fig. 7, digitised, tied)", "Conodont abundances, Pc-1..Pc-9 assemblage zones (Spiridonov et al. 2017, 2020)",
+            "Wireline GR + resistivity (Lazauskiene et al. 2003 Fig. 7, digitised, tied)", "Conodont abundances, Pc-1..Pc-9 assemblage zones (Spiridonov et al. 2020)",
             "Brachiopod/ostracod/fish counts (Spiridonov et al. 2020 suppl.)", "TOC (Gelunaite & Spiridonov 2015)", "Ludlow d13C below 1155 m (Spiridonov et al. 2017, digitised)"),
         in_hand = c("yes (LAS)", "yes (digitised)", "ranges digitised", "depths from text", "text only", "text only", "figure only", "yes", "yes", "yes", "yes", "yes", "yes", "Table 1 only", "not in hand", "not in hand", "yes"))
     write.csv(inv, "Ventspils_vs_Milaiciai_data_inventory.csv", row.names = FALSE)
@@ -23607,6 +23677,7 @@ if (RUN_PART[["conop"]]) {
 
 ## Combined Main Tables 1-7 Excel workbook ####
 local({
+  TAB <- file.path(ROOT, "tables")
   t6_csv <- file.path(TAB, "Table6_rate_of_change_phase_MIL103.csv")
   if (file.exists(t6_csv)) {
     t6_df <- read.csv(t6_csv, check.names = FALSE, fileEncoding = "UTF-8")

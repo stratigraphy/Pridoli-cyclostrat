@@ -17,8 +17,8 @@
 "conodont","ploeckensis","Ancoradella ploeckensis [Cellon (Arts et al. 2024)]",425.11,425.11,816,424.668,442,440,72,425.278,869,-168
 "conodont","siluricus","Polygnathoides siluricus [Cellon (Arts et al. 2024)]",424.668,424.668,811,423.954,714,684,570,424.409,1195,258
 "conodont","latialata-snajdri IZ","Pelekysgnathus latialata - Ozarkodina snajdri Interval Zone [Kosov (Arts et al. 2026)]",423.954,423.954,525,423.091,864,874,313,423.215,341,739
-"conodont","crispa","Ozarkodina crispa [Cellon, 405-kyr axis (this study)]",423.091,423.091,511,422.725,365,364,107,422.874,193,217
-"conodont","eosteinhornensis s.l. IZ","'Ozarkodina' eosteinhornensis s.l. Interval Zone [Cellon, 405-kyr axis (this study)]",422.725,422.725,513,421.686,1039,1039,148,422.68,1660,45
+"conodont","crispa","Ozarkodina crispa [Cellon, 405-kyr axis (this study)]",423.091,423.091,511,422.569,522,520,107,422.874,193,217
+"conodont","eosteinhornensis s.l. IZ","'Ozarkodina' eosteinhornensis s.l. Interval Zone [Cellon, 405-kyr axis (this study)]",422.569,422.569,513,421.686,883,883,148,422.68,1660,-111
 "conodont","Lower detortus","Lower Oulodus elegans detortus [Cellon, 405-kyr axis (this study)]",421.686,421.686,521,419.494,2191,2188,245,421.02,1503,666
 "conodont","Upper detortus","Upper Oulodus elegans detortus [Cellon, 405-kyr axis (this study)]",419.494,419.494,611,418.541,953,952,338,419.517,517,-22
 "conodont","hesperius","Cypricriodus hesperius (conodont)",418.541,418.541,566,417.776,765,764,456,419,1390,-459
@@ -37,7 +37,7 @@
 "astrochronozone","Ludf-8","Ludf-8",423.275,423.271,530,422.87,405,405,30,NA,NA,NA
 "astrochronozone","Prid-1","Prid-1",422.87,422.868,528,422.465,405,405,30,NA,NA,NA
 "astrochronozone","Prid-2","Prid-2",422.465,422.462,526,422.06,405,405,30,NA,NA,NA
-"astrochronozone","Prid-3","Prid-3",422.06,422.057,525,421.655,405,405,30,NA,NA,NA
+"astrochronozone","Prid-3","Prid-3",422.06,422.057,524,421.655,405,405,30,NA,NA,NA
 "astrochronozone","Prid-4","Prid-4",421.655,421.652,526,421.249,405,405,30,NA,NA,NA
 "astrochronozone","Prid-5","Prid-5",421.249,421.245,531,420.844,405,405,30,NA,NA,NA
 "astrochronozone","Prid-6","Prid-6",420.844,420.84,536,420.439,405,405,30,NA,NA,NA
