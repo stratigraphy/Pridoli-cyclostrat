@@ -325,22 +325,22 @@ UN <- function(l, b, t) {
 }
 STRAT <- list(
     M = list(
-        chrono = UN(c("Ludfordian", "Přídolí", "Lochk."), c(1162, 1158.5, 939), c(1158.5, 939, 929)),
-        litho = UN(c("Ve", "Minija", "Jūra", "Ti"), c(1162, 1153.5, 1016.5, 939), c(1153.5, 1016.5, 939, 929)),
-        bio = UN(c("cr.", "\"Oz.\" eosteinhornensis s.l.", "Oul. el. detortus"), c(1162, 1153.5, 1055.5),
-            c(1153.5, 1055.5, 939))),
+        chrono = UN(c("Ludfordian", "Přídolí", "Lochk."), c(1162, 1158.5, 939), c(1158.5, 939, 928)),
+        litho = UN(c("Ve", "Minija", "Jūra", "Ti"), c(1162, 1153.5, 1016.5, 939), c(1153.5, 1016.5, 939, 928)),
+        bio = UN(c("cr.", "\"Oz.\" eosteinhornensis s.l.", "Oul. el. detortus", "n.r."), c(1162, 1153.5, 1055.5, 939),
+            c(1153.5, 1055.5, 939, 928))),
     K = list(
-        chrono = UN(c("Ludfordian", "Přídolí", "Lochkovian"), c(57.6, 49, 24.8), c(49, 24.8, 14.3)),
-        litho = UN(c("Kopanina", "Požáry", "Lochkov"), c(57.6, 49, 24.8), c(49, 24.8, 14.3)),
-        bio = UN(c("not resolved", "Z. klonkensis", "n.r."), c(57.6, 27.31, 24.8), c(27.31, 24.8, 14.3))),
+        chrono = UN(c("Ludfordian", "Přídolí", "Lochkovian"), c(58.0, 49, 24.8), c(49, 24.8, 14.0)),
+        litho = UN(c("Kopanina", "Požáry", "Lochkov"), c(58.0, 49, 24.8), c(49, 24.8, 14.0)),
+        bio = UN(c("not resolved", "Z. klonkensis", "n.r."), c(58.0, 27.31, 24.8), c(27.31, 24.8, 14.0))),
     C = list(
-        chrono = UN(c("Ludfordian", "Přídolí", "Lochk."), c(28.47, 36.25, 55.54), c(36.25, 55.54, 58.2)),
-        litho = UN(c("Alticola", "RK"), c(28.47, 55.97), c(55.97, 58.2)),
+        chrono = UN(c("Ludfordian", "Přídolí", "Lochk."), c(28.47, 36.25, 55.54), c(36.25, 55.54, 59.0)),
+        litho = UN(c("Alticola", "RK"), c(28.47, 55.97), c(55.97, 59.0)),
         bio = UN(c("l.-s.", "crispa", "eost. s.l.", "L. detortus", "U. detortus", "hesp."),
-            c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 58.2)),
+            c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 59.0)),
         # Oz. eosteinhornensis s.s. horizon inside the Lower Oul. el. detortus Zone (Arts et al. 2024)
         mark = UN("*", 48.08, 49.26)))
-STAGE_COL <- c(Gorstian = "#66C2A5", Ludfordian = "#7FCDBB", `Přídolí` = "#A6DBA0", Lochkovian = "#F4A546", Lochk. = "#F4A546")
+STAGE_COL <- c(Gorstian = "#38A3A5", Ludfordian = "#52B788", `Přídolí` = "#80D0A8", Lochkovian = "#E89932", Lochk. = "#E89932")
 LP_D <- c(M = 1158.5, K = 49, C = 36.25)
 SD_D <- c(M = 939, K = 24.8, C = 55.54)
 
@@ -357,9 +357,13 @@ fix_lab <- function(x) {
 
 # One strip of stratigraphic units along the x axis of the panels below it. f maps depth to the plotting axis
 # (identity for depth panels, the astrochronozone transfer for time panels); xlim as in the panels below.
-strat_strip <- function(U, xlim, f = identity, label = "", fill = NULL, cex = 0.85, italic = FALSE) {
+strat_strip <- function(U, xlim, f = identity, label = "", fill = NULL, cex = 0.82, italic = FALSE) {
   par(mar = c(0, par("mar")[2], par("mar")[3], par("mar")[4]))
   plot(NA, xlim = xlim, ylim = c(0, 1), xaxs = "i", yaxs = "i", axes = FALSE, xlab = "", ylab = "")
+  s_lo <- Inf
+  s_hi <- -Inf
+  short_map <- c(`Z. klonkensis` = "klonk.", Lochkovian = "Lochk.", Ludfordian = "Ludf.",
+      `not resolved` = "not resolved", `"Oz." eosteinhornensis s.l.` = "\"Oz.\" eosteinh. s.l.")
   for (k in seq_len(nrow(U))) {
     x0 <- f(U$b[k])
     x1 <- f(U$t[k])
@@ -368,18 +372,33 @@ strat_strip <- function(U, xlim, f = identity, label = "", fill = NULL, cex = 0.
     if (hi <= lo) {
       next
     }
-    fc <- if (!is.null(fill)) { fill[[U$l[k]]] } else { if (k %% 2) { "white" } else { "#DCE3EA" } }
+    s_lo <- min(s_lo, lo)
+    s_hi <- max(s_hi, hi)
+    raw_l <- U$l[k]
+    is_nr <- raw_l %in% c("n.r.", "not resolved", "no data")
+    fc <- if (!is.null(fill)) { fill[[raw_l]] } else if (is_nr) { "white" } else { if (k %% 2) { "white" } else { "#CBD5E1" } }
     if (is.null(fc)) {
       fc <- "white"
     }
-    rect(lo, 0.04, hi, 0.96, col = fc, border = "grey25", lwd = 0.55)
-    lab <- fix_lab(U$l[k])
-    w <- abs(strwidth(lab, cex = cex, font = if (italic) { 3 } else { 1 }))
-    if (w < 0.8 * (hi - lo)) {
-      text((lo + hi) / 2, 0.5, lab, cex = cex, font = if (italic) { 3 } else { 1 })
+    rect(lo, 0.04, hi, 0.96, col = fc, border = "black", lwd = 0.80, xpd = NA)
+    fnt <- if (italic && !is_nr) { 3 } else { 1 }
+    lab <- fix_lab(raw_l)
+    w <- abs(strwidth(lab, cex = cex, font = fnt))
+    if (w > 0.88 * (hi - lo) && raw_l %in% names(short_map)) {
+      lab <- short_map[[raw_l]]
+      w <- abs(strwidth(lab, cex = cex * 0.92, font = fnt))
+      if (w < 0.94 * (hi - lo)) {
+        text((lo + hi) / 2, 0.5, lab, cex = cex * 0.92, font = fnt)
+      }
+    } else if (w < 0.90 * (hi - lo)) {
+      text((lo + hi) / 2, 0.5, lab, cex = cex, font = fnt)
     }
   }
-  mtext(label, side = 2, line = 0.3, las = 1, cex = 0.8, adj = 1)
+  if (is.finite(s_lo) && is.finite(s_hi) && s_hi > s_lo) {
+    rect(s_lo, 0.04, s_hi, 0.96, col = NA, border = "black", lwd = 0.90, xpd = NA)
+  }
+  lbl_cex <- if (grepl("\n", label, fixed = TRUE)) { 0.72 } else { 0.78 }
+  mtext(label, side = 2, line = 0.35, las = 1, cex = lbl_cex, adj = 1, at = 0.5)
 }
 
 # Chrono-, litho- and biostratigraphy above a set of panels: three strips
@@ -393,25 +412,25 @@ strat_strips <- function(s, xlim, f = identity, letter = NULL, title = NULL) {
   }
   par(mar = c(0, par("mar")[2], 0, par("mar")[4]))
   strat_strip(STRAT[[s]]$litho, xlim, f, "formation")
-  strat_strip(STRAT[[s]]$bio, xlim, f, "conodonts", italic = TRUE, cex = 0.8)
+  strat_strip(STRAT[[s]]$bio, xlim, f, "conodont\nzonation", italic = TRUE, cex = 0.78)
   if (!is.null(STRAT[[s]]$mark)) {
     M <- STRAT[[s]]$mark
     U <- STRAT[[s]]$bio
     for (k in seq_len(nrow(M))) {
       # redraw the zone that contains the mark and put its name beside the mark
       j <- which(U$b <= M$b[k] & U$t >= M$t[k])[1]
-      x0 <- f(U$b[j])
-      x1 <- f(U$t[j])
-      rect(x0, 0.04, x1, 0.96, col = if (j %% 2) { "white" } else { "#DCE3EA" }, border = "grey25", lwd = 0.55)
+      x0 <- max(min(f(U$b[j]), max(xlim)), min(xlim))
+      x1 <- max(min(f(U$t[j]), max(xlim)), min(xlim))
+      rect(x0, 0.04, x1, 0.96, col = if (j %% 2) { "white" } else { "#CBD5E1" }, border = "black", lwd = 0.80, xpd = NA)
       m0 <- f(M$b[k])
       m1 <- f(M$t[k])
       seg <- if (abs(m0 - x0) >= abs(x1 - m1)) { c(x0, m0) } else { c(m1, x1) }
       lab <- U$l[j]
-      if (abs(strwidth(lab, cex = 0.8, font = 3)) > 0.9 * abs(diff(seg))) {
+      if (abs(strwidth(lab, cex = 0.78, font = 3)) > 0.9 * abs(diff(seg))) {
         lab <- sub("detortus", "det.", lab)
       }
-      text(mean(seg), 0.5, lab, cex = 0.8, font = 3)
-      rect(m0, 0.04, m1, 0.96, col = "#CBD5E1", border = "grey25", lwd = 0.55)
+      text(mean(seg), 0.5, lab, cex = 0.78, font = 3)
+      rect(m0, 0.04, m1, 0.96, col = "#CBD5E1", border = "black", lwd = 0.80, xpd = NA)
       text((m0 + m1) / 2, 0.5, M$l[k], cex = 1)
     }
   }
@@ -457,6 +476,7 @@ h_scal <- function(W, xlim, ylab = "period (m)", orb = NULL, zlim = NULL, xaxt =
       }
     }
   }
+  box(col = "black", lwd = 0.85)
   invisible(zlim)
 }
 
@@ -478,6 +498,7 @@ h_avg <- function(W, orb = NULL, xlab = "mean\npower", show_axis = TRUE) {
     }
   }
   lines(a, log2(per), lwd = 1.35, col = "grey10")
+  box(col = "black", lwd = 0.85)
   if (show_axis) {
     axis(1, at = 0, labels = "0", hadj = 0)
     axis(1, at = 1, labels = "1", hadj = 1)
@@ -492,7 +513,7 @@ h_bounds <- function(s, f = identity, col = "#C1121F") {
 
 ## Depth-domain record and scalogram, depth on the horizontal axis ####
 # rec_panel: the standardised record (grey), extracted components (list of x, y, col, lwd), tie points (triangles)
-rec_panel <- function(z, y, xlim, ylim = c(-3.8, 3.8), col = "grey45", extra = NULL, tie = NULL, tiecol = "black",
+rec_panel <- function(z, y, xlim, ylim = NULL, col = "grey45", extra = NULL, tie = NULL, tiecol = "black",
     ylab = "") {
   ok_x <- z >= min(xlim) & z <= max(xlim)
   yr_v <- range(y[ok_x], na.rm = TRUE)
@@ -502,8 +523,13 @@ rec_panel <- function(z, y, xlim, ylim = c(-3.8, 3.8), col = "grey45", extra = N
       yr_v <- range(c(yr_v, a$y[ok_a]), na.rm = TRUE)
     }
   }
-  ylim <- c(min(ylim[1], yr_v[1] * 1.10), max(ylim[2], yr_v[2] * 1.10))
-  plot(NA, xlim = xlim, ylim = ylim, xaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
+  pad_y <- 0.08 * diff(yr_v)
+  if (is.null(ylim)) {
+    ylim <- c(yr_v[1] - pad_y, yr_v[2] + pad_y)
+  } else {
+    ylim <- c(min(ylim[1], yr_v[1] - pad_y), max(ylim[2], yr_v[2] + pad_y))
+  }
+  plot(NA, xlim = xlim, ylim = ylim, xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
   lines(z, y, col = col, lwd = 0.55)
   if (!is.null(extra)) {
     for (a in extra) {
@@ -511,15 +537,16 @@ rec_panel <- function(z, y, xlim, ylim = c(-3.8, 3.8), col = "grey45", extra = N
     }
   }
   if (!is.null(tie)) {
-    points(tie, rep(ylim[1] + 0.12 * diff(ylim), length(tie)), pch = 17, col = tiecol, cex = 0.7)
+    points(tie, rep(ylim[1] + 0.10 * diff(ylim), length(tie)), pch = 17, col = tiecol, cex = 0.7)
   }
-  at_y <- pretty(ylim * 0.80, 3)
-  at_y <- at_y[at_y > ylim[1] + 0.14 * diff(ylim) & at_y < ylim[2] - 0.10 * diff(ylim)]
+  at_y <- pretty(ylim * 0.82, 3)
+  at_y <- at_y[at_y > ylim[1] + 0.12 * diff(ylim) & at_y < ylim[2] - 0.10 * diff(ylim)]
   if (length(at_y) < 2) {
-    at_y <- pretty(ylim * 0.70, 2)
+    at_y <- pretty(ylim * 0.72, 2)
   }
   axis(2, at = at_y)
   mtext(ylab, side = 2, line = 1.7, las = 0, cex = 0.85)
+  box(col = "black", lwd = 0.85)
 }
 
 # depth_unit: rows record / scalogram for one record (the mean power goes in the right-hand column of the
@@ -11790,8 +11817,8 @@ zs <- function(v) {
 KRz <- zs(KR$ms_figure)
 KNz <- (KN$ms - mean(KR$ms_figure, na.rm = TRUE)) / sd(KR$ms_figure, na.rm = TRUE)
 GSz <- zs(GS$ms_figure)
-PRXL2 <- c(GR = "gamma ray\n(cps)", LOI = "LOI (%)", mag_net = "MS", calcite = "calcite\n(%)",
-    dolomite = "dolomite\n(%)", terr = "terrig.\n(%)")
+PRXL2 <- c(GR = "gamma ray\n(cps)", LOI = "LOI\n(%)", mag_net = "MS", calcite = "calcite\n(%)",
+    dolomite = "dolomite\n(%)", terr = "terrigenous\n(%)")
 CP2 <- c(GR = "#005EB8", LOI = "#00875A", mag_net = "#D44900", calcite = "#7B2CBF", dolomite = "#00838F",
     terr = "#B87400")
 PRX2 <- PRX
@@ -12755,6 +12782,7 @@ cpanel <- function(yv, sdv, agv, agmin, agmax, ylab, lab) {
   arrows(421, as.numeric(o[2]), 421, as.numeric(o[3]), length=0.03, angle=90,
       code=3, col="#00875A", lwd=2.3)
   points(421, as.numeric(o[1]), pch=23, bg="#00875A", col="black", cex=1.65, lwd=1.2)
+  box(col="black", lwd=0.85)
   mtext(lab, 3, 0.5, adj=0, cex=0.9)
 }
 cpanel("a_RE", "a_sd", "a_RE", "a_min", "a_max", expression("Earth-Moon distance ("*R[E]*")"),
@@ -13050,21 +13078,23 @@ dev.off()
 ## onto the branch centred on each pair's mean), shaded +/-45 degrees; time on x, younger to the left. Only the
 ## re-digitised Klonk record is used (the comparison with the earlier hand digitisation, P_old, is no longer drawn).
 draw_s5 <- function() {
-  par(mar=c(3.4,3.8,2.4,0.6), mgp=c(2.0,0.45,0), tcl=-0.3, las=1, cex=1, cex.axis=0.85, cex.lab=0.9)
-  plot(NA, xlim=rev(YR), ylim=c(-180,180), xlab="", ylab="", yaxt="n", xaxs="i")
-  mtext(paste0(YL, ", older to the right"), 1, 2.0, cex=0.9)
-  mtext("phase difference (degrees)", 2, 2.4, las=0, cex=0.9)
-  axis(2, seq(-180,180,90))
-  rect(YR[1], -45, YR[2], 45, col="#4A6FA528", border=NA)
+  par(mar=c(3.0,3.6,2.0,0.6), mgp=c(1.8,0.4,0), tcl=-0.25, las=1, cex=1, cex.axis=0.85, cex.lab=0.9)
+  xr_s5 <- c(-400, 4800)
+  plot(NA, xlim=xr_s5, ylim=c(-65,105), xlab="", ylab="", yaxt="n", xaxs="i", yaxs="i")
+  mtext(paste0(YL, ", older to the right"), 1, 1.8, cex=0.9)
+  mtext("phase difference (degrees)", 2, 2.3, las=0, cex=0.9)
+  axis(2, seq(-45, 90, 45))
+  rect(xr_s5[1], -45, xr_s5[2], 45, col="#4A6FA528", border=NA)
   abline(h=0, col="grey45")
   for (nm in c("MK","MC","KC")) {
     lines(P_am[[nm]]$g, wrapm(P_am[[nm]]$d, P_am[[nm]]$m), col=PCOL[nm], lwd=2.1)
   }
-  legend("bottomleft", c("Milaičiai-103 - Klonk","Milaičiai-103 - Cellon","Klonk - Cellon"),
-      col=PCOL, lwd=2.1, bty="n", cex=0.85)
-  mtext("Phase differences of the 2.4-Myr cycle (envelope route)", 3, 0.8, adj=0, cex=0.9)
+  box(col="black", lwd=0.85)
+  legend("topleft", c("Milaičiai-103 - Klonk","Milaičiai-103 - Cellon","Klonk - Cellon"),
+      col=PCOL, lwd=2.1, bty="n", cex=0.85, inset=c(0.02, 0.02))
+  mtext("Phase differences of the 2.4-Myr cycle (envelope route)", 3, 0.5, adj=0, cex=0.9)
 }
-register_legacy("FigS5_24Myr_phases", draw_s5, 6.85, 3.6, 9)
+register_legacy("FigS5_24Myr_phases", draw_s5, 6.85, 2.85, 9)
 cat("2.4-Myr figures written\n")
 
 
@@ -15820,22 +15850,23 @@ bands <- function(yr) {
   }
 }
 draw <- function() {
-  layout(matrix(1:6, 2), heights = c(1, 0.8))
-  par(oma = c(4.8, 3.4, 0.6, 1.1), mgp = c(1.7, 0.4, 0), tcl = -0.2, las = 1, cex = 1, cex.axis = 0.85, fg = "grey30", col.axis = INK)
+  layout(matrix(1:6, 2), heights = c(1, 0.82))
+  par(oma = c(4.4, 3.6, 0.6, 0.8), mgp = c(1.7, 0.4, 0), tcl = -0.2, las = 1, cex = 1, cex.axis = 0.85, fg = "black", col.axis = INK)
   for (n in names(res)) {
     r <- res[[n]]
     ## MTM
-    par(mar = c(0.4, 1.2, 3.0, 0.6))
+    par(mar = c(0.4, 1.0, 2.8, 0.5))
     kk <- r$per >= 12 & r$per <= 3000
     yl <- range(log10(c(r$pw[kk], r$ar[kk, ])), finite = TRUE)
     yl <- c(yl[1] - 0.04 * diff(yl), yl[2] + 0.17 * diff(yl))
-    plot(NA, xlim = XL, ylim = yl, yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = if (n == "C") { "s" } else { "n" })
+    plot(NA, xlim = XL, ylim = yl, xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = if (n == "C") { "s" } else { "n" })
     bands(c(-99, 99))
-    lines(log10(r$per[kk]), log10(r$pw[kk]), col = COL[n], lwd = 1.25)
+    lines(log10(r$per[kk]), log10(r$pw[kk]), col = COL[n], lwd = 1.35)
     for (j in 1:3) {
-      lines(log10(r$per[kk]), log10(r$ar[kk, j]), col = "grey25", lty = c(3, 2, 1)[j], lwd = 0.95)
+      lines(log10(r$per[kk]), log10(r$ar[kk, j]), col = "grey20", lty = c(3, 2, 1)[j], lwd = 0.95)
     }
     rect(XL[1] - 1, -99, log10(NYQ[n]), 99, col = "#33415533", border = NA)
+    box(col = "black", lwd = 0.85)
     text(log10(sqrt(BND$lo * BND$hi)), yl[2] - 0.065*diff(yl), BND$l, cex = 0.78, col = INK)
     mtext(NAM[n], 3, 1.2, adj = 0, cex = 0.86, col = INK, font = 2)
     mtext(sprintf("(%s) multi-taper spectrum", letters[match(n, names(res))*2 - 1]), 3, 0.25, adj = 0, cex = 0.85, col = INK)
@@ -15843,22 +15874,23 @@ draw <- function() {
       mtext(expression(log[10] ~ "power"), 2, 2.2, las = 0, cex = 0.85)
     }
     ## mean wavelet power
-    par(mar = c(0.4, 1.2, 2.0, 0.6))
-    plot(NA, xlim = XL, ylim = c(0, 1.13), xaxt = "n", xlab = "", ylab = "", yaxt = if (n == "C") { "s" } else { "n" }, yaxs = "i")
+    par(mar = c(0.4, 1.0, 1.9, 0.5))
+    plot(NA, xlim = XL, ylim = c(0, 1.12), xaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = if (n == "C") { "s" } else { "n" }, yaxs = "i")
     bands(c(-1, 2))
     rect(XL[1] - 1, -1, log10(NYQ[n]), 2, col = "#33415533", border = NA)
-    lines(log10(r$wper), r$wp, col = COL[n], lwd = 1.7)
+    lines(log10(r$wper), r$wp, col = COL[n], lwd = 1.75)
+    box(col = "black", lwd = 0.85)
     axis(1, at = log10(c(20, 40, 100, 200, 405, 1000, 2400)), labels = c(20, 40, 100, 200, 405, 1000, 2400))
     mtext("period (kyr)", 1, 1.8, cex = 0.85)
     mtext(sprintf("(%s) mean wavelet power", letters[match(n, names(res))*2]), 3, 0.25, adj = 0, cex = 0.85, col = INK)
     if (n == "C") {
-      mtext("normalised power", 2, 2.2, las = 0, cex = 0.85)
+      mtext("normalised\npower", 2, 2.0, las = 0, cex = 0.85)
     }
   }
   par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
   plot.new()
   legend("bottom", ncol = 3, bty = "n", cex = 0.85, x.intersp = 0.5, legend = c("AR(1) 90%", "95%", "99%", "below the original Nyquist period", "astronomical bands"),
-      col = c("grey25", "grey25", "grey25", "#33415566", "#F59E0B80"), lty = c(3, 2, 1, NA, NA), pch = c(NA, NA, NA, 15, 15), pt.cex = 1.6)
+      col = c("grey20", "grey20", "grey20", "#33415580", "#F59E0B99"), lty = c(3, 2, 1, NA, NA), pch = c(NA, NA, NA, 15, 15), pt.cex = 1.6)
 }
 register_legacy("FigS4_spectra", draw, 7.0, 5.0, 9)
 
@@ -16402,16 +16434,16 @@ local({
   })
 
   # Rows: Cellon, six Milaiciai-103 proxies, Klonk core (all evaluated across the three Taner settings of Table S28)
-  PRXL <- c(calcite = "calcite", dolomite = "dolomite", mag_net = "magnetic susceptibility", GR = "gamma ray",
-      LOI = "loss on ignition", terr = "terrigenous fraction")
+  PRXL <- c(calcite = "calcite", dolomite = "dolomite", mag_net = "magnetic\nsusceptibility", GR = "gamma ray",
+      LOI = "loss on\nignition", terr = "terrigenous\nfraction")
   ROWS <- list()
   ROWS[[1]] <- list(sec = "C", lab = "induration", S = TUN$C, three = TRUE)
   for (n in names(PRXL)) {
     ROWS[[length(ROWS) + 1]] <- list(sec = "M", lab = PRXL[[n]], S = TUNM[[n]], three = TRUE)
   }
-  ROWS[[length(ROWS) + 1]] <- list(sec = "K", lab = "log magnetic susceptibility", S = TUNK_log, three = TRUE)
+  ROWS[[length(ROWS) + 1]] <- list(sec = "K", lab = "log magnetic\nsusceptibility", S = TUNK_log, three = TRUE)
   SEC <- c(C = "Cellon", M = "Milaičiai-103", K = "Klonk core")
-  XR <- c(0, 6950)
+  XR <- c(0, max(sapply(ROWS, function(R) max(R$S$g) - min(R$S$g))))
   for (k in seq_along(ROWS)) {
     P <- pol(ROWS[[k]]$S)
     ROWS[[k]]$P <- P
@@ -16421,22 +16453,22 @@ local({
       ROWS[[k]]$r <- P$r
     }
     ROWS[[k]]$v <- verdict(ROWS[[k]]$r)
-    cat(sprintf("%-14s %-24s r = %s, %s\n", SEC[ROWS[[k]]$sec], ROWS[[k]]$lab,
+    cat(sprintf("%-14s %-24s r = %s, %s\n", SEC[ROWS[[k]]$sec], gsub("\n", " ", ROWS[[k]]$lab),
         paste(sprintf("%+.2f", ROWS[[k]]$r), collapse = " / "), ROWS[[k]]$v))
   }
 
   # Drawing
   draw <- function() {
     nr <- length(ROWS)
-    layout(matrix(seq_len(nr), nr), heights = c(1.65, 1.65, rep(1, 5), 1.65))
-    par(oma = c(4.8, 9.6, 1.2, 8.8), mgp = c(1.6, 0.4, 0), tcl = -0.2, las = 1, cex = 1, cex.axis = 0.85, fg = "grey30", col.axis = "grey10")
+    layout(matrix(seq_len(nr), nr), heights = c(1.55, 1.55, rep(1, 5), 1.55))
+    par(oma = c(5.3, 5.8, 0.8, 7.2), mgp = c(1.5, 0.38, 0), tcl = -0.2, las = 1, cex = 1, cex.axis = 0.85, fg = "black", col.axis = "grey10")
     for (k in seq_len(nr)) {
       R <- ROWS[[k]]
       g <- R$S$g - min(R$S$g)
-      top_gap <- if (k %in% c(1, 2, 8)) { 2.5 } else { 0.35 }
-      par(mar = c(0.35, 0, top_gap, 0))
-      ymax_k <- max(3.6, max(abs(c(R$P$am, R$P$e4, pmin(pmax(R$S$y, -4.0), 4.0))), na.rm = TRUE) * 1.15)
-      plot(NA, xlim = XR, ylim = c(-ymax_k, ymax_k), xaxs = "r", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
+      top_gap <- if (k %in% c(1, 2, 8)) { 2.35 } else { 0.25 }
+      par(mar = c(0.25, 0, top_gap, 0))
+      ymax_k <- max(2.9, max(abs(c(R$P$am, R$P$e4, pmin(pmax(R$S$y, -3.2), 3.2))), na.rm = TRUE) * 1.12)
+      plot(NA, xlim = XR, ylim = c(-ymax_k, ymax_k), xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
       if (k %in% c(1, 2, 8)) {
         # stages of the section above its block: Lochkovian, Pridoli and Ludfordian on the floating time scale
         g0 <- min(R$S$g)
@@ -16445,53 +16477,57 @@ local({
         gm <- max(R$S$g) - g0
         u <- par("usr")
         yu <- diff(u[3:4]) / par("pin")[2] * par("csi")
-        ST6 <- list(list(a = 0, b = gs, l = "Lochkovian", s = "Lo."), list(a = gs, b = gl, l = "Přídolí", s = "Př."),
-            list(a = gl, b = gm, l = "Ludfordian", s = "Lu."))
+        ST6 <- list(list(a = 0, b = gs, l = "Lochkovian", s = "Lochk."), list(a = gs, b = gl, l = "Přídolí", s = "Příd."),
+            list(a = gl, b = gm, l = "Ludfordian", s = "Ludf."))
+        s_lo <- Inf; s_hi <- -Inf
         for (st in ST6) {
           lo <- max(st$a, 0, u[1])
           hi <- min(st$b, gm, u[2])
           if (hi <= lo) {
             next
           }
-          rect(lo, u[4] + 0.12 * yu, hi, u[4] + 1.02 * yu, col = STAGE_COL[[st$l]], border = "grey35", lwd = 0.5, xpd = NA)
+          s_lo <- min(s_lo, lo); s_hi <- max(s_hi, hi)
+          rect(lo, u[4] + 0.12 * yu, hi, u[4] + 1.02 * yu, col = STAGE_COL[[st$l]], border = "black", lwd = 0.80, xpd = NA)
           lab <- if (strwidth(st$l, cex = 0.78) < 0.9 * (hi - lo)) { st$l } else { st$s }
-          if (strwidth(lab, cex = 0.78) < 0.95 * (hi - lo)) {
-            text((lo + hi) / 2, u[4] + 0.57 * yu, lab, cex = 0.78, xpd = NA, col = "grey10")
+          if (strwidth(lab, cex = 0.76) < 0.95 * (hi - lo)) {
+            text((lo + hi) / 2, u[4] + 0.57 * yu, lab, cex = 0.76, xpd = NA, col = "grey10")
           }
         }
-        if (k == 1) {
-          mtext("stage", 2, 0.5, at = u[4] + 0.57 * yu, cex = 0.8, col = "grey10")
+        if (is.finite(s_lo) && is.finite(s_hi) && s_hi > s_lo) {
+          rect(s_lo, u[4] + 0.12 * yu, s_hi, u[4] + 1.02 * yu, col = NA, border = "black", lwd = 0.90, xpd = NA)
         }
+        mtext("stage", 2, 0.45, at = u[4] + 0.57 * yu, cex = 0.78, col = "grey10")
       }
       abline(h = 0, col = "grey85")
       lines(g, pmin(pmax(R$S$y, -ymax_k * 0.92), ymax_k * 0.92), col = "grey55", lwd = 0.50)
       lines(g, R$P$am, col = "grey10", lwd = 1.55)
       lines(g, R$P$e4, col = vcol(R$v), lwd = 1.55)
+      box(col = "black", lwd = 0.85)
       tp <- TP[[R$sec]][, 2] - min(R$S$g)
       tp <- tp[tp >= 0 & tp <= max(g)]
       if (R$v != "not resolved") {
-        segments(tp, ymax_k, tp, ymax_k * 0.83, col = "grey10", lwd = 1.0)
+        segments(tp, ymax_k, tp, ymax_k * 0.82, col = "grey10", lwd = 1.0)
       }
       if (k == 1 || k == 2 || k == 8) {
-        mtext(paste(c("a", "b", "c")[match(k, c(1, 2, 8))], SEC[R$sec]), 3, 1.25, adj = 0, cex = 0.95, font = 2, col = "grey10")
+        mtext(paste(c("a", "b", "c")[match(k, c(1, 2, 8))], SEC[R$sec]), 3, 1.18, adj = 0, cex = 0.95, font = 2, col = "grey10")
       }
-      mtext(R$lab, 2, 0.5, cex = 0.85, col = "grey10")
+      mtext(R$lab, 2, 0.45, cex = 0.82, col = "grey10")
       if (length(R$r) == 3) {
         txt <- sprintf("r = %+.2f to %+.2f", min(R$r), max(R$r))
       } else {
         txt <- sprintf("r = %+.2f", R$r)
       }
-      mtext(txt, 4, 0.5, cex = 0.82, col = "grey10", line = 0.5, at = 1.1)
-      mtext(R$v, 4, 0.5, cex = 0.82, col = vcol(R$v), at = -1.5)
+      mtext(txt, 4, 0.45, cex = 0.80, col = "grey10", at = ymax_k * 0.34)
+      mtext(R$v, 4, 0.45, cex = 0.80, col = vcol(R$v), at = -ymax_k * 0.38)
       if (k == nr) {
         axis(1, at = seq(0, 6000, 1000))
-        mtext("kyr below the top of the tuned interval (younger to the left, each section on its own floating time scale)", 1, 1.9, cex = 0.85)
+        mtext("kyr below the top of the tuned interval (younger to the left, each section on its own floating time scale)", 1, 1.75, cex = 0.84)
       }
     }
     par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
     plot.new()
     legend("bottom", ncol = 2, bty = "n", cex = 0.82, x.intersp = 0.6, inset = c(0, 0.002),
-        legend = c("tuned record", "405-kyr cycle of the 100-kyr amplitude (eccentricity)", "405-kyr cycle of the record",
+        legend = c("tuned record", "405-kyr cycle of 100-kyr amplitude", "405-kyr cycle of the record",
             "tie points"),
         col = c("grey55", "grey10", "#D44900", "grey15"), lwd = c(0.9, 1.55, 1.55, 1.0), lty = c(1, 1, 1, NA),
         pch = c(NA, NA, NA, "|"), pt.cex = 0.85)
@@ -16499,7 +16535,7 @@ local({
 
   # Output
   dir.create(FIG, showWarnings = FALSE)
-  register_legacy("Fig06_polarity", draw, 7.2, 8.2, 10)
+  register_legacy("Fig06_polarity", draw, 7.2, 7.6, 10)
 })
 
 ### Paper Fig. 9: the 2.4-Myr eccentricity modulation ####
@@ -18127,28 +18163,32 @@ if (RUN_PART[["conop"]]) {
       b250 <- s41[s41$bin_Myr == 0.25 & !is.na(s41$q_per_Myr), ]
       draw_figs8 <- function() {
         oldp <- par(no.readonly = TRUE); on.exit(par(oldp))
-        par(mfrow = c(2, 1), mar = c(3.2, 4.2, 2.0, 1.0), mgp = c(2.0, 0.5, 0), las = 1, cex = 0.85)
+        par(mfrow = c(2, 1), mar = c(3.0, 4.6, 1.8, 0.8), mgp = c(2.0, 0.45, 0), las = 1, cex = 0.85, fg = "black")
         xl <- c(424.2, 417.8)
         ok_kr <- kr$age_Ma <= max(xl) & kr$age_Ma >= min(xl)
         ym_q <- ceiling(max(c(kr$q_hi95[ok_kr], kr$q_per_Myr[ok_kr], b125$q_per_Myr), na.rm = TRUE) * 1.08)
         ym_p <- ceiling(max(c(kr$p_hi95[ok_kr], kr$p_per_Myr[ok_kr], b125$p_per_Myr), na.rm = TRUE) * 1.08)
-        plot(NA, xlim = xl, ylim = c(0, ym_q), xlab = "", ylab = "Extinction rate q (per lineage-Myr)", xaxs = "i", yaxs = "i")
+        plot(NA, xlim = xl, ylim = c(0, ym_q), xlab = "", ylab = "", xaxs = "i", yaxs = "i")
+        mtext("Extinction rate q\n(per lineage-Myr)", side = 2, line = 2.4, las = 0, cex = 0.85)
         polygon(c(kr$age_Ma, rev(kr$age_Ma)), c(kr$q_lo95, rev(kr$q_hi95)), col = "#C1121F40", border = NA)
         lines(kr$age_Ma, kr$q_per_Myr, col = "#C1121F", lwd = 1.8)
         lines(kr$age_Ma, kr$q_h100, col = "#005EB8", lwd = 1.4)
         lines(kr$age_Ma, kr$q_h200, col = "#00875A", lwd = 1.4, lty = 2)
-        segments(b125$base_Ma, b125$q_per_Myr, b125$top_Ma, b125$q_per_Myr, col = "grey20", lwd = 1.7)
-        mtext("a  Graptoloid extinction rate across estimators and kernel bandwidths", side = 3, line = 0.3, adj = 0, font = 2, cex = 0.9)
+        segments(b125$base_Ma, b125$q_per_Myr, b125$top_Ma, b125$q_per_Myr, col = "grey15", lwd = 1.7)
+        box(col = "black", lwd = 0.85)
+        mtext("(a) Graptoloid extinction rate across estimators and kernel bandwidths", side = 3, line = 0.3, adj = 0, font = 2, cex = 0.9)
         legend("topleft", c("Nelson-Aalen kernel, h = 50 kyr (95% band)", "h = 100 kyr", "h = 200 kyr", "Foote boundary-crosser (0.125 Myr bins)"),
-            col = c("#C1121F", "#005EB8", "#00875A", "grey20"), lwd = c(1.8, 1.4, 1.4, 1.7), lty = c(1, 1, 2, 1), bty = "n", cex = 0.78)
+            col = c("#C1121F", "#005EB8", "#00875A", "grey15"), lwd = c(1.8, 1.4, 1.4, 1.7), lty = c(1, 1, 2, 1), bty = "n", cex = 0.78)
 
-        plot(NA, xlim = xl, ylim = c(0, ym_p), xlab = "Recalibrated age (Ma, scenario P1)", ylab = "Origination rate p (per lineage-Myr)", xaxs = "i", yaxs = "i")
+        plot(NA, xlim = xl, ylim = c(0, ym_p), xlab = "Recalibrated age (Ma, scenario P1)", ylab = "", xaxs = "i", yaxs = "i")
+        mtext("Origination rate p\n(per lineage-Myr)", side = 2, line = 2.4, las = 0, cex = 0.85)
         polygon(c(kr$age_Ma, rev(kr$age_Ma)), c(kr$p_lo95, rev(kr$p_hi95)), col = "#C1121F40", border = NA)
         lines(kr$age_Ma, kr$p_per_Myr, col = "#C1121F", lwd = 1.8)
         lines(kr$age_Ma, kr$p_h100, col = "#005EB8", lwd = 1.4)
         lines(kr$age_Ma, kr$p_h200, col = "#00875A", lwd = 1.4, lty = 2)
-        segments(b125$base_Ma, b125$p_per_Myr, b125$top_Ma, b125$p_per_Myr, col = "grey20", lwd = 1.7)
-        mtext("b  Graptoloid origination rate across estimators and kernel bandwidths", side = 3, line = 0.3, adj = 0, font = 2, cex = 0.9)
+        segments(b125$base_Ma, b125$p_per_Myr, b125$top_Ma, b125$p_per_Myr, col = "grey15", lwd = 1.7)
+        box(col = "black", lwd = 0.85)
+        mtext("(b) Graptoloid origination rate across estimators and kernel bandwidths", side = 3, line = 0.3, adj = 0, font = 2, cex = 0.9)
       }
       pdf_s8 <- file.path("..", "figures", "FigS8_graptoloid_rates.pdf")
       png_s8 <- file.path("..", "figures", "FigS8_graptoloid_rates.png")
@@ -18340,260 +18380,316 @@ if (RUN_PART[["conop"]]) {
       replayPlot(fig)
       invisible(dev.off())
     }
-    stage_col <- c(Gorstian = "#66C2A5", Ludfordian = "#7FCDBB", Pridoli = "#A6DBA0", Lochkovian = "#F4A546")
+    stage_col <- c(Gorstian = "#38A3A5", Ludfordian = "#52B788", Pridoli = "#80D0A8", Lochkovian = "#E89932")
     stage_txt <- c(Gorstian = "Gorstian", Ludfordian = "Ludfordian", Pridoli = "P\u0159\u00eddol\u00ed", Lochkovian = "Lochkovian")
+    # Retained helpers for auxiliary CONOP scenario-comparison plot in conop_pridoli_output
     zone_lab <- function(nm) {
-      # list(prefix, italic species part, suffix); Lower/Upper, IZ and s.l. stay upright
-      if (nm == "pandora beta") {
-        return(quote(italic("pandora") ~ beta))
-      }
-      pre <- ""
-      suf <- ""
-      core <- nm
-      if (grepl("^(Lower|Upper) ", core)) {
-        pre <- sub(" .*", "", core)
-        core <- sub("^(Lower|Upper) ", "", core)
-      }
-      if (grepl(" (IZ|s\\.l\\. IZ)$", core)) {
-        suf <- sub("^[^ ]+ ", "", core)
-        core <- sub(" .*", "", core)
-      }
+      if (nm == "pandora beta") return(quote(italic("pandora") ~ beta))
+      pre <- ""; suf <- ""; core <- nm
+      if (grepl("^(Lower|Upper) ", core)) { pre <- sub(" .*", "", core); core <- sub("^(Lower|Upper) ", "", core) }
+      if (grepl(" (IZ|s\\.l\\. IZ)$", core)) { suf <- sub("^[^ ]+ ", "", core); core <- sub(" .*", "", core) }
       list(pre = pre, core = core, suf = suf)
     }
-    # width of a label in inches
     lab_width <- function(lab, cex) {
-      if (is.language(lab)) {
-        return(strwidth(as.expression(list(lab)), units = "inches", cex = cex))
-      }
-      if (!is.list(lab)) {
-        return(strwidth(lab, units = "inches", cex = cex))
-      }
+      if (is.language(lab)) return(strwidth(as.expression(list(lab)), units = "inches", cex = cex))
+      if (!is.list(lab)) return(strwidth(lab, units = "inches", cex = cex))
       sp <- 1.6 * strwidth(" ", units = "inches", cex = cex)
       w <- strwidth(lab$core, units = "inches", cex = cex, font = 3)
-      if (nzchar(lab$pre)) {
-        w <- w + sp + strwidth(lab$pre, units = "inches", cex = cex)
-      }
-      if (nzchar(lab$suf)) {
-        w <- w + sp + strwidth(lab$suf, units = "inches", cex = cex)
-      }
+      if (nzchar(lab$pre)) w <- w + sp + strwidth(lab$pre, units = "inches", cex = cex)
+      if (nzchar(lab$suf)) w <- w + sp + strwidth(lab$suf, units = "inches", cex = cex)
       w
     }
-    # draw a label; pos = fraction of the label length at (x, y) (0.5 = centred, 1 = ends there)
     draw_lab <- function(x, y, lab, cex, srt = 0, pos = 0.5) {
-      if (is.language(lab)) {
-        text(x, y, as.expression(list(lab)), cex = cex, srt = srt, adj = c(pos, 0.5), xpd = NA)
-        return(invisible(NULL))
-      }
-      if (!is.list(lab)) {
-        text(x, y, lab, cex = cex, srt = srt, adj = c(pos, 0.5), xpd = NA)
-        return(invisible(NULL))
-      }
-      usr <- par("usr")
-      pin <- par("pin")
-      if (srt == 0) {
-        per_in <- (usr[2] - usr[1]) / pin[1]
-      } else {
-        per_in <- abs(usr[4] - usr[3]) / pin[2]
-      }
+      if (is.language(lab)) { text(x, y, as.expression(list(lab)), cex = cex, srt = srt, adj = c(pos, 0.5), xpd = NA); return(invisible(NULL)) }
+      if (!is.list(lab)) { text(x, y, lab, cex = cex, srt = srt, adj = c(pos, 0.5), xpd = NA); return(invisible(NULL)) }
+      usr <- par("usr"); pin <- par("pin")
+      per_in <- if (srt == 0) (usr[2] - usr[1]) / pin[1] else abs(usr[4] - usr[3]) / pin[2]
       sp <- 1.6 * strwidth(" ", units = "inches", cex = cex)
-      parts <- character(0)
-      fonts <- integer(0)
-      if (nzchar(lab$pre)) {
-        parts <- c(parts, lab$pre)
-        fonts <- c(fonts, 1L)
-      }
-      parts <- c(parts, lab$core)
-      fonts <- c(fonts, 3L)
-      if (nzchar(lab$suf)) {
-        parts <- c(parts, lab$suf)
-        fonts <- c(fonts, 1L)
-      }
-      w <- numeric(length(parts))
-      for (k in seq_along(parts)) {
-        w[k] <- strwidth(parts[k], units = "inches", cex = cex, font = fonts[k])
-      }
-      tot <- sum(w) + sp * (length(parts) - 1)
-      s0 <- -pos * tot
+      parts <- c(if (nzchar(lab$pre)) lab$pre, lab$core, if (nzchar(lab$suf)) lab$suf)
+      fonts <- c(if (nzchar(lab$pre)) 1L, 3L, if (nzchar(lab$suf)) 1L)
+      w <- sapply(seq_along(parts), function(k) strwidth(parts[k], units = "inches", cex = cex, font = fonts[k]))
+      s0 <- -pos * (sum(w) + sp * (length(parts) - 1))
       for (k in seq_along(parts)) {
         d <- (s0 + sum(w[seq_len(k - 1)]) + sp * (k - 1)) * per_in
-        if (srt == 0) {
-          text(x + d, y, parts[k], cex = cex, font = fonts[k], adj = c(0, 0.5), xpd = NA)
-        } else {
-          text(x, y + d, parts[k], cex = cex, font = fonts[k], adj = c(0, 0.5), srt = 90, xpd = NA)
-        }
+        if (srt == 0) text(x + d, y, parts[k], cex = cex, font = fonts[k], adj = c(0, 0.5), xpd = NA)
+        else text(x, y + d, parts[k], cex = cex, font = fonts[k], adj = c(0, 0.5), srt = 90, xpd = NA)
       }
       invisible(NULL)
     }
 
-    ### Figure 1: zonation chart, GTS2020 versus recalibrated (P1) ####
-    z1 <- zones$P1_this_study
-    med <- function(v) {
-      v[1]   # median of the simulations (to_median)
+    # Multi-line zone label expressions (species/genera italic, qualifiers upright, long names wrapped onto 2 lines)
+    zone_expr_lines <- function(nm_raw, compact = FALSE) {
+      nm <- gsub("\u2013", "-", nm_raw)
+      switch(nm,
+        "scanicus"                 = list(quote(italic("scanicus"))),
+        "leintwardinensis"         = if (compact) list(quote(italic("leintwardinensis"))) else list(quote(italic("leintwardinensis"))),
+        "Bohemograptus"            = list(quote(italic("Bohemograptus"))),
+        "kozlowskii-podoliensis"   = list(quote(italic("kozlowskii-")), quote(italic("podoliensis"))),
+        "formosus"                 = list(quote(italic("formosus"))),
+        "parultimus-ultimus"       = if (compact) list(quote(italic("parult.-ultimus"))) else list(quote(italic("parultimus-")), quote(italic("ultimus"))),
+        "branikensis-lochkovensis" = list(quote(italic("branikensis-")), quote(italic("lochkovensis"))),
+        "bouceki"                  = list(quote(italic("bouceki"))),
+        "perneri-transgrediens"    = list(quote(italic("perneri-")), quote(italic("transgrediens"))),
+        "variabilis IZ"            = list(quote(italic("variabilis")), quote("IZ")),
+        "ploeckensis"              = list(quote(italic("ploeckensis"))),
+        "siluricus"                = list(quote(italic("siluricus"))),
+        "latialata-snajdri IZ"     = list(quote(italic("latialata-")), quote(italic("snajdri") ~ "IZ")),
+        "crispa"                   = list(quote(italic("crispa"))),
+        "eosteinhornensis s.l. IZ" = list(quote("\u201cOz.\u201d" ~ italic("eostein-")), quote(italic("hornensis") ~ "s.l. IZ")),
+        "Lower detortus"           = list(quote("Lower"), quote(italic("detortus"))),
+        "Upper detortus"           = list(quote("Upper"), quote(italic("detortus"))),
+        "hesperius"                = list(quote(italic("hesperius"))),
+        list(nm)
+      )
     }
-    y_old <- max(gts_of("base Ludfordian") + 0.35, .q3(mc_of(res$P1_this_study, "base Ludfordian"))[3] + 0.22)
-    # the chart ends with the first Lochkovian conodont zone (hesperius), with headroom for the postwoschmidti 95% bar
-    y_young <- min(gts_of("base C. postwoschmidti") - 0.18, .q3(mc_of(res$P1_this_study, "base C. postwoschmidti"))[1] - 0.14)
+
+    ### Figure 10: zonation chart, GTS2020 versus recalibrated (P1), cut to first Lochkovian zone ####
+    z1_all <- zones$P1_this_study
+    med <- function(v) v[1]
+    # Keep only Gorstian (uppermost: scanicus / variabilis IZ), Ludfordian, Pridoli, and first Lochkovian zone (hesperius)
+    z1 <- Filter(function(r) {
+      nm <- gsub("\u2013", "-", r$name)
+      if (r$scheme == "stage") return(r$name %in% c("Gorstian", "Ludfordian", "Pridoli", "Lochkovian"))
+      if (r$scheme == "graptolite") return(nm != "nilssoni" && r$base_gts > gts_of("base Lochkovian"))
+      if (r$scheme == "conodont") return(nm %in% c("variabilis IZ", "ploeckensis", "siluricus",
+          "latialata-snajdri IZ", "crispa", "eosteinhornensis s.l. IZ", "Lower detortus", "Upper detortus", "hesperius"))
+      if (r$scheme == "astrochronozone") return(TRUE)
+      FALSE
+    }, z1_all)
+
+    hesp_row <- Filter(function(r) r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "hesperius", z1)[[1]]
+    var_row  <- Filter(function(r) r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "variabilis IZ", z1)[[1]]
+    y_bot_box   <- round(med(var_row$base_mc), 3)    # 425.598 Ma: flush closed bottom for Gorstian, scanicus & variabilis IZ
+    y_top_gts   <- hesp_row$top_gts                  # 417.610 Ma: top of first Lochkovian zone (hesperius) in GTS2020
+    y_top_recal <- med(hesp_row$top_mc)              # 417.794 Ma: top of first Lochkovian zone (hesperius) in scenario P1
+    y_old       <- 425.82
+    y_young     <- 417.22
+
     tf_f10 <- tempfile(fileext = ".pdf")
-    grDevices::cairo_pdf(tf_f10, width = 7.2, height = 9, family = "Arial", bg = "white")
+    grDevices::cairo_pdf(tf_f10, width = 7.2, height = 8.8, family = "Arial", bg = "white")
     dev.control("enable")
-    # plotting code, recorded on the null device
     {
       oldpar <- par(no.readonly = TRUE)
-      par(mar = c(3.4, 4, 4.2, 4.8), xpd = FALSE)
-      plot(NA, xlim = c(0, 10.7), ylim = c(y_old, y_young), xaxt = "n", yaxt = "n", xlab = "", ylab = "Age (Ma)",
+      par(mar = c(4.1, 3.5, 3.8, 4.4), xpd = NA, fg = "black")
+      plot(NA, xlim = c(0, 10.05), ylim = c(y_old, y_young), xaxt = "n", yaxt = "n", xlab = "", ylab = "",
           xaxs = "i", yaxs = "i", bty = "n")
-      axis(2, at = seq(ceiling(y_young), floor(y_old), 1), las = 1, cex.axis = 0.8)
-      axis(2, at = seq(ceiling(y_young * 5) / 5, floor(y_old * 5) / 5, 0.2), labels = FALSE, tcl = -0.2)
-      # calibrated astrochronozone time scale (scenario P1) every 0.5 Myr over the astrochronozones, each tick with the
-      # half-width of its 95% interval, including the systematic uncertainty of the U-Pb ages (Table 4)
+      mtext("Age (Ma)", side = 2, line = 2.3, cex = 0.82)
+      axis(2, at = seq(418, 425, 1), las = 1, cex.axis = 0.78, col = "black", col.ticks = "black")
+      axis(2, at = seq(417.4, 425.8, 0.2), labels = FALSE, tcl = -0.2, col = "black", col.ticks = "black")
+      segments(0, y_old, 0, y_young, col = "black", lwd = 0.85)
+
+      # Calibrated astrochronozone time scale (scenario P1) every 0.5 Myr on right axis
       a_pt <- c(ages$age_base_Ma, ages$age_midpoint_Ma, ages$age_top_Ma)
       a_pm <- c(ages$age_base_pm95_kyr, ages$age_midpoint_pm95_kyr, ages$age_top_pm95_kyr) / 1000
       o_pt <- order(a_pt)
       tk_r <- seq(ceiling(min(a_pt) * 2) / 2, floor(max(a_pt) * 2) / 2, 0.5)
       pm_r <- stats::approx(a_pt[o_pt], a_pm[o_pt], xout = tk_r, ties = mean)$y
-      axis(4, at = tk_r, labels = sprintf("%.1f \u00b1 %.2f", tk_r, pm_r), las = 1, cex.axis = 0.62, tcl = -0.2,
-          mgp = c(1.6, 0.3, 0))
-      mtext("astrochronozone time scale (Ma) \u00b1 95% interval", side = 4, line = 3.7, cex = 0.7)
-      x_per_in <- 10.7 / par("pin")[1]
+      segments(10.05, max(tk_r), 10.05, min(tk_r), col = "black", lwd = 0.85)
+      axis(4, at = tk_r, labels = sprintf("%.1f \u00b1 %.2f", tk_r, pm_r), las = 1, cex.axis = 0.64, tcl = -0.2,
+          mgp = c(1.6, 0.3, 0), col = "black", col.ticks = "black")
+      mtext("astrochronozone time scale (Ma) \u00b1 95% interval", side = 4, line = 3.4, cex = 0.72)
+
+      x_per_in <- 10.05 / par("pin")[1]
       y_per_in <- (y_old - y_young) / par("pin")[2]
-      clip_y <- function(v) {
-        pmin(pmax(v, y_young), y_old)
-      }
-      box_lab <- function(x0, x1, bot, top, fill, lab, cex = 0.66, srt = 0, pad_right = 0) {
-        b <- clip_y(bot)
-        t <- clip_y(top)
-        if (b <= t) {
-          return(invisible(NULL))
-        }
-        rect(x0, b, x1, t, col = fill, border = "grey25", lwd = 0.5)
-        h <- b - t
-        if (is.null(lab)) {
-          return(invisible(NULL))
-        }
-        x1_txt <- x1 - pad_right
+      clip_y <- function(v) pmin(pmax(v, y_young + 0.02), y_old - 0.02)
+
+      draw_box <- function(x0, x1, bot, top, fill, lines_lst = NULL, cex = 0.66, srt = 0, bold_txt = FALSE) {
+        if (bot <= top) return(invisible(NULL))
+        rect(x0, bot, x1, top, col = fill, border = "black", lwd = 0.80, xpd = NA)
+        if (is.null(lines_lst)) return(invisible(NULL))
+        h <- bot - top
+        xm <- (x0 + x1) / 2
+        ym <- (bot + top) / 2
         if (srt == 90) {
-          if (lab_width(lab, cex) * y_per_in < h * 0.90) {
-            draw_lab((x0 + x1_txt) / 2, (b + t) / 2, lab, cex, srt = 90)
+          txt <- as.character(lines_lst[[1]])
+          w_in <- strwidth(txt, units = "inches", cex = cex, font = if (bold_txt) 2 else 1)
+          cx_use <- if (w_in * y_per_in > h * 0.88) cex * (h * 0.88) / (w_in * y_per_in) else cex
+          if (cx_use >= 0.48) {
+            text(xm, ym, txt, cex = cx_use, srt = 90, font = if (bold_txt) 2 else 1, col = "black", xpd = NA)
           }
           return(invisible(NULL))
         }
-        if (h > 0.11) {
-          cx <- if (h > 0.22) { cex } else { cex * 0.8 }
-          wmax <- (x1_txt - x0) * 0.74 / x_per_in
-          wl <- lab_width(lab, cx)
-          if (wl > wmax) {
-            cx <- cx * wmax / wl
+        nl <- length(lines_lst)
+        if (nl == 2 && h < 0.28) {
+          lines_lst <- zone_expr_lines(lines_lst_nm, compact = TRUE)
+          nl <- length(lines_lst)
+        }
+        wmax_in <- (x1 - x0) * 0.90 / x_per_in
+        ws <- sapply(lines_lst, function(el) {
+          if (is.language(el)) strwidth(as.expression(list(el)), units = "inches", cex = cex)
+          else strwidth(as.character(el), units = "inches", cex = cex)
+        })
+        cx_use <- if (max(ws) > wmax_in) cex * wmax_in / max(ws) else cex
+        lh_ma <- strheight("Mg", units = "inches", cex = cx_use) * 1.28 * y_per_in
+        if (nl * lh_ma > h * 0.92) {
+          cx_use <- cx_use * (h * 0.92) / (nl * lh_ma)
+          lh_ma <- strheight("Mg", units = "inches", cex = cx_use) * 1.28 * y_per_in
+        }
+        if (nl == 1) {
+          el <- lines_lst[[1]]
+          lab_out <- if (is.language(el)) as.expression(list(el)) else as.character(el)
+          text(xm, ym, lab_out, cex = cx_use, col = "black", xpd = NA)
+        } else {
+          offs <- ((seq_len(nl) - (nl + 1) / 2)) * lh_ma
+          for (k in seq_len(nl)) {
+            el <- lines_lst[[k]]
+            lab_out <- if (is.language(el)) as.expression(list(el)) else as.character(el)
+            text(xm, ym + offs[k], lab_out, cex = cx_use, col = "black", xpd = NA)
           }
-          draw_lab((x0 + x1_txt) / 2, (b + t) / 2, lab, cx)
         }
       }
-      # GTS2020 columns: stage, zones (graptolite to the Lochkovian base, conodont above)
+
+      # 1. GTS2020 columns: stage (0..0.52) and graptolite/conodont zonation (0.52..2.22), closed top & bottom
       for (r in z1) {
         if (r$scheme == "stage") {
-          box_lab(0, 0.55, r$base_gts, r$top_gts, stage_col[r$name], stage_txt[r$name], cex = 0.72, srt = 90)
+          b_g <- min(r$base_gts, y_bot_box)
+          t_g <- max(r$top_gts, y_top_gts)
+          draw_box(0.00, 0.52, b_g, t_g, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
         }
-        if (r$scheme == "graptolite" || (r$scheme == "conodont" && r$base_gts <= gts_of("base Lochkovian") &&
-            is.na(r$base_x_range[1]))) {
-          box_lab(0.55, 2.25, r$base_gts, r$top_gts, "white", zone_lab(r$name), cex = 0.62)
-        }
-      }
-      # links between the same zone bases
-      for (r in z1) {
-        if (r$scheme %in% c("graptolite", "stage") || (r$scheme == "conodont" && is.na(r$base_x_range[1]))) {
-          if (r$base_gts < y_old && r$base_gts > y_young) {
-            lw <- if (r$scheme == "stage") { 1.25 } else { 0.6 }
-            segments(2.25, r$base_gts, 3.0, med(r$base_mc), col = if (r$scheme == "stage") { "#C1121F" } else { "grey40" }, lwd = lw)
-          }
+        if (r$scheme == "graptolite" || (r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "hesperius")) {
+          b_g <- min(r$base_gts, y_bot_box)
+          t_g <- max(r$top_gts, y_top_gts)
+          lines_lst_nm <- r$name
+          draw_box(0.52, 2.22, b_g, t_g, "white", zone_expr_lines(r$name, compact = (b_g - t_g < 0.28)), cex = 0.65)
         }
       }
-      # recalibrated columns
+      rect(0.00, y_bot_box, 0.52, y_top_gts, col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(0.52, y_bot_box, 2.22, y_top_gts, col = NA, border = "black", lwd = 0.95, xpd = NA)
+
+      # 2. Tie lines connecting identical zone/stage bases between GTS2020 and Recalibrated (P1)
       for (r in z1) {
+        nm <- gsub("\u2013", "-", r$name)
+        if (r$scheme == "stage" && r$name != "Gorstian") {
+          segments(2.22, r$base_gts, 2.85, med(r$base_mc), col = "#C1121F", lwd = 1.35)
+        } else if (r$scheme == "graptolite" && nm != "scanicus") {
+          segments(2.22, r$base_gts, 2.85, med(r$base_mc), col = "grey35", lwd = 0.65)
+        } else if (r$scheme == "conodont" && nm == "hesperius") {
+          segments(2.22, r$base_gts, 2.85, med(r$base_mc), col = "#C1121F", lwd = 1.35)
+        }
+      }
+      # Also tie top of hesperius (base postwoschmidti)
+      segments(2.22, y_top_gts, 2.85, y_top_recal, col = "grey35", lwd = 0.65, lty = 2)
+
+      # 3. Recalibrated columns (scenario P1): closed solid black outlines on every box & column
+      sd_recal <- med(mc_of(res$P1_this_study, "base Lochkovian"))
+      for (r in z1) {
+        nm <- gsub("\u2013", "-", r$name)
         if (r$scheme == "stage") {
-          box_lab(3.0, 3.55, med(r$base_mc), med(r$top_mc), stage_col[r$name], stage_txt[r$name], cex = 0.72, srt = 90)
+          b_m <- min(med(r$base_mc), y_bot_box)
+          t_m <- max(med(r$top_mc), y_top_recal)
+          draw_box(2.85, 3.37, b_m, t_m, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
         }
         if (r$scheme == "graptolite") {
-          box_lab(3.55, 5.25, med(r$base_mc), med(r$top_mc), "white", zone_lab(r$name), cex = 0.62, pad_right = 0.30)
+          b_m <- min(med(r$base_mc), y_bot_box)
+          t_m <- med(r$top_mc)
+          lines_lst_nm <- r$name
+          draw_box(3.37, 4.97, b_m, t_m, "white", zone_expr_lines(r$name, compact = (b_m - t_m < 0.28)), cex = 0.65)
         }
         if (r$scheme == "conodont") {
-          box_lab(5.85, 7.55, med(r$base_mc), med(r$top_mc), "white", zone_lab(r$name), cex = 0.62, pad_right = 0.30)
+          b_m <- min(med(r$base_mc), y_bot_box)
+          t_m <- max(med(r$top_mc), y_top_recal)
+          lines_lst_nm <- r$name
+          draw_box(5.55, 7.20, b_m, t_m, "white", zone_expr_lines(r$name, compact = (b_m - t_m < 0.28)), cex = 0.65)
         }
         if (r$scheme == "astrochronozone") {
-          fill <- if (grepl("^P", r$name)) { "#DCE6F2" } else { "white" }
-          box_lab(8.15, 9.15, med(r$base_mc), med(r$top_mc), fill, r$name, cex = 0.62)
+          fill <- if (grepl("^P", r$name)) "#CFE2F3" else "white"
+          draw_box(7.80, 8.82, med(r$base_mc), med(r$top_mc), fill, list(r$name), cex = 0.64)
         }
       }
-      # 95% intervals of the zone bases
-      alt <- c(stage = 0, graptolite = 0, conodont = 0, astrochronozone = 0)
+      rect(2.85, y_bot_box, 3.37, y_top_recal, col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(3.37, y_bot_box, 4.97, sd_recal,    col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(5.55, y_bot_box, 7.20, y_top_recal, col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(7.80, max(ages$age_base_Ma), 8.82, min(ages$age_top_Ma), col = NA, border = "black", lwd = 0.95, xpd = NA)
+
+      # 4. Biozone-base 95% credible intervals in dedicated gutters (staggered 3 lanes, steel blue #005EB8, capped)
+      CI_BLUE <- "#005EB8"
+      CI_RED  <- "#C1121F"
+      ig <- 0L; ic <- 0L
       for (r in z1) {
-        q <- .q3(r$base_mc)
-        alt[r$scheme] <- alt[r$scheme] + 1
-        xe <- c(stage = 3.0, graptolite = 5.25, conodont = 7.55, astrochronozone = 9.45)[r$scheme]
-        xb <- xe - 0.12 - 0.16 * (alt[r$scheme] %% 2)
-        if (r$scheme == "stage" || r$base_mc[1] > y_old || r$base_mc[1] < y_young) {
-          next
-        }
-        segments(xb, clip_y(q[1]), xb, clip_y(q[3]), col = "grey30", lwd = 0.7)
-        segments(xb, r$base_mc[1], xe, r$base_mc[1], col = "grey10", lwd = 1.2)
-        points(xb, r$base_mc[1], pch = 19, cex = 0.45)
-      }
-      for (r in z1) {
-        if (r$scheme == "stage") {
+        nm <- gsub("\u2013", "-", r$name)
+        if (r$scheme == "graptolite" && nm != "scanicus") {
+          ig <- ig + 1L
           q <- .q3(r$base_mc)
-          if (r$base_mc[1] < y_old && r$base_mc[1] > y_young) {
-            arrows(9.85, clip_y(q[1]), 9.85, clip_y(q[3]), angle = 90, code = 3, length = 0.025, lwd = 1.3)
-            points(9.85, r$base_mc[1], pch = 19, cex = 0.5)
-            text(10.0, r$base_mc[1], paste0(sprintf("%.2f", r$base_mc[1]), "\n\u00b1 ", sprintf("%.2f", (q[3] - q[1]) / 2)), cex = 0.62, adj = 0)
-          }
+          xb <- 5.09 + 0.145 * ((ig - 1L) %% 3L)
+          segments(4.97, med(r$base_mc), xb, med(r$base_mc), col = CI_BLUE, lty = 3, lwd = 0.80)
+          arrows(xb, clip_y(q[1]), xb, clip_y(q[3]), angle = 90, code = 3, length = 0.016, col = CI_BLUE, lwd = 0.85)
+          points(xb, med(r$base_mc), pch = 19, col = CI_BLUE, cex = 0.48)
+        }
+        if (r$scheme == "conodont" && nm != "variabilis IZ") {
+          ic <- ic + 1L
+          q <- .q3(r$base_mc)
+          xb <- 7.32 + 0.145 * ((ic - 1L) %% 3L)
+          segments(7.20, med(r$base_mc), xb, med(r$base_mc), col = CI_BLUE, lty = 3, lwd = 0.80)
+          arrows(xb, clip_y(q[1]), xb, clip_y(q[3]), angle = 90, code = 3, length = 0.016, col = CI_BLUE, lwd = 0.85)
+          points(xb, med(r$base_mc), pch = 19, col = CI_BLUE, cex = 0.48)
         }
       }
-      mtext(c("GTS2020", "Recalibrated (this study, scenario P1)"), side = 3, at = c(1.1, 6.4), line = 2.6,
-          cex = 0.75, font = 2)
-      mtext(c("stage", "graptolite /\nconodont zone", "stage", "graptolite\nzone", "conodont\nzone",
-          "astrochrono-\nzone (405 kyr)", "stage base\n(Ma, 95%)"), side = 3,
-          at = c(0.275, 1.4, 3.275, 4.4, 6.7, 8.65, 10.1), line = 0.2, cex = 0.62)
-      # the astrochronozones are anchored by the levels of the three sections; their 95% intervals vary along the axis
-      za <- list()
+
+      # 5. Stage-base 95% credible intervals (Ludfordian, Pridoli, Lochkovian) in bold crimson (#C1121F)
       for (r in z1) {
-        if (r$scheme == "astrochronozone") {
-          za[[length(za) + 1]] <- r
+        if (r$scheme == "stage" && r$name != "Gorstian") {
+          q <- .q3(r$base_mc)
+          arrows(9.18, clip_y(q[1]), 9.18, clip_y(q[3]), angle = 90, code = 3, length = 0.024, col = CI_RED, lwd = 1.35)
+          points(9.18, med(r$base_mc), pch = 21, bg = CI_RED, col = "black", cex = 0.65, lwd = 0.7)
+          text(9.31, med(r$base_mc), sprintf("%.2f\n\u00b1 %.2f", med(r$base_mc), (q[3] - q[1]) / 2),
+              cex = 0.63, adj = c(0, 0.5), col = "grey10", font = 2)
         }
       }
+
+      # Top group banners + 2/3-line column headers with exact "conodont zonation" / "graptolite zonation" terminology
+      segments(0.00, y_young - 0.54, 2.22, y_young - 0.54, col = "black", lwd = 0.85, xpd = NA)
+      segments(2.85, y_young - 0.54, 9.95, y_young - 0.54, col = "black", lwd = 0.85, xpd = NA)
+      mtext(c("GTS2020", "Recalibrated (this study, scenario P1)"), side = 3, at = c(1.11, 6.40), line = 2.50,
+          cex = 0.78, font = 2)
+      mtext(c("stage", "graptolite /\nconodont\nzonation", "stage", "graptolite\nzonation", "conodont\nzonation",
+          "astrochrono-\nzone\n(405 kyr)", "stage base\n(Ma, \u00b195%)"), side = 3,
+          at = c(0.26, 1.37, 3.11, 4.17, 6.375, 8.31, 9.48), line = 0.22, cex = 0.63)
+
+      # Compact note strictly within astrochronozone column below Ludf-6
+      za <- Filter(function(r) r$scheme == "astrochronozone", z1)
       if (length(za)) {
-        pm <- numeric(0)
-        for (r in za) {
-          for (v in list(r$base_mc, r$top_mc)) {
-            qa <- .q3(v)
-            pm <- c(pm, (qa[3] - qa[1]) / 2)
-          }
-        }
-        y_low <- clip_y(max(med(za[[1]]$base_mc), med(za[[length(za)]]$base_mc)) + 0.68)
-        text(8.65, y_low, sprintf("anchored by the\nlevels of the\nthree sections;\n95%% intervals\n\u00b1 %.2f to \u00b1 %.2f Myr\n(Table 4)",
-            min(pm), max(pm)), cex = 0.58, adj = c(0.5, 1))
+        pm <- unlist(lapply(za, function(r) {
+          c((.q3(r$base_mc)[3] - .q3(r$base_mc)[1]) / 2, (.q3(r$top_mc)[3] - .q3(r$top_mc)[1]) / 2)
+        }))
+        text(8.31, max(ages$age_base_Ma) + 0.14,
+            sprintf("anchored by\n3 sections;\n\u00b1%.2f\u2013%.2f Myr\n(right axis;\nTable 4)",
+            min(pm), max(pm)), cex = 0.55, adj = c(0.5, 1), col = "grey15")
       }
-      # key to the symbols, below the chart
-      u <- par("usr")
-      yk <- u[3] + 0.035 * (u[3] - u[4])
-      xk <- c(-0.6, 2.75, 5.6, 8.3)
-      segments(xk[1], yk, xk[1] + 0.35, yk, col = "grey45", lwd = 0.5, xpd = NA)
-      text(xk[1] + 0.45, yk, "same zone base in GTS2020\nand after recalibration", adj = 0, cex = 0.6, xpd = NA)
-      rect(xk[2], yk - 0.06, xk[2] + 0.35, yk + 0.06, col = "white", border = "grey25", lwd = 0.5, xpd = NA)
-      text(xk[2] + 0.45, yk, "zone, between the median\nages of its base and top", adj = 0, cex = 0.6, xpd = NA)
-      segments(xk[3] + 0.15, yk - 0.1, xk[3] + 0.15, yk + 0.1, col = "grey30", lwd = 0.7, xpd = NA)
-      points(xk[3] + 0.15, yk, pch = 19, cex = 0.45, xpd = NA)
-      text(xk[3] + 0.4, yk, "zone base: median (dot)\nand 95% interval (bar)", adj = 0, cex = 0.6, xpd = NA)
-      arrows(xk[4] + 0.15, yk - 0.1, xk[4] + 0.15, yk + 0.1, angle = 90, code = 3, length = 0.025, lwd = 1.3, xpd = NA)
-      points(xk[4] + 0.15, yk, pch = 19, cex = 0.5, xpd = NA)
-      text(xk[4] + 0.4, yk, "stage base: median\nand 95% interval", adj = 0, cex = 0.6, xpd = NA)
+
+      # Unambiguous 4-item symbol key below the chart (zero horizontal overlap)
+      yk1 <- y_old + 0.34
+      yk2 <- y_old + 0.70
+      xk <- c(-0.35, 4.95)
+      # Item 1 (top-left): tie lines
+      segments(xk[1], yk1 - 0.04, xk[1] + 0.34, yk1 - 0.04, col = CI_RED, lwd = 1.35, xpd = NA)
+      segments(xk[1], yk1 + 0.05, xk[1] + 0.34, yk1 + 0.05, col = "grey35", lwd = 0.70, xpd = NA)
+      text(xk[1] + 0.44, yk1, "same stage (red) or biozone (grey) base",
+          adj = c(0, 0.5), cex = 0.61, xpd = NA)
+      # Item 2 (bottom-left): closed box
+      rect(xk[1], yk2 + 0.07, xk[1] + 0.34, yk2 - 0.07, col = "white", border = "black", lwd = 0.80, xpd = NA)
+      text(xk[1] + 0.44, yk2, "stage, biozone or astrochronozone (median bounds)",
+          adj = c(0, 0.5), cex = 0.61, xpd = NA)
+      # Item 3 (top-right): blue biozone-base 95% CI
+      segments(xk[2], yk1, xk[2] + 0.18, yk1, col = CI_BLUE, lty = 3, lwd = 0.85, xpd = NA)
+      arrows(xk[2] + 0.18, yk1 - 0.11, xk[2] + 0.18, yk1 + 0.11, angle = 90, code = 3, length = 0.016, col = CI_BLUE, lwd = 0.90, xpd = NA)
+      points(xk[2] + 0.18, yk1, pch = 19, col = CI_BLUE, cex = 0.50, xpd = NA)
+      text(xk[2] + 0.34, yk1, "biozone base: median (blue dot) & 95% interval (capped bar)",
+          adj = c(0, 0.5), cex = 0.61, xpd = NA)
+      # Item 4 (bottom-right): red stage-base 95% CI
+      arrows(xk[2] + 0.18, yk2 - 0.11, xk[2] + 0.18, yk2 + 0.11, angle = 90, code = 3, length = 0.022, col = CI_RED, lwd = 1.35, xpd = NA)
+      points(xk[2] + 0.18, yk2, pch = 21, bg = CI_RED, col = "black", cex = 0.62, lwd = 0.7, xpd = NA)
+      text(xk[2] + 0.34, yk2, "stage base: median (red dot) & 95% interval (capped bar)",
+          adj = c(0, 0.5), cex = 0.61, xpd = NA)
       par(oldpar)
     }
     fig1 <- recordPlot()
     invisible(dev.off())
     unlink(tf_f10)
-    save_figure(fig1, "Fig_Pridoli_zonation_chart", 7.2, 9)
+    save_figure(fig1, "Fig_Pridoli_zonation_chart", 7.2, 8.8)
     # Also write Fig10_zonation_chart directly to ../figures/ as PDF and 500-dpi PNG
     pdf_f10 <- file.path("..", "figures", "Fig10_zonation_chart.pdf")
     png_f10 <- file.path("..", "figures", "Fig10_zonation_chart.png")
-    grDevices::cairo_pdf(pdf_f10, width = 7.2, height = 9, onefile = FALSE, bg = "white", family = "Arial")
+    grDevices::cairo_pdf(pdf_f10, width = 7.2, height = 8.8, onefile = FALSE, bg = "white", family = "Arial")
     fig1_pdf <- fig1; fig1_pdf[[1]] <- soft_hyphen(fig1[[1]]); replayPlot(fig1_pdf); invisible(dev.off())
     pdf_to_png_500(pdf_f10, png_f10, dpi = 500)
     # Export recalibrated anchor & uncertainty curve to globalenv() for Fig. 11 and Table S46
@@ -19010,9 +19106,9 @@ local({
     A("Milaiciai-103", z)
   }
   COL <- c(Cellon = "#00875A", `Milaiciai-103` = "#005EB8", Klonk = "#D44900")
-  INK <- "grey10"
+  INK <- "black"
   RED <- "#C1121F"
-  YL <- c(4560, -640)
+  YL <- c(T4$astro_base_kyr[T4$zone == "Ludf-8"], T4$astro_top_kyr[T4$zone == "Loch-1"])
   MID6 <- T4$astro_centre_kyr[T4$zone == "Prid-6"]
   CX <- 1   # base text size; the device pointsize is 9.5 pt (at least 7 pt for every label at a print width of 6.5 in)
   smooth_cont <- function(x, y, sig) {
@@ -19050,65 +19146,56 @@ local({
     x
   }
 
-  # Biostratigraphy
+  # Biostratigraphy (extended where formations/zones continue to YL bounds; unstudied intervals padded cleanly with n.r.)
   BIO <- list(
       `Milaiciai-103` = list(
-          # formations = regional stages (Spiridonov et al. 2020, fig. 3): Ventspils/Minija at 1153.5 m,
-          # Minija/Jura at 1016.5 m (also Gelunaite and Spiridonov 2015), Jura/Tilze at the S-D boundary (939 m)
-          form = U(c("Ventspils", "Minija", "Jūra", "Tilžė"), c(1162, 1153.5, 1016.5, 939), c(1153.5, 1016.5, 939, 929),
+          form = U(c("Ventspils", "Minija", "Jūra", "Tilžė"), c(1170, 1153.5, 1016.5, 939), c(1153.5, 1016.5, 939, 890),
               s = c("Ve", "Minija", "Jūra", "Ti")),
           cono = U(c("crispa-baccata", "\"Oz.\" eosteinhornensis s.l.", "Oul. el. detortus"), c(1162, 1153.5, 1055.5),
               c(1153.5, 1055.5, 939), s = c("cr.", "\"Oz.\" eosteinh. s.l.", "detortus")),
-          sub = U(c("", "L. canadensis", "Z. remscheidensis s.l."), c(1055.5, 1041, 1002), c(1041, 1002, 939)),
+          sub = U(c("n.r.", "L. canadensis", "Z. remscheidensis s.l."), c(1055.5, 1041, 1002), c(1041, 1002, 939),
+              nr = c(TRUE, FALSE, FALSE), s = c("", "canadensis", "rems. s.l.")),
           ass = U(c("L-Pc", "Pc-1", "Pc-2", "Pc-3", "Pc-4", "Pc-5", "Pc-6", "Pc-7", "Pc-8", "Pc-9"),
               c(1159, 1129.1, 1113, 1066, 1046, 1016.5, 999, 982, 969.5, 952), c(1129.1, 1113, 1066, 1046, 1016.5, 999, 982, 969.5, 952, 939)),
-          # brachiopod assemblages (Spiridonov et al. 2020)
           brach = U(c("Lb", "Pb-1", "Pb-2", "Pb-3"), c(1159.9, 1152.7, 1148.1, 1055.6), c(1152.7, 1148.1, 1055.6, 939))),
       Klonk = list(
-          form = U(c("Kopanina", "Požáry", "Lochkov"), c(57.6, 49, 24.8), c(49, 24.8, 14.3), s = c("Ko", "Požáry", "Lo")),
-          # conodonts in the regional zonation of the Prague Synform (Vacek et al. 2018; Manda et al. 2023): "Oz."
-          # eosteinhornensis s.s. Zone in bed 10 (2.58-2.78 m; Jeppsson 1988), Zieglerodina klonkensis Zone from bed 11
-          # (Carls et al. 2007; Jeppsson 1989) to the S-D boundary; no zonal conodonts reported from beds 1-9
-          cono = U(c("not resolved", "no data", "", "Z. klonkensis", "n.r."), c(57.6, kz(0), kz(2.58), kz(2.78), 24.8),
-              c(kz(0), kz(2.58), kz(2.78), 24.8, 14.3), nr = c(TRUE, TRUE, FALSE, FALSE, TRUE), s = c("n.r.", "n.d.", "", "klonkensis", "n.r.")),
-          grap = U(c("n.r.", "parultimus-ultimus to perneri: not documented in the core", "transgrediens", "uniformis"),
-              c(57.6, 49, kz(0), 24.8), c(49, kz(0), 24.8, 14.3), nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, TRUE, FALSE, FALSE)),
-          # chitinozoans of the GSSP section (Paris et al. 1981)
-          chit = U(c("n.r.", "urna-klonkensis", "n.r.", "chlupaci"), c(57.6, kz(1.57), 24.8, kz(5.75)), c(kz(1.57), 24.8, kz(5.75), 14.3),
-              nr = c(TRUE, FALSE, TRUE, FALSE), s = c("n.r.", "urna-kl.", "", "chl."))),
+          form = U(c("Kopanina", "Požáry", "Lochkov"), c(60.0, 49, 24.8), c(49, 24.8, 12.0), s = c("Ko", "Požáry", "Lochkov")),
+          cono = U(c("not resolved", "no data", "", "Z. klonkensis", "n.r."), c(60.0, kz(0), kz(2.58), kz(2.78), 24.8),
+              c(kz(0), kz(2.58), kz(2.78), 24.8, 12.0), nr = c(TRUE, TRUE, FALSE, FALSE, TRUE), s = c("n.r.", "no data", "", "klonkensis", "n.r.")),
+          grap = U(c("n.r.", "parultimus-ultimus to perneri\n(not documented in core)", "transgrediens", "uniformis"),
+              c(60.0, 49, kz(0), 24.8), c(49, kz(0), 24.8, 12.0), nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, TRUE, FALSE, FALSE),
+              s = c("n.r.", "parult.-ult. to perneri (proj.)", "transgrediens", "uniformis")),
+          chit = U(c("n.r.", "urna-klonkensis", "n.r.", "chlupaci"), c(60.0, kz(1.57), 24.8, kz(5.75)), c(kz(1.57), 24.8, kz(5.75), 12.0),
+              nr = c(TRUE, FALSE, TRUE, FALSE), s = c("n.r.", "urna-kl.", "", "chlupaci"))),
       Cellon = list(
-          form = U(c("Alticola", "Rauchkofel"), c(28.47, 55.97), c(55.97, 58.2), s = c("Alticola", "RK")),
-          cono = U(c("latialata-snajdri", "crispa", "eosteinhornensis s.l.", "Lower detortus", "Upper detortus", "hesperius"),
-              c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 58.2),
-              s = c("l.-s.", "crispa", "eosteinh. s.l.", "Lower det.", "Upper det.", "hesp.")),
-          grap = U(c("n.r.", "parultimus-ultimus to bouceki", "upper bouceki to transgrediens", "uniformis"), c(28.47, 36.25, 41.18, 55.54),
-              c(36.25, 41.18, 55.54, 58.2), s = c("n.r.", "parult.-bouceki", "upper bouceki to transgrediens", "unif."),
+          form = U(c("Alticola", "Rauchkofel"), c(28.47, 55.97), c(55.97, 60.0), s = c("Alticola", "RK")),
+          cono = U(c("latialata-snajdri", "crispa", "\"Oz.\" eosteinhornensis s.l.", "Lower detortus", "Upper detortus", "hesperius"),
+              c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 60.0),
+              s = c("l.-s.", "crispa", "\"Oz.\" eosteinh. s.l.", "Lower det.", "Upper det.", "hesp.")),
+          grap = U(c("n.r.", "parultimus-ultimus\nto bouceki", "upper bouceki to\ntransgrediens", "uniformis"), c(28.47, 36.25, 41.18, 55.54),
+              c(36.25, 41.18, 55.54, 60.0), s = c("n.r.", "parult.-bouceki", "u. bouceki-transgr.", "unif."),
               nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, FALSE, TRUE, FALSE)),
-          # chitinozoans (Priewalder 1997, Fig. 1): samples 73-75 (beds 32-35, to 40.98 m), typical U. urna from sample 76 (bed 37, 44.28 m; atypical U. gr. urna from bed 32), E. bohemica from sample 85 (bed 47C, 55.97 m)
-          chit = U(c("n.r.", "barrandei", "urna", "bohemica"), c(28.47, 36.0, 40.98, 55.97), c(36.0, 40.98, 55.97, 58.2),
-              nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, FALSE, TRUE, FALSE), s = c("n.r.", "barr.", "urna", "boh.")),
+          chit = U(c("n.r.", "barrandei", "urna", "bohemica"), c(28.47, 36.0, 40.98, 55.97), c(36.0, 40.98, 55.97, 60.0),
+              nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, FALSE, TRUE, FALSE), s = c("n.r.", "barrandei", "urna", "boh.")),
           gpts = U(c("Sk. parultimus", "Sl. beatus + Sk. transgrediens", "Sk. transgrediens", "Sk. transgrediens?", "U. uniformis"),
               c(36.28, 41.18, 41.76, 44.89, 57.9), NA)))
 
-  # d13C events
-  # Milaiciai-103: intervals of Spiridonov et al. (2020). Klonk core and Cellon: the Klonk PCIE/SIDE from the onset of
-  # the excursion (klonk_excursion_positions.csv) to the top of the record.
+  # d13C events (closed flush from YL[1] to YL[2])
   CN <- "white"
-  CS <- "#5DA5DA"
-  CK <- "#F59E42"
+  CS <- "#3B82F6"
+  CK <- "#F59E0B"
   ons <- EX$onset
-  EVU <- data.frame(l = c("Normal Přídolí I", "Šilalė NCIE", "Normal Přídolí II", "Klonk PCIE / SIDE"),
-      s = c("N I", "Šilalė", "N II", "Klonk"), b = c(Am(1159.97), Am(1117.3), Am(1062.0), max(ons)),
-      t = c(Am(1117.3), Am(1062.0), max(ons), YL[2]), col = c(CN, CS, CN, CK), stringsAsFactors = FALSE)
+  EVU <- data.frame(
+      l = c("n.r.", "Normal Přídolí I", "Šilalė NCIE", "Normal Přídolí II", "Klonk PCIE / SIDE"),
+      s = c("n.r.", "Normal I", "Šilalė", "Normal II", "Klonk"),
+      b = c(YL[1], Am(1159.97), Am(1117.3), Am(1062.0), max(ons)),
+      t = c(Am(1159.97), Am(1117.3), Am(1062.0), max(ons), YL[2]),
+      col = c(CN, CN, CS, CN, CK), stringsAsFactors = FALSE)
+  EVU <- EVU[EVU$b > EVU$t + 5, ]
   sil <- Am(c(1117.3, 1062))
   fC <- A("Cellon", 44.28)
   rise <- c(`Milaiciai-103` = 1900, Cellon = 1645)
   # Table S47: 405-kyr pacing of the conodont record of Milaiciai-103 (sample-level data of Spiridonov et al. 2020).
-  # Abundance per kg (log10 of abundance + 1), species per sample and productive (non-barren) samples are put on the
-  # astrochronozone axis, interpolated to 10 kyr, and a LOWESS trend of 1.2 Myr is removed. Each residual series is
-  # tested with the multitaper method (AR1 confidence level at 405 kyr), with the amplitude of a fitted 405-kyr sinusoid
-  # compared with 1000 AR1 surrogates, and by the number of astrochronozones in which the series is higher in the half
-  # cycle around the 405-kyr maximum than in the half around the minima.
   cx <- CR$x
   cax <- Am(cx$z)
   c_sp <- setdiff(names(cx), c("z", "mass", "count", "abund"))
@@ -19159,165 +19246,201 @@ local({
   write.csv(t47, file.path(TD, "TableS47_conodont_405kyr_MIL103.csv"), row.names = FALSE, fileEncoding = "UTF-8")
   print(t47, row.names = FALSE)
 
-  # Drawing
+  # Drawing Fig. 11 (closed solid black borders on every box/strip/panel, zero header/legend overlap, zero open ends)
   draw <- function() {
-    W <- c(0.72, 0.26, 0.44, 0.52, 0.22, 0.26, 0.30, 0.26, 1.15, 0.22, 0.26, 0.26, 0.26, 0.22, 0.52, 1.18, 0.22, 0.26, 0.30, 0.26,
-        1.15, 0.02)
+    W <- c(0.74, 0.28, 0.52, 0.58, 0.25, 0.29, 0.36, 0.26, 1.12, 0.25, 0.28, 0.28, 0.26, 0.25, 0.58, 1.14, 0.25, 0.28, 0.38, 0.26,
+        1.14, 0.02)
     layout(matrix(seq_along(W), 1), widths = W)
-    par(oma = c(15.4, 3.8, 10.4, 6.8), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.92, col.axis = INK,
-        fg = "grey30", cex = 1)
+    par(oma = c(15.2, 3.6, 9.6, 6.2), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.88, col.axis = INK,
+        fg = "black", cex = 1)
+    T4_vis <- T4[T4$astro_base_kyr <= YL[1] + 5 & T4$astro_top_kyr >= YL[2] - 5, ]
     zb <- function(xr) {
-      for (k in seq_len(nrow(T4))) {
+      for (k in seq_len(nrow(T4_vis))) {
         if (k %% 2 == 0) {
-          rect(xr[1], T4$astro_top_kyr[k], xr[2], T4$astro_base_kyr[k], col = "grey93", border = NA)
+          rect(xr[1], T4_vis$astro_top_kyr[k], xr[2], T4_vis$astro_base_kyr[k], col = "grey92", border = NA)
         }
       }
-      abline(h = MID6, lwd = 1.6, col = "grey20")
+      abline(h = MID6, lwd = 1.6, col = "black")
     }
-    head <- function(txt, line = 0.3) {
-      mtext(txt, 3, line, cex = CX * 0.9, las = 2, adj = 0, col = INK)
+    head <- function(txt, line = 0.28) {
+      mtext(txt, 3, line, cex = CX * 0.80, las = 2, adj = 0, col = INK)
     }
-    # metronome and astrochronozones
+    # 1. Metronome and astrochronozones (closed solid black borders)
     par(mar = c(0, 0, 0, 0))
     plot(NA, xlim = c(0, 1), ylim = YL, yaxs = "i", xaxs = "i", xaxt = "n", xlab = "", ylab = "", bty = "n")
-    axis(2, at = seq(0, 4000, 500))
-    mtext("astrochronozone axis (kyr; older down)", 2, 2.4, las = 0, cex = CX)
-    for (k in seq_len(nrow(T4))) {
-      rect(0, T4$astro_top_kyr[k], 1, T4$astro_base_kyr[k], col = if (k %% 2) { "white" } else { "#DCE3EA" }, border = "grey45",
-          lwd = 0.5)
-      m <- T4$astro_centre_kyr[k]
+    axis(2, at = seq(0, 4000, 500), col = "black", col.ticks = "black")
+    mtext("astrochronozone axis (kyr; older down)", 2, 2.35, las = 0, cex = CX * 0.96)
+    for (k in seq_len(nrow(T4_vis))) {
+      rect(0, T4_vis$astro_top_kyr[k], 1, T4_vis$astro_base_kyr[k],
+          col = if (k %% 2) "white" else "#CFDCE8", border = "black", lwd = 0.75, xpd = NA)
+      m <- T4_vis$astro_centre_kyr[k]
       if (abs(m - MID6) < 1) {
-        m <- m + 110   # keep the label clear of the heavy line at the 405-kyr maximum
+        m <- m + 110
       }
-      if (m < YL[1] - 60 && m > YL[2] + 60) {
-        text(0.42, m, sub("Prid-", "Přid-", T4$zone[k]), cex = CX * 0.82)
+      if (m < YL[1] - 50 && m > YL[2] + 50) {
+        text(0.42, m, sub("Prid-", "Přid-", T4_vis$zone[k]), cex = CX * 0.80, col = "black")
       }
     }
     tt <- seq(YL[2], YL[1], 2)
-    lines(0.80 + 0.15 * cos(2 * pi * (tt - 0.5) / 405), tt, col = INK, lwd = 1.0)
-    abline(h = MID6, lwd = 1.6, col = "grey15")
-    head("astrochronozone,\n405-kyr eccentricity\nmetronome")
-    # a column of units: D has l, b, t (and optionally nr = not resolved, proj = projected or uncertain boundaries)
-    col_units <- function(D, s, lab, ital = TRUE, cex = CX * 0.82, tx = 0.5) {
+    lines(0.80 + 0.14 * cos(2 * pi * (tt - 0.5) / 405), tt, col = "black", lwd = 1.05)
+    abline(h = MID6, lwd = 1.6, col = "black")
+    box(col = "black", lwd = 0.90)
+    head("astrochronozone,\n405-kyr\nmetronome")
+
+    # Helper for biozone / formation columns: pads unstudied top/bottom intervals to YL[1]..YL[2] with closed black-bordered boxes
+    col_units <- function(D, s, lab, ital = TRUE, cex = CX * 0.78, tx = 0.5) {
       par(mar = c(0, 0, 0, 0))
       plot(NA, xlim = c(0, 1), ylim = YL, yaxs = "i", xaxs = "i", axes = FALSE, xlab = "", ylab = "")
-      nr <- if (is.null(D$nr)) { rep(FALSE, nrow(D)) } else { D$nr }
-      pj <- if (is.null(D$proj)) { rep(FALSE, nrow(D)) } else { D$proj }
-      for (k in seq_len(nrow(D))) {
-        y0 <- max(min(A(s, D$b[k]), YL[1]), YL[2])
-        y1 <- max(min(A(s, D$t[k]), YL[1]), YL[2])
-        if (D$l[k] == "") {
-          rect(0, y0, 1, y1, col = "white", border = "grey30", lwd = 0.5)
+      nr <- if (is.null(D$nr)) rep(FALSE, nrow(D)) else D$nr
+      pj <- if (is.null(D$proj)) rep(FALSE, nrow(D)) else D$proj
+      s_short <- if (is.null(D$s)) D$l else D$s
+      yb <- pmax(pmin(A(s, D$b), YL[1]), YL[2])
+      yt <- pmax(pmin(A(s, D$t), YL[1]), YL[2])
+      rows <- data.frame(l = D$l, s = s_short, y0 = yb, y1 = yt, nr = nr, pj = pj, stringsAsFactors = FALSE)
+      rows <- rows[rows$y0 > rows$y1 + 2, ]
+      # Pad bottom gap (e.g. unstudied base or Cellon hiatus) and top gap so NO column ever has an open end
+      if (nrow(rows) && max(rows$y0) < YL[1] - 6) {
+        bot_lbl <- if (s == "Cellon") "hiatus" else "n.r."
+        rows <- rbind(data.frame(l = bot_lbl, s = "", y0 = YL[1], y1 = max(rows$y0), nr = TRUE, pj = (s == "Cellon"),
+            stringsAsFactors = FALSE), rows)
+      }
+      if (nrow(rows) && min(rows$y1) > YL[2] + 6) {
+        rows <- rbind(rows, data.frame(l = "n.r.", s = "n.r.", y0 = min(rows$y1), y1 = YL[2], nr = TRUE, pj = FALSE,
+            stringsAsFactors = FALSE))
+      }
+      for (k in seq_len(nrow(rows))) {
+        y0 <- rows$y0[k]; y1 <- rows$y1[k]
+        if (rows$l[k] == "") {
+          rect(0, y0, 1, y1, col = "white", border = "black", lwd = 0.75, xpd = NA)
           next
         }
-        fill <- if (nr[k]) { "white" } else { c("#E2E8F0", "#CBD5E1")[(k %% 2) + 1] }
-        rect(0, y0, 1, y1, col = fill, border = "grey25", lwd = 0.55, lty = if (pj[k]) { 2 } else { 1 })
-        if (pj[k]) {
-          rect(0, y0, 1, y1, density = 10, angle = 45, col = "grey35", border = NA, lwd = 0.45)
+        fill <- if (rows$nr[k]) "white" else c("#DCE4EE", "#C2D0E0")[(k %% 2) + 1]
+        rect(0, y0, 1, y1, col = fill, border = "black", lwd = 0.75, xpd = NA)
+        if (rows$pj[k]) {
+          rect(0, y0, 1, y1, density = 10, angle = 45, col = "grey35", border = "black", lwd = 0.75, xpd = NA)
         }
         hin <- abs(y1 - y0) / diff(range(YL)) * par("pin")[2]
-        lb <- fix_lab(D$l[k])
-        if (strwidth(lb, "inches", cex = cex) > 0.92 * hin && !is.null(D$s)) {
-          lb <- fix_lab(D$s[k])
+        win <- par("pin")[1]
+        lb_raw <- rows$l[k]
+        has_nl <- grepl("\n", lb_raw, fixed = TRUE)
+        lb <- if (has_nl) lb_raw else fix_lab(lb_raw)
+        w_need <- if (has_nl) max(strwidth(strsplit(lb_raw, "\n")[[1]], "inches", cex = cex * 0.94)) else strwidth(lb, "inches", cex = cex)
+        h_need <- if (has_nl) 2.2 * strheight("Mg", "inches", cex = cex * 0.94) else 0
+        if ((w_need > 0.92 * hin || (has_nl && h_need > 0.92 * win)) && nzchar(rows$s[k])) {
+          lb <- fix_lab(rows$s[k])
+          has_nl <- FALSE
+          w_need <- strwidth(lb, "inches", cex = cex)
         }
-        if (strwidth(lb, "inches", cex = cex) < 0.95 * hin) {
-          text(tx, (y0 + y1) / 2, lb, srt = 90, cex = cex, font = if (nr[k] || !ital) { 1 } else { 3 }, col = INK)
+        if (w_need < 0.95 * hin) {
+          text(tx, (y0 + y1) / 2, lb, srt = 90, cex = if (has_nl) cex * 0.92 else cex,
+              font = if (rows$nr[k] || !ital) 1 else 3, col = "black", xpd = NA)
         }
       }
-      box(col = "grey25", lwd = 0.55)
+      box(col = "black", lwd = 0.90)
       head(lab)
     }
     gtick <- function(y) {
-      segments(0.62, y, 0.97, y, col = "white", lwd = 4.2, lend = 1)
-      segments(0.62, y, 0.97, y, col = INK, lwd = 2.2, lend = 1)
+      if (y <= YL[1] && y >= YL[2]) {
+        segments(0.64, y, 0.98, y, col = "white", lwd = 4.0, lend = 1)
+        segments(0.64, y, 0.98, y, col = "black", lwd = 2.1, lend = 1)
+      }
     }
-    # d13C events (axis kyr): boxes with labels
+    # 2. d13C events (closed solid black borders)
     par(mar = c(0, 0, 0, 0))
     plot(NA, xlim = c(0, 1), ylim = YL, yaxs = "i", xaxs = "i", axes = FALSE, xlab = "", ylab = "")
     for (k in seq_len(nrow(EVU))) {
       y0 <- max(min(EVU$b[k], YL[1]), YL[2])
       y1 <- max(min(EVU$t[k], YL[1]), YL[2])
-      rect(0, y0, 1, y1, col = EVU$col[k], border = "grey25", lwd = 0.55)
+      rect(0, y0, 1, y1, col = EVU$col[k], border = "black", lwd = 0.75, xpd = NA)
       hin <- abs(y1 - y0) / diff(range(YL)) * par("pin")[2]
       lb <- fix_lab(EVU$l[k])
-      if (strwidth(lb, "inches", cex = CX * 0.82) > 0.92 * hin) {
+      if (strwidth(lb, "inches", cex = CX * 0.80) > 0.92 * hin) {
         lb <- fix_lab(EVU$s[k])
       }
-      if (strwidth(lb, "inches", cex = CX * 0.82) < 0.95 * hin) {
-        text(0.5, (y0 + y1) / 2, lb, srt = 90, cex = CX * 0.82, col = INK)
+      if (strwidth(lb, "inches", cex = CX * 0.80) < 0.95 * hin) {
+        text(0.5, (y0 + y1) / 2, lb, srt = 90, cex = CX * 0.80, col = "black", xpd = NA)
       }
     }
-    box(col = "grey25", lwd = 0.55)
-    mtext(expression(delta^13 * C ~ "events (all sections)"), 3, 0.3, cex = CX * 0.9, las = 2, adj = 0, col = INK)
-    rect(0, max(ons), 1, min(ons), density = 14, angle = 45, col = "grey25", border = NA, lwd = 0.5)
+    rect(0, max(ons), 1, min(ons), density = 14, angle = 45, col = "grey20", border = "black", lwd = 0.70)
     segments(0, ons, 1, ons, col = COL[EX$section], lwd = 2.2)
-    # graptoloid species richness and extinction rate (Table S40); shaded, the interval of enhanced extinction (Table S43)
+    box(col = "black", lwd = 0.90)
+    mtext(expression(delta^13 * C ~ "events"), 3, 0.28, cex = CX * 0.84, las = 2, adj = 0, col = INK)
+
+    # 3. Graptoloid species richness and extinction rate
     PRC <- "#F2A6A6"
-    par(mar = c(0, 0.25, 0, 0.25))
+    par(mar = c(0, 0.22, 0, 0.22))
     rmax11 <- max(24, ceiling(max(GR$richness, na.rm = TRUE) * 1.15))
     plot(NA, xlim = c(0, rmax11), ylim = YL, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
     zb(c(-100, 100))
     rect(-100, ENH[1], 100, ENH[2], col = PRC, border = NA)
-    abline(h = MID6, lwd = 1.6, col = "grey15")
+    abline(h = MID6, lwd = 1.6, col = "black")
     pulses(c(-100, 100))
-    lines(GR$richness, GR$axis_kyr, col = INK, lwd = 1.25)
-    axis(1, at = 0, labels = "0", cex.axis = CX * 0.78, hadj = 0)
-    axis(1, at = 10, labels = FALSE)
-    axis(1, at = 20, labels = "20", cex.axis = CX * 0.78, hadj = 0.85)
-    head("graptoloid species\nrichness")
+    lines(GR$richness, GR$axis_kyr, col = "black", lwd = 1.30)
+    box(col = "black", lwd = 0.85)
+    axis(1, at = c(0, 10, 20), labels = FALSE, col = "black", col.ticks = "black")
+    axis(1, at = 0, labels = "0", cex.axis = CX * 0.76, hadj = 0.15, tick = FALSE)
+    axis(1, at = 20, labels = "20", cex.axis = CX * 0.76, hadj = 0.75, tick = FALSE)
+    head("graptoloid\nrichness")
+
     ok_g11 <- GR$axis_kyr <= max(YL) & GR$axis_kyr >= min(YL)
     qmax11 <- max(10.5, ceiling(max(GR$q_hi95[ok_g11], na.rm = TRUE) * 1.06))
     plot(NA, xlim = c(0, qmax11), ylim = YL, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
     zb(c(-100, 100))
     rect(-100, ENH[1], 100, ENH[2], col = PRC, border = NA)
     pulses(c(-100, 100))
-    abline(h = MID6, lwd = 1.6, col = "grey15")
+    abline(h = MID6, lwd = 1.6, col = "black")
     polygon(c(GR$q_lo95, rev(GR$q_hi95)), c(GR$axis_kyr, rev(GR$axis_kyr)), col = "#C1121F4A", border = NA)
-    lines(GR$q_per_Myr, GR$axis_kyr, col = RED, lwd = 1.5)
-    axis(1, at = 0, labels = "0", cex.axis = CX * 0.78, hadj = 0.15)
-    axis(1, at = 5, labels = "5", cex.axis = CX * 0.78, hadj = 0.5)
-    axis(1, at = 10, labels = "10", cex.axis = CX * 0.78, hadj = 0.85)
-    head("graptoloid extinction\nrate (per lineage-Myr)")
-    nm_pu <- PU$name != ""
-    text(qmax11 * 0.96, (PU$base_axis_kyr[nm_pu] + PU$top_axis_kyr[nm_pu]) / 2, PU$name[nm_pu], adj = c(1, 0.5), cex = CX * 0.72, col = INK)
+    lines(GR$q_per_Myr, GR$axis_kyr, col = RED, lwd = 1.55)
+    box(col = "black", lwd = 0.85)
+    axis(1, at = c(0, 5, 10), labels = FALSE, col = "black", col.ticks = "black")
+    axis(1, at = 0, labels = "0", cex.axis = CX * 0.76, hadj = 0.15, tick = FALSE)
+    axis(1, at = 10, labels = "10", cex.axis = CX * 0.76, hadj = 0.80, tick = FALSE)
+    head("extinction rate\n(per lineage-Myr)")
+    nm_pu <- PU$name != "" & PU$peak_axis_kyr <= YL[1] & PU$peak_axis_kyr >= YL[2]
+    text(qmax11 * 0.96, (PU$base_axis_kyr[nm_pu] + PU$top_axis_kyr[nm_pu]) / 2, PU$name[nm_pu], adj = c(1, 0.5), cex = CX * 0.72, col = "black")
+
+    # 4. Three sections (Cellon, Milaiciai-103, Klonk core)
     for (s in names(COL)) {
       B <- BIO[[s]]
       col_units(B$form, s, "formation", ital = FALSE)
       if (s == "Milaiciai-103") {
-        col_units(B$cono, s, "conodont zone")
-        rect(0, sil[1], 1, sil[2], density = 12, col = "grey35", border = NA, lwd = 0.5)
+        col_units(B$cono, s, "conodont zonation")
+        rect(0, sil[1], 1, sil[2], density = 12, col = "grey30", border = "black", lwd = 0.65)
+        box(col = "black", lwd = 0.90)
         col_units(B$sub, s, "conodont subzone")
         col_units(B$ass, s, "conodont assemblage", ital = FALSE)
         col_units(B$brach, s, "brachiopod assemblage", ital = FALSE)
         # conodont yield
-        par(mar = c(0, 0.25, 0, 0.25))
+        par(mar = c(0, 0.22, 0, 0.22))
         x <- CR$x
         v <- pmax(x$count, 0.5)
         cmax11 <- max(1800, ceiling(max(v, na.rm = TRUE) * 2.4))
         plot(NA, xlim = c(0.35, cmax11), log = "x", ylim = YL, yaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
         zb(c(0.01, 1e5))
-        rect(0.01, sil[1], 1e5, sil[2], col = "#5DA5DA38", border = NA)
-        segments(0.5, Am(x$z), v, Am(x$z), col = "grey48", lwd = 0.55)
-        lines(pmax(stats::runmed(x$count, 11), 0.5), Am(x$z), col = INK, lwd = 1.25)
-        axis(1, at = c(1, 10, 100, 1000), labels = FALSE)
-        axis(1, at = c(1, 100), cex.axis = CX * 0.82, tick = FALSE, gap.axis = 0)
-        mtext("conodonts\nper sample", 1, 2.9, cex = CX * 0.88, adj = 1)
-        abline(h = Am(1055.5), col = RED, lwd = 1.1)
-        abline(h = fC, col = RED, lty = 2, lwd = 1.1)
-        text(240, 2640, expression("Šilal" * dot(e) ~ "low"), srt = 90, cex = CX * 0.74, adj = c(0.5, 0.5))
+        rect(0.01, sil[1], 1e5, sil[2], col = "#3B82F638", border = NA)
+        segments(0.5, Am(x$z), v, Am(x$z), col = "grey42", lwd = 0.55)
+        lines(pmax(stats::runmed(x$count, 11), 0.5), Am(x$z), col = "black", lwd = 1.25)
+        abline(h = Am(1055.5), col = RED, lwd = 1.15)
+        abline(h = fC, col = RED, lty = 2, lwd = 1.15)
+        box(col = "black", lwd = 0.85)
+        axis(1, at = c(1, 10, 100, 1000), labels = FALSE, col = "black", col.ticks = "black")
+        axis(1, at = 1, labels = "1", cex.axis = CX * 0.74, hadj = 0.05, tick = FALSE)
+        axis(1, at = 1000, labels = expression(10^3), cex.axis = CX * 0.74, hadj = 0.85, tick = FALSE)
+        mtext("conodonts\nper sample", 1, 2.75, cex = CX * 0.78, adj = 0.92)
+        text(260, 2640, expression("Šilal" * dot(e) ~ "low"), srt = 90, cex = CX * 0.74, adj = c(0.5, 0.5))
       } else {
-        col_units(B$cono, s, "conodont zone", tx = if (s == "Cellon") { 0.33 } else { 0.5 })
+        col_units(B$cono, s, "conodont zonation", tx = if (s == "Cellon") 0.34 else 0.5)
         if (s == "Cellon") {
           y <- A(s, c(48.08, 49.26))
-          rect(0.6, y[1], 0.95, y[2], col = "white", border = INK, lwd = 0.8)
-          text(0.775, mean(y), "*", cex = CX * 1.5, col = INK)
+          rect(0.60, y[1], 0.96, y[2], col = "white", border = "black", lwd = 0.80)
+          text(0.78, mean(y), "*", cex = CX * 1.45, col = "black")
         }
         if (s == "Klonk") {
           y <- A(s, kz(c(2.58, 2.78)))
-          rect(0, y[1], 1, y[2], col = "white", border = INK, lwd = 0.8)
-          text(0.5, y[1] + 45, "*", cex = CX * 1.5, col = INK)
+          rect(0, y[1], 1, y[2], col = "white", border = "black", lwd = 0.80)
+          text(0.5, y[1] + 45, "*", cex = CX * 1.45, col = "black")
         }
-        col_units(B$grap, s, "graptolite biozone", tx = 0.33)
+        col_units(B$grap, s, "graptolite zonation", tx = 0.36)
         if (s == "Cellon") {
           for (k in seq_len(nrow(B$gpts))) {
             gtick(A(s, B$gpts$b[k]))
@@ -19330,34 +19453,38 @@ local({
         }
         col_units(B$chit, s, "chitinozoans")
       }
-      # d13C_carb: the measured values as a thin line, the Gaussian-kernel smooth (the trend) as a bold line on top
+      # d13C_carb panel
       x <- R13[[s]]
       xr <- list(`Milaiciai-103` = c(-3.4, 2.3), Klonk = c(-4.6, 4.4), Cellon = c(-1.4, 3.6))[[s]]
-      par(mar = c(0, 0.25, 0, 0.55))
+      par(mar = c(0, 0.22, 0, 0.50))
       plot(NA, xlim = xr, ylim = YL, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
       tks_13 <- list(`Milaiciai-103` = c(-2, 0, 2), Klonk = c(-4, 0, 4), Cellon = c(-1, 1, 3))[[s]]
-      axis(1, at = tks_13, cex.axis = CX * 0.82)
       zb(c(-20, 20))
-      abline(h = c(LPax[[s]], SDax[[s]]), col = RED, lwd = 1.15, lty = c(2, 1))
+      abline(h = c(LPax[[s]], SDax[[s]]), col = RED, lwd = 1.20, lty = c(2, 1))
       o <- order(x$ax)
-      lines(x$d[o], x$ax[o], col = "grey45", lwd = 0.75)
+      ok_x <- x$ax[o] <= YL[1] & x$ax[o] >= YL[2]
+      lines(x$d[o][ok_x], x$ax[o][ok_x], col = "grey42", lwd = 0.75)
       sm <- smooth_cont(x$ax, x$d, SIG[[s]])
-      lines(sm$y, sm$g, col = COL[[s]], lwd = 1.65)
+      ok_sm <- sm$g <= YL[1] & sm$g >= YL[2]
+      lines(sm$y[ok_sm], sm$g[ok_sm], col = COL[[s]], lwd = 1.75)
       lab <- function(y, txt, col = INK, lty = 3, side = 1, lwd = 1, font = 1) {
+        if (y > YL[1] || y < YL[2]) return(invisible(NULL))
         segments(xr[1], y, xr[2], y, col = col, lty = lty, lwd = lwd)
-        xx <- if (side == 1) { xr[1] + 0.04 * diff(xr) } else { xr[2] - 0.04 * diff(xr) }
-        text(xx, y, txt, adj = c(if (side == 1) { 0 } else { 1 }, -0.35), cex = CX * 0.68, col = col, font = font)
+        xx <- if (side == 1) xr[1] + 0.04 * diff(xr) else xr[2] - 0.04 * diff(xr)
+        text(xx, y, txt, adj = c(if (side == 1) 0 else 1, -0.35), cex = CX * 0.68, col = col, font = font)
       }
       if (s == "Milaiciai-103") {
         lab(Am(1055.5), "FO detortus", RED, 1, 1, 1.15, 3)
         lab(fC, "Cellon FAD", RED, 2, 1, 1.15)
       }
       if (s == names(COL)[length(COL)]) {
-        # numerical ages on the recalibrated composite, on the right of the last column
         tk <- seq(418, 424, 0.5)
+        ax_tk <- (tk - RECAL_AXIS_ZERO_MA) * 1000
+        keep_tk <- ax_tk <= YL[1] & ax_tk >= YL[2]
+        tk <- tk[keep_tk]; ax_tk <- ax_tk[keep_tk]
         pm_tk <- stats::approx(RECAL_PM_AGE_MA, RECAL_PM95_KYR, xout = tk, rule = 2)$y / 1000
-        axis(4, at = (tk - RECAL_AXIS_ZERO_MA) * 1000, labels = sprintf("%.1f \u00b1 %.2f", tk, pm_tk), cex.axis = CX * 0.88)
-        mtext("age (Ma) on the recalibrated composite \u00b1 95% interval", 4, 5.3, las = 0, cex = CX * 0.95)
+        axis(4, at = ax_tk, labels = sprintf("%.1f \u00b1 %.2f", tk, pm_tk), cex.axis = CX * 0.86, col = "black", col.ticks = "black")
+        mtext("age (Ma) on the recalibrated composite \u00b1 95% interval", 4, 5.0, las = 0, cex = CX * 0.94)
       }
       if (s == "Cellon") {
         lab(fC, "FAD detortus", RED, 1, 1, 1.15, 3)
@@ -19365,15 +19492,17 @@ local({
       }
       if (s == "Klonk") {
         lab(A(s, kz(3.69)), "FO detortus", RED, 3, 1, 1.15)
-        lab(A(s, kz(0)), "GSSP base", "grey25", 3, 1, 0.9)
+        lab(A(s, kz(0)), "GSSP base", "grey20", 3, 1, 0.95)
       }
       if (!is.na(rise[s])) {
         lab(rise[[s]], "median rise", COL[[s]], 4, 2, 1.65)
       }
-      mtext(expression(delta^13 * C[carb] ~ "(‰)"), 1, 1.9, cex = CX * 0.88)
-      at_hdr <- list(Cellon = mean(xr), `Milaiciai-103` = xr[1] + 0.38 * diff(xr), Klonk = xr[1] + 0.58 * diff(xr))[[s]]
-      mtext(c(`Milaiciai-103` = "Milaičiai-103", Klonk = "Klonk core", Cellon = "Cellon")[[s]], 3, 0.52,
-          at = at_hdr, adj = 0.5, cex = CX * 0.98, font = 2, col = INK)
+      box(col = "black", lwd = 0.85)
+      axis(1, at = tks_13, cex.axis = CX * 0.80, col = "black", col.ticks = "black")
+      mtext(expression(delta^13 * C[carb] ~ "(‰)"), 1, 1.85, cex = CX * 0.84)
+      at_hdr <- list(Cellon = mean(xr), `Milaiciai-103` = xr[1] + 0.34 * diff(xr), Klonk = xr[1] + 0.58 * diff(xr))[[s]]
+      mtext(c(`Milaiciai-103` = "Milaičiai-103", Klonk = "Klonk core", Cellon = "Cellon")[[s]], 3, 0.45,
+          at = at_hdr, adj = 0.5, cex = CX * 0.96, font = 2, col = "black")
     }
     par(mar = c(0, 0, 0, 0))
     plot.new()
@@ -19381,119 +19510,130 @@ local({
     plot.new()
     leg <- as.expression(c("Ludfordian-Přídolí boundary", "Silurian-Devonian boundary", "405-kyr maximum in the middle of Přid-6",
         "FO/FAD of Oul. el. detortus", "", "graptolite occurrence", "", "zone boundaries not resolved or approximate",
-        "* “Oz.” eosteinhornensis s.s. horizon / zone", "", "", "not resolved / not studied",
+        "* \u201cOz.\u201d eosteinhornensis s.s. horizon / zone", "", "", "not resolved / not studied (n.r.)",
         "graptoloid extinction rate (95% band)", "interval of enhanced graptoloid extinction", "graptoloid extinction pulse"))
     leg[[5]] <- quote(delta^13 * C ~ "rise through the Přídolí median")
     leg[[7]] <- quote("Šilal" * dot(e) ~ "low (low conodont recovery)")
     leg[[10]] <- quote("Šilal" * dot(e) ~ "negative" ~ delta^13 * C ~ "event (NCIE)")
     leg[[11]] <- quote("Klonk positive" ~ delta^13 * C ~ "event (PCIE) / SIDE")
-    legend("bottom", ncol = 2, bty = "n", cex = CX * 0.84, inset = 0.002, x.intersp = 0.55, y.intersp = 0.98, seg.len = 1.7,
+    legend("bottom", ncol = 2, bty = "n", cex = CX * 0.80, inset = 0.002, x.intersp = 0.55, y.intersp = 0.90, seg.len = 1.7,
         legend = leg,
-        col = c(RED, RED, "grey15", RED, "grey35", INK, "grey35", "grey40", INK, "grey25", "grey25", "grey25", RED, "grey25",
-            "grey25"),
+        col = c(RED, RED, "black", RED, "grey30", "black", "black", "black", "black", "black", "black", "black", RED, "black", "black"),
         lty = c(2, 1, 1, 1, 4, 1, NA, NA, NA, NA, NA, NA, 1, NA, NA),
-        lwd = c(1.15, 1.15, 1.6, 1.15, 1.65, 2.4, NA, NA, NA, NA, NA, NA, 1.5, NA, NA),
+        lwd = c(1.2, 1.2, 1.6, 1.2, 1.65, 2.4, NA, NA, NA, NA, NA, NA, 1.5, NA, NA),
         pch = c(NA, NA, NA, NA, NA, NA, 7, 7, 22, 22, 22, 22, NA, 22, 22),
         pt.bg = c(NA, NA, NA, NA, NA, NA, NA, NA, "white", CS, CK, "white", NA, "#F2A6A6", PUC),
-        pt.cex = c(1, 1, 1, 1, 1, 1, 1.35, 1.35, 1.45, 1.7, 1.7, 1.45, 1, 1.7, 1.7))
+        pt.cex = c(1, 1, 1, 1, 1, 1, 1.35, 1.35, 1.45, 1.65, 1.65, 1.45, 1, 1.65, 1.65))
   }
 
   # Output
   dir.create(FIG, showWarnings = FALSE)
-  register_legacy("Fig11_correlation", draw, 7.0, 9.9, 9.5)
+  register_legacy("Fig11_correlation", draw, 7.2, 9.9, 9.5)
   # Fig. S9: graptoloid richness, net diversification, cumulative extinction with the interval of enhanced extinction,
-  # extinction rate and the 2.4-Myr eccentricity cycle on the astrochronozone axis
+  # extinction rate and the 2.4-Myr eccentricity cycle on the astrochronozone axis (closed solid black outlines)
   draw_s8 <- function() {
     CH <- read.csv(file.path(TD, "TableS43b_graptoloid_cumulative_extinction.csv"), stringsAsFactors = FALSE)
     PRC <- "#F2A6A6"
-    YS <- c(4400, -400)
-    layout(matrix(1:6, 1), widths = c(0.58, 0.9, 0.92, 0.9, 0.92, 0.8))
-    par(oma = c(3.6, 4.2, 3.2, 6.4), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex = 1, col.axis = INK, fg = "grey30")
+    YS <- c(T4$astro_base_kyr[T4$zone == "Ludf-8"], T4$astro_top_kyr[T4$zone == "Loch-1"])
+    T4_s9 <- T4[T4$astro_base_kyr <= YS[1] + 5 & T4$astro_top_kyr >= YS[2] - 5, ]
+    layout(matrix(1:6, 1), widths = c(0.62, 0.90, 0.92, 0.90, 0.92, 0.82))
+    par(oma = c(3.2, 4.0, 2.8, 6.0), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex = 1, col.axis = INK, fg = "black")
     bg <- function(xl) {
-      for (k in seq_len(nrow(T4))) {
+      for (k in seq_len(nrow(T4_s9))) {
         if (k %% 2 == 0) {
-          rect(xl[1], T4$astro_top_kyr[k], xl[2], T4$astro_base_kyr[k], col = "#EEF2F6", border = NA)
+          rect(xl[1], T4_s9$astro_top_kyr[k], xl[2], T4_s9$astro_base_kyr[k], col = "#E6ECF2", border = NA)
         }
       }
       rect(xl[1], ENH[1], xl[2], ENH[2], col = PRC, border = NA)
       pulses(xl)
-      abline(h = MID6, lwd = 1.4, col = "grey15")
+      abline(h = MID6, lwd = 1.4, col = "black")
     }
     ttl <- function(txt) {
-      mtext(txt, 3, 0.4, cex = 0.75, adj = 0, col = INK)
+      mtext(txt, 3, 0.35, cex = 0.76, adj = 0, col = INK)
     }
-    # astrochronozones
+    # astrochronozones (closed black boxes)
     par(mar = c(0, 0, 0, 0.3))
     plot(NA, xlim = c(0, 1), ylim = YS, yaxs = "i", xaxs = "i", xaxt = "n", xlab = "", ylab = "", bty = "n")
-    axis(2, at = seq(0, 4000, 500))
-    mtext("astrochronozone axis (kyr; older down)", 2, 2.6, las = 0, cex = 0.85)
-    for (k in seq_len(nrow(T4))) {
-      rect(0, T4$astro_top_kyr[k], 1, T4$astro_base_kyr[k], col = if (k %% 2) { "white" } else { "#DCE3EA" }, border = "grey45",
-          lwd = 0.5)
+    axis(2, at = seq(0, 4000, 500), col = "black", col.ticks = "black")
+    mtext("astrochronozone axis (kyr; older down)", 2, 2.5, las = 0, cex = 0.85)
+    for (k in seq_len(nrow(T4_s9))) {
+      rect(0, T4_s9$astro_top_kyr[k], 1, T4_s9$astro_base_kyr[k],
+          col = if (k %% 2) "white" else "#CFDCE8", border = "black", lwd = 0.75, xpd = NA)
     }
-    abline(h = MID6, lwd = 1.4, col = "grey15")
-    for (k in seq_len(nrow(T4))) {
-      m <- T4$astro_centre_kyr[k]
-      if (m < YS[1] - 60 && m > YS[2] + 60) {
-        lbl <- sub("Prid-", "Přid-", T4$zone[k])
-        if (T4$zone[k] == "Prid-6") {
+    abline(h = MID6, lwd = 1.4, col = "black")
+    for (k in seq_len(nrow(T4_s9))) {
+      m <- T4_s9$astro_centre_kyr[k]
+      if (m < YS[1] - 50 && m > YS[2] + 50) {
+        lbl <- sub("Prid-", "Přid-", T4_s9$zone[k])
+        if (T4_s9$zone[k] == "Prid-6") {
           rect(0.08, m - 85, 0.92, m + 85, col = "white", border = NA)
         }
-        text(0.5, m, lbl, cex = 0.7)
+        text(0.5, m, lbl, cex = 0.72, col = "black")
       }
     }
+    box(col = "black", lwd = 0.85)
+    ttl("astrochrono-\nzone")
     # (a) richness
-    par(mar = c(0, 0.4, 0, 0.4))
+    par(mar = c(0, 0.35, 0, 0.35))
     rmax_s9 <- max(22, ceiling(max(GR$richness, na.rm = TRUE) * 1.15))
     plot(NA, xlim = c(0, rmax_s9), ylim = YS, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
-    axis(1, at = c(0, 10, 20))
     bg(c(-10, 40))
-    lines(GR$richness, GR$axis_kyr, col = INK, lwd = 1.35)
-    mtext("species", 1, 1.8, cex = 0.75)
+    lines(GR$richness, GR$axis_kyr, col = "black", lwd = 1.4)
+    box(col = "black", lwd = 0.85)
+    axis(1, at = c(0, 10, 20), col = "black", col.ticks = "black")
+    mtext("species", 1, 1.8, cex = 0.76)
     ttl("(a) richness")
-    # (b) net diversification: rate of change of the LOWESS of richness (black) and its 405-kyr band (red)
+    # (b) net diversification
     dmax_s9 <- max(34, ceiling(max(abs(DV$dndt), na.rm = TRUE) * 1.12))
     plot(NA, xlim = c(-dmax_s9, dmax_s9), ylim = YS, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
-    axis(1, at = c(-30, 0, 30))
     bg(c(-100, 100))
-    abline(v = 0, col = "grey45", lwd = 0.7)
-    lines(DV$dndt, DV$axis_kyr, col = INK, lwd = 1.15)
-    lines(DV$bp405, DV$axis_kyr, col = RED, lwd = 1.5)
-    mtext("species per Myr", 1, 1.8, cex = 0.75)
+    abline(v = 0, col = "grey40", lwd = 0.7)
+    lines(DV$dndt, DV$axis_kyr, col = "black", lwd = 1.15)
+    lines(DV$bp405, DV$axis_kyr, col = RED, lwd = 1.55)
+    box(col = "black", lwd = 0.85)
+    axis(1, at = c(-30, 0, 30), col = "black", col.ticks = "black")
+    mtext("species per Myr", 1, 1.8, cex = 0.76)
     ttl("(b) net\ndiversification")
-    # (c) cumulative extinction with the three-segment fit; bars, 95% ranges of onset and end
+    # (c) cumulative extinction
     plot(NA, xlim = c(0, 4.4), ylim = YS, yaxs = "i", xaxs = "i", yaxt = "n", xlab = "", ylab = "")
     bg(c(-1, 10))
-    lines(CH$cumulative_extinction, CH$axis_kyr, col = INK, lwd = 1.35)
-    lines(CH$fitted, CH$axis_kyr, col = RED, lwd = 1.2, lty = 2)
+    lines(CH$cumulative_extinction, CH$axis_kyr, col = "black", lwd = 1.4)
+    lines(CH$fitted, CH$axis_kyr, col = RED, lwd = 1.25, lty = 2)
     for (j in 1:2) {
-      segments(3.55 + 0.48 * (j - 1), IV$lo95[j], 3.55 + 0.48 * (j - 1), IV$hi95[j], col = RED, lwd = 1.35)
-      points(3.55 + 0.48 * (j - 1), IV$value[j], pch = 18, col = RED, cex = 1.1)
+      segments(3.55 + 0.48 * (j - 1), IV$lo95[j], 3.55 + 0.48 * (j - 1), IV$hi95[j], col = RED, lwd = 1.4)
+      points(3.55 + 0.48 * (j - 1), IV$value[j], pch = 18, col = RED, cex = 1.15)
     }
-    mtext("sum of d / Y", 1, 1.8, cex = 0.75)
+    box(col = "black", lwd = 0.85)
+    mtext("sum of d / Y", 1, 1.8, cex = 0.76)
     ttl("(c) cumulative\nextinction")
     # (d) extinction rate with its 95% bootstrap band
     ok_s9 <- GR$axis_kyr <= max(YS) & GR$axis_kyr >= min(YS)
     qmax_s9 <- max(10.5, ceiling(max(GR$q_hi95[ok_s9], na.rm = TRUE) * 1.06))
     plot(NA, xlim = c(0, qmax_s9), ylim = YS, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
-    axis(1, at = c(0, 5, 10))
     bg(c(-1, 20))
     polygon(c(GR$q_lo95, rev(GR$q_hi95)), c(GR$axis_kyr, rev(GR$axis_kyr)), col = "#C1121F4A", border = NA)
-    lines(GR$q_per_Myr, GR$axis_kyr, col = RED, lwd = 1.6)
-    mtext("per lineage-Myr", 1, 1.8, cex = 0.75)
+    lines(GR$q_per_Myr, GR$axis_kyr, col = RED, lwd = 1.65)
+    box(col = "black", lwd = 0.85)
+    axis(1, at = c(0, 5, 10), col = "black", col.ticks = "black")
+    mtext("per lineage-Myr", 1, 1.8, cex = 0.76)
     ttl("(d) extinction\nrate q")
-    # (e) the 2.4-Myr eccentricity cycle (mean of the three sections; Fig. 9)
+    # (e) the 2.4-Myr eccentricity cycle
     plot(NA, xlim = c(-2.2, 2.2), ylim = YS, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
     bg(c(-10, 10))
-    abline(v = 0, col = "grey45", lwd = 0.7)
-    lines(E24$ecc24, E24$axis_kyr, col = "#005EB8", lwd = 1.65)
-    mtext("relative", 1, 1.8, cex = 0.75)
+    abline(v = 0, col = "grey40", lwd = 0.7)
+    lines(E24$ecc24, E24$axis_kyr, col = "#005EB8", lwd = 1.7)
+    box(col = "black", lwd = 0.85)
+    axis(1, at = c(-2, 0, 2), col = "black", col.ticks = "black")
+    mtext("relative", 1, 1.8, cex = 0.76)
     ttl("(e) 2.4-Myr\neccentricity")
     if (exists("RECAL_AXIS_ZERO_MA") && exists("RECAL_PM_AGE_MA") && exists("RECAL_PM95_KYR")) {
-      tk_s9 <- seq(418.5, 423.0, 0.5)
+      tk_s9 <- seq(418.0, 423.5, 0.5)
+      ax_s9 <- (tk_s9 - RECAL_AXIS_ZERO_MA) * 1000
+      keep_s9 <- ax_s9 <= YS[1] & ax_s9 >= YS[2]
+      tk_s9 <- tk_s9[keep_s9]; ax_s9 <- ax_s9[keep_s9]
       pm_s9 <- stats::approx(RECAL_PM_AGE_MA, RECAL_PM95_KYR, xout = tk_s9, rule = 2)$y / 1000
-      axis(4, at = (tk_s9 - RECAL_AXIS_ZERO_MA) * 1000, labels = sprintf("%.1f \u00b1 %.2f", tk_s9, pm_s9), cex.axis = 0.78)
-      mtext("calibrated age (Ma, scenario P1) \u00b1 95% interval", 4, 4.8, las = 0, cex = 0.8)
+      axis(4, at = ax_s9, labels = sprintf("%.1f \u00b1 %.2f", tk_s9, pm_s9), cex.axis = 0.78, col = "black", col.ticks = "black")
+      mtext("calibrated age (Ma, scenario P1) \u00b1 95% interval", 4, 4.6, las = 0, cex = 0.80)
     }
   }
   register_legacy("FigS9_graptoloid_extinction", draw_s8, 7.2, 5.6, 9)
@@ -23099,86 +23239,92 @@ fig_env <- function(name, code) {
 fig_env("Fig02_all_data", {
   draw_fig02 <- function() {
 
-  h <- c(0.36, 0.16, 0.16, 0.62, 0.95, 0.36, 0.16, 0.16, rep(0.62, 6), 0.95, 0.36, 0.16, 0.16, rep(0.62, 2),
-      0.92)
+  h <- c(0.34, 0.17, 0.21, 0.60, 0.82, 0.34, 0.17, 0.21, rep(0.60, 6), 0.82, 0.34, 0.17, 0.21, rep(0.60, 2),
+      0.82)
   layout_fig(matrix(seq_along(h), ncol = 1), heights = h)
-  par(oma = c(0, 0, 1.0, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
-  ML <- 6.4
-  MR <- 0.6
+  par(oma = c(0, 0, 0.6, 0.2), mgp = c(1.5, 0.35, 0), tcl = -0.22, las = 1)
+  ML <- 6.6
+  MR <- 0.5
   rowp <- function(z, v, xl, col, lab, pts = FALSE, lwd = 0.65, letter = NULL, title = NULL, ylim = NULL, xlab = NULL) {
-    par(mar = c(if (is.null(xlab)) { 0.16 } else { 2.6 }, ML, 0.18, MR))
+    par(mar = c(if (is.null(xlab)) { 0.14 } else { 2.35 }, ML, 0.14, MR))
+    ok_z <- z >= min(xl) & z <= max(xl)
+    z <- z[ok_z]
+    v <- v[ok_z]
     if (is.null(ylim)) {
-      ok_z <- z >= min(xl) & z <= max(xl)
-      ylim <- range(v[ok_z], na.rm = TRUE)
-      ylim <- ylim + c(-0.12, 0.12) * diff(ylim)
+      ylim <- range(v, na.rm = TRUE)
+      ylim <- ylim + c(-0.09, 0.09) * diff(ylim)
     }
     plot(z, v, type = "l", col = col, lwd = lwd, xlim = xl, ylim = ylim, xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "",
         yaxt = "n")
     if (pts) {
       points(z, v, pch = 16, cex = 0.28, col = col)
     }
+    box(col = "black", lwd = 0.80)
     at_v <- pretty(ylim, 4)
     at_v <- at_v[at_v > ylim[1] + 0.10 * diff(ylim) & at_v < ylim[2] - 0.10 * diff(ylim)]
     if (length(at_v) < 2) {
       at_v <- pretty(ylim * 0.82, 2)
     }
-    axis(2, at = at_v, cex.axis = 0.85)
-    mtext(lab, side = 2, line = 2.4, las = 1, cex = 0.8, adj = 1, at = mean(ylim))
+    axis(2, at = at_v, cex.axis = 0.82)
+    mtext(lab, side = 2, line = 1.95, las = 1, cex = 0.78, adj = 1, at = mean(ylim))
     if (!is.null(xlab)) {
       axis(1)
-      mtext(xlab, side = 1, line = 1.4, cex = 0.85)
+      mtext(xlab, side = 1, line = 1.35, cex = 0.85)
     }
   }
-  # (a) Cellon
-  xl <- c(58.8, 27.6)
-  par(mar = c(0, ML, 1.3, MR))
+  # (a) Cellon (above the Cardiola-Alticola hiatus at 28.47 m)
+  xl <- c(max(c(CELLON2[, 1], d13C[, 1]), na.rm = TRUE), 28.47)
+  par(mar = c(0, ML, 1.15, MR))
   strat_strips("C", xl, letter = "a", title = "Cellon section")
   rowp(CELLON2[, 1], CELLON2[, 2], xl, PAL["C"], "induration\n(relative)", lwd = 0.65)
   h_bounds("C")
-  abline(v = 28.47, col = "grey30", lty = 3)
-  rowp(d13C[, 1], d13C[, 2], xl, "grey15", expression(delta^13 * C[carb]), pts = TRUE, lwd = 1.0,
+  rowp(d13C[, 1], d13C[, 2], xl, "grey15", expression(delta^13 * C[carb] ~ "(‰)"), pts = TRUE, lwd = 1.0,
       xlab = "height in the Cellon section (m)")
   h_bounds("C")
   # (b) Milaiciai-103
-  xl <- c(929, 1160)
-  par(mar = c(0, ML, 1.3, MR))
+  xl <- c(929.0, 1159.98)
+  par(mar = c(0, ML, 1.15, MR))
   strat_strips("M", xl, letter = "b", title = "Milaičiai-103 core")
   for (n in names(PRXL2)) {
     A <- cleanp(PRX2[[n]])
     rowp(A[, 1], A[, 2], xl, CP2[[n]], PRXL2[[n]], lwd = 0.65)
     h_bounds("M")
     if (n == "mag_net") {
-      mtext(expression("(" * 10^-8 ~ m^3 ~ kg^-1 * ")"), side = 2, line = 2.4, las = 1, cex = 0.68, adj = 1,
+      mtext(expression("(" * 10^-8 ~ m^3 ~ kg^-1 * ")"), side = 2, line = 1.95, las = 1, cex = 0.65, adj = 1,
           at = par("usr")[3] + 0.14 * diff(par("usr")[3:4]))
     }
   }
-  rowp(d13M[, 1], d13M[, 2], xl, "grey15", expression(delta^13 * C[carb]), pts = TRUE, lwd = 1.0,
+  rowp(d13M[, 1], d13M[, 2], xl, "grey15", expression(delta^13 * C[carb] ~ "(‰)"), pts = TRUE, lwd = 1.0,
       xlab = "depth in Milaičiai-103 (m)")
   h_bounds("M")
-  # (c) Klonk
-  xl <- c(4.0, 58.5)
-  par(mar = c(0, ML, 1.3, MR))
+  # (c) Klonk: d13Ccarb cut off at the top of the core MS record (min(KR$depth_m) = 14.35 m)
+  k_top_ms <- min(KR$depth_m, na.rm = TRUE)
+  k_bot_ms <- max(KR$depth_m, na.rm = TRUE)
+  xl <- c(k_top_ms, k_bot_ms)
+  par(mar = c(0, ML, 1.15, MR))
   strat_strips("K", xl, letter = "c", title = "Klonk core and GSSP outcrop")
-  par(mar = c(0.16, ML, 0.18, MR))
+  par(mar = c(0.14, ML, 0.14, MR))
   yr_k <- range(c(KRz, KNz), na.rm = TRUE)
-  yr_k <- yr_k + c(-0.10, 0.10) * diff(yr_k)
+  yr_k <- yr_k + c(-0.08, 0.08) * diff(yr_k)
   plot(KR$depth_m, KRz, type = "l", col = "grey52", lwd = 0.45, xlim = xl, ylim = yr_k, xaxs = "i", yaxs = "i", xaxt = "n",
       xlab = "", ylab = "", yaxt = "n")
   lines(KN$depth_m, KNz, col = PAL["K"], lwd = 1.15)
+  box(col = "black", lwd = 0.80)
   at_k <- pretty(yr_k * 0.8, 3)
   at_k <- at_k[at_k > yr_k[1] + 0.10 * diff(yr_k) & at_k < yr_k[2] - 0.10 * diff(yr_k)]
-  axis(2, at = at_k, cex.axis = 0.85)
-  mtext("core MS\n(z-score)", side = 2, line = 2.4, las = 1, cex = 0.8, adj = 1, at = mean(yr_k))
+  axis(2, at = at_k, cex.axis = 0.82)
+  mtext("core MS\n(z-score)", side = 2, line = 2.15, las = 1, cex = 0.78, adj = 1, at = mean(yr_k))
   h_bounds("K")
   yr_gs <- range(GSz, na.rm = TRUE)
-  yr_gs <- yr_gs + c(-0.12, 0.12) * diff(yr_gs)
+  yr_gs <- yr_gs + c(-0.09, 0.09) * diff(yr_gs)
   rowp(GS$thickness_m + SHIFT, GSz, xl, PAL["K"], "outcrop MS\n(z-score)", ylim = yr_gs, lwd = 0.85)
   abline(v = 24.8, col = "#C1121F", lwd = 1.0)
-  rowp(d13K[, 1], d13K[, 2], xl, "grey15", expression(delta^13 * C[carb]), pts = TRUE, lwd = 1.0,
+  ok_k13 <- d13K[, 1] >= k_top_ms & d13K[, 1] <= k_bot_ms
+  rowp(d13K[ok_k13, 1], d13K[ok_k13, 2], xl, "grey15", expression(delta^13 * C[carb] ~ "(‰)"), pts = TRUE, lwd = 1.0,
       xlab = "depth in the Klonk core (m)")
   h_bounds("K")
   }
-  register_figure("Fig02_all_data", draw_fig02, h = 235)
+  register_figure("Fig02_all_data", draw_fig02, h = 225)
 })
 
 ## Fig. 3: the Cellon section above the Cardiola-Alticola hiatus ####
@@ -23186,16 +23332,16 @@ fig_env("Fig03_Cellon", {
   # Drawing: height on the horizontal axis (younger to the left)
   draw <- function() {
     lay <- rbind(c(1, 0), c(2, 0), c(3, 0), c(4, 0), c(5, 6))
-    layout_fig(lay, widths = c(1, 0.13), heights = c(0.16, 0.16, 0.16, 0.9, 1.25))
-    par(oma = c(0, 0, 0.6, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
-    xl <- c(58.4, min(g))   # the axis ends with the record, so that the scalogram reaches the mean-power panel
-    par(mar = c(0, 4.4, 0.2, 0))
+    layout_fig(lay, widths = c(1, 0.13), heights = c(0.18, 0.18, 0.22, 0.78, 1.22))
+    par(oma = c(0, 0, 0.4, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
+    xl <- c(max(g), min(g))   # flush at both ends so strips, record and scalogram align cleanly
+    par(mar = c(0, 4.6, 0.2, 0))
     strat_strips("C", xl)
-    depth_unit(g, y, W, xl, orbc, s = "C", xaxis = TRUE, xlab = "height in the Cellon section (m)",
+    depth_unit(g, y, W, xl, orbc, s = "C", ML = 4.6, xaxis = TRUE, xlab = "height in the Cellon section (m)",
         extra = list(list(x = g, y = bpf(y, 0.02, 1.1, 2.6) * 2.2, col = "#00875A", lwd = 1.65)),
         track = CT[, c(2, 3)], letter = NULL, title = "induration (grey) and its 405-kyr eccentricity component (green)")
   }
-  register_figure("Fig03_Cellon", draw, h = 110)
+  register_figure("Fig03_Cellon", draw, h = 104)
 })
 
 ## Fig. 4: the six Milaiciai-103 records, their scalograms and the tracking of the 405-kyr eccentricity cycle ####
@@ -23215,17 +23361,17 @@ fig_env("Fig04_Milaiciai", {
     k <- k + 3
   }
   lay[nrow(lay), 1] <- k
-  layout_fig(lay, widths = c(1, 0.13), heights = c(1.2, 0.15, 0.15, 0.15, rep(c(0.42, 0.62), np), 1.05))
+  layout_fig(lay, widths = c(1, 0.13), heights = c(1.12, 0.16, 0.16, 0.20, rep(c(0.38, 0.62), np), 1.0))
   par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
   xl <- c(931, 1159)
   # (a) timeOpt
-  par(mar = c(2.6, 4.4, 1.0, 22))
+  par(mar = c(2.4, 4.6, 1.0, 10.5))
   ym <- 0
   for (nm in TOL3) {
     ym <- max(ym, max(get(nm, TO3)[, 3], na.rm = TRUE))
   }
-  plot(NA, xlim = c(2, 10), ylim = c(0, ym * 1.20), xlab = "", ylab = "", yaxs = "i")
-  mtext("sedimentation rate (cm/kyr)", side = 1, line = 1.4, cex = 0.85)
+  plot(NA, xlim = c(2, 10), ylim = c(0, ym * 1.18), xlab = "", ylab = "", xaxs = "i", yaxs = "i")
+  mtext("sedimentation rate (cm/kyr)", side = 1, line = 1.35, cex = 0.85)
   mtext(expression(r^2), side = 2, line = 1.9, las = 0, cex = 0.85)
   for (n in names(TOL3)) {
     m <- get(TOL3[n], TO3)
@@ -23233,21 +23379,23 @@ fig_env("Fig04_Milaiciai", {
     points(m[which.max(m[, 3]), 1], max(m[, 3]), pch = 16, col = CP3[n], cex = 0.9)
   }
   abline(v = 5.2, col = "#C1121F", lty = 3, lwd = 1.1)
+  box(col = "black", lwd = 0.85)
   text(5.2, ym * 0.94, "tracked\nperiod", cex = 0.82, col = "#C1121F", pos = 4)
   panel_letter("a", line = 0.1)
-  mtext("eccentricity-band timeOpt", side = 3, line = 0.1, adj = 0.06, cex = 0.9)
-  legend(par("usr")[2] + 0.3, par("usr")[4], gsub("\n", " ", PRXL), col = CP3, lwd = 1.8, bty = "n", cex = 0.9,
-      xpd = NA, ncol = 1)
-  par(mar = c(0, 4.4, 0.2, 0))
+  mtext("eccentricity-band timeOpt", side = 3, line = 0.1, adj = 0.05, cex = 0.9)
+  leg_m4 <- c("gamma ray", "loss on ignition", "magnetic\nsusceptibility", "calcite", "dolomite", "terrigenous")
+  legend(par("usr")[2] + 0.18, par("usr")[4], leg_m4, col = CP3, lwd = 1.8, bty = "n", cex = 0.84,
+      y.intersp = 1.05, xpd = NA, ncol = 1)
+  par(mar = c(0, 4.6, 0.2, 0))
   strat_strips("M", xl)
   for (i in seq_len(np)) {
     n <- names(PRX)[i]
-    depth_unit(G3[[n]]$g, G3[[n]]$y, W3[[n]], xl, O3[[n]], s = "M", letter = letters[i + 1],
+    depth_unit(G3[[n]]$g, G3[[n]]$y, W3[[n]], xl, O3[[n]], s = "M", ML = 4.6, letter = letters[i + 1],
         title = gsub("\n", " ", PRXL[n]), col_rec = CP3[n], track = as.matrix(G3[[n]]$tk))
   }
   # (h) Monte Carlo re-tracking
-  par(mar = c(2.6, 4.4, 1.7, 0))
-  plot(NA, xlim = xl, ylim = c(13, 31), xaxs = "i", xlab = "", ylab = "")
+  par(mar = c(2.5, 4.6, 1.5, 0))
+  plot(NA, xlim = xl, ylim = c(13.5, 31), xaxs = "i", yaxs = "i", xlab = "", ylab = "")
   polygon(c(MC3$depth, rev(MC3$depth)), c(MC3$lo, rev(MC3$hi)), col = "#005EB845", border = NA)
   for (n in names(PRXL)) {
     x <- as.data.frame(TRK3[[paste0(n, "_track_complete")]])
@@ -23255,40 +23403,41 @@ fig_env("Fig04_Milaiciai", {
   }
   lines(MC3$depth, MC3$per, col = "grey10", lwd = 2.0)
   h_bounds("M")
-  mtext("depth in Milaičiai-103 (m)", side = 1, line = 1.4, cex = 0.9)
+  box(col = "black", lwd = 0.85)
+  mtext("depth in Milaičiai-103 (m)", side = 1, line = 1.35, cex = 0.9)
   mtext("period (m)", side = 2, line = 1.9, las = 0, cex = 0.85)
   panel_letter("h", line = 0.1)
-  mtext(expression("Monte Carlo re-tracking: mean (black) and" %+-% 1 * sigma ~ "(blue band)"), side = 3, line = 0.1, adj = 0.06,
+  mtext(expression("Monte Carlo re-tracking: mean (black) and" %+-% 1 * sigma ~ "(blue band)"), side = 3, line = 0.1, adj = 0.05,
       cex = 0.9)
   }
-  register_figure("Fig04_Milaiciai", draw_fig03, h = 240)
+  register_figure("Fig04_Milaiciai", draw_fig03, h = 232)
 })
 
 ## Fig. 5: the Klonk core and GSSP outcrop ####
 fig_env("Fig05_Klonk", {
   draw <- function() {
   lay <- rbind(c(1, 0), c(2, 0), c(3, 0), c(4, 0), c(5, 6), c(7, 0), c(8, 9))
-  layout_fig(lay, widths = c(1, 0.13), heights = c(0.16, 0.16, 0.16, 0.8, 1.05, 0.8, 1.25))
-  par(oma = c(0, 0, 0.6, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
-  xl <- c(12.5, max(Ck$z))   # the axis ends with the core record, so that the scalogram reaches the mean-power panel
-  par(mar = c(0, 4.4, 0.2, 0))
+  layout_fig(lay, widths = c(1, 0.13), heights = c(0.18, 0.18, 0.22, 0.72, 1.05, 0.72, 1.22))
+  par(oma = c(0, 0, 0.4, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
+  xl <- c(min(Ck$z), max(Ck$z))   # flush with core MS bounds so strips and scalograms align without left gap
+  par(mar = c(0, 4.6, 0.2, 0))
   strat_strips("K", xl)
-  depth_unit(Ck$z, Ck$y, Wk, xl, orbk, s = "K", letter = "a",
+  depth_unit(Ck$z, Ck$y, Wk, xl, orbk, s = "K", ML = 4.6, letter = "a",
       title = "core magnetic susceptibility (Crick et al. 2001, fig. 5) and its 405-kyr eccentricity component",
       extra = list(list(x = Ck$z, y = bpf(Ck$y, 0.02, 1.4, 3.2) * 2.0, col = "#D44900", lwd = 1.65)),
       track = as.matrix(KT[, c(2, 3)]))
-  depth_unit(Gk$z, Gk$y, Wg, xl, orbg, s = "K", letter = "b", xaxis = TRUE, xlab = "depth in the Klonk core (m)",
+  depth_unit(Gk$z, Gk$y, Wg, xl, orbg, s = "K", ML = 4.6, letter = "b", xaxis = TRUE, xlab = "depth in the Klonk core (m)",
       title = "GSSP outcrop magnetic susceptibility (their fig. 2), on the core depth scale",
       extra = list(list(x = Gk$z, y = e4g * 2.0, col = "#005EB8", lwd = 1.65)))
   }
-  register_figure("Fig05_Klonk", draw, h = 150)
+  register_figure("Fig05_Klonk", draw, h = 144)
 })
 
 ## Fig. 7: the astrochronozonation in the time domain ####
 fig_env("Fig07_astrochronozonation", {
   # Drawing: time on the horizontal axis (younger to the left); one block per section with its stages, formations,
   # record and scalogram, the mean power to the right of each scalogram
-  XR <- c(YR[2], YR[1])
+  XR <- c(min(c(T4$astro_top_kyr, S$C$g, S$K$g)), max(c(T4$astro_base_kyr, S$C$g, S$K$g)))
   draw <- function() {
     nb <- 3
     lay <- matrix(0, 1 + 4 * nb + 1, 2)
@@ -23304,37 +23453,42 @@ fig_env("Fig07_astrochronozonation", {
       k <- k + 5
     }
     lay[nrow(lay), 1] <- k
-    layout_fig(lay, widths = c(1, 0.13), heights = c(0.55, rep(c(0.34, 0.16, 0.75, 1.0), nb), 0.45))
+    layout_fig(lay, widths = c(1, 0.13), heights = c(0.54, rep(c(0.32, 0.16, 0.72, 0.98), nb), 0.42))
     par(oma = c(0, 0, 0.2, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
     ML <- 4.4
     MR <- 0
     # astrochronozones and the 405-kyr eccentricity metronome (maxima at the zone centres)
-    par(mar = c(0.1, ML, 0.3, MR))
+    par(mar = c(0.1, ML, 0.25, MR))
     plot(NA, xlim = XR, ylim = c(0, 1), xaxs = "i", yaxs = "i", axes = FALSE, xlab = "", ylab = "")
+    az_lo <- Inf; az_hi <- -Inf
     for (i in seq_len(nrow(T4))) {
-      rect(T4$astro_base_kyr[i], 0.02, T4$astro_top_kyr[i], 0.55, col = if (i %% 2) { "white" } else { "#DCE3EA" },
-          border = "grey40", lwd = 0.5)
-      text(T4$astro_centre_kyr[i], 0.285, sub("Prid-", "Přid-", T4$zone[i]), cex = 0.8)
+      lo_i <- max(min(T4$astro_base_kyr[i], T4$astro_top_kyr[i]), min(XR))
+      hi_i <- min(max(T4$astro_base_kyr[i], T4$astro_top_kyr[i]), max(XR))
+      az_lo <- min(az_lo, lo_i); az_hi <- max(az_hi, hi_i)
+      rect(lo_i, 0.03, hi_i, 0.55, col = if (i %% 2) { "white" } else { "#CBD5E1" },
+          border = "black", lwd = 0.80, xpd = NA)
+      text((lo_i + hi_i) / 2, 0.29, sub("Prid-", "Přid-", T4$zone[i]), cex = 0.78)
     }
+    rect(az_lo, 0.03, az_hi, 0.55, col = NA, border = "black", lwd = 0.90, xpd = NA)
     tt <- seq(min(XR), max(XR), by = 2)
     lines(tt, 0.78 + 0.17 * cos(2 * pi * (tt - 0.5) / 405), col = "grey15", lwd = 0.85)
-    mtext("astro-\nchrono-\nzone", side = 2, line = 0.3, las = 1, cex = 0.75, adj = 1, at = 0.285)
+    mtext("astro-\nchrono-\nzone", side = 2, line = 0.35, las = 1, cex = 0.72, adj = 1, at = 0.29)
     for (n in c("C", "M", "K")) {
       f <- function(z) {
         A(n, z)
       }
-      par(mar = c(0, ML, 1.4, MR))
+      par(mar = c(0, ML, 1.3, MR))
       strat_strip(STRAT[[n]]$chrono, XR, f, "stage", fill = as.list(STAGE_COL))
-      panel_letter(c(C = "a", M = "b", K = "c")[[n]], line = 0.25)
-      mtext(NAM[[n]], side = 3, line = 0.25, adj = 0.03, cex = 0.9, font = 2)
+      panel_letter(c(C = "a", M = "b", K = "c")[[n]], line = 0.2)
+      mtext(NAM[[n]], side = 3, line = 0.2, adj = 0.03, cex = 0.9, font = 2)
       par(mar = c(0, ML, 0, MR))
       strat_strip(STRAT[[n]]$litho, XR, f, "formation")
       # record with the extracted cycles
       x <- S[[n]]
       e405 <- bpf(x$y, DTk, 355, 460)
       e100 <- bpf(x$y, DTk, 90, 135)
-      par(mar = c(0.12, ML, 0.15, MR))
-      plot(NA, xlim = XR, ylim = c(-4.3, 4.3), xaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
+      par(mar = c(0.10, ML, 0.12, MR))
+      plot(NA, xlim = XR, ylim = c(-4.3, 4.3), xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
       for (i in seq_len(nrow(T4))) {
         if (i %% 2 == 0) {
           rect(T4$astro_base_kyr[i], -9, T4$astro_top_kyr[i], 9, col = "#EEF2F6", border = NA)
@@ -23345,13 +23499,13 @@ fig_env("Fig07_astrochronozonation", {
       lines(x$g, 0.05 + 0.42 * e100 / sd(e100), col = "grey15", lwd = 0.80)
       lines(x$g, -2.3 + 0.55 * e405 / sd(e405), col = PAL[n], lwd = 1.65)
       ev <- A(n, EV[[n]])
-      rect(ev[1], 3.85, ev[2], 4.25, col = "#C1121F", border = NA)
+      rect(ev[1], 3.80, ev[2], 4.20, col = "#C1121F", border = NA)
       h_bounds(n, f)
-      points(TT[[n]][, 2], rep(-3.95, nrow(TT[[n]])), pch = 17, col = PAL[n], cex = 0.72)
+      points(TT[[n]][, 2], rep(-3.88, nrow(TT[[n]])), pch = 17, col = PAL[n], cex = 0.72)
       axis(2, at = c(2.35, 0.05, -2.3), labels = c("record", "100 kyr", "405 kyr"), cex.axis = 0.8)
-      box()
+      box(col = "black", lwd = 0.85)
       u <- par("usr")
-      legend(u[2], u[4], xjust = 0, yjust = 1, xpd = NA, bty = "n", cex = 0.72, seg.len = 1.35, x.intersp = 0.65,
+      legend(u[2], u[4], xjust = 0, yjust = 1, xpd = NA, bty = "n", cex = 0.72, seg.len = 1.3, x.intersp = 0.6,
           y.intersp = 0.95, legend = c("proxy record", "100-kyr ecc.", "405-kyr ecc.", "tie points", "S-D event"),
           col = c("grey45", "grey15", PAL[n], PAL[n], "#C1121F"), lwd = c(0.85, 0.9, 1.65, NA, 4.5),
           pch = c(NA, NA, NA, 17, NA), lty = c(1, 1, 1, NA, 1))
@@ -23371,10 +23525,10 @@ fig_env("Fig07_astrochronozonation", {
     }
     par(mar = c(0, ML, 0, MR))
     plot(NA, xlim = XR, ylim = c(0, 1), axes = FALSE, xlab = "", ylab = "", xaxs = "i")
-    mtext("astrochronozone axis (kyr, Table 4; older to the right)", side = 3, line = -2.4,
+    mtext("astrochronozone axis (kyr, Table 4; older to the right)", side = 3, line = -2.2,
         cex = 0.9)
   }
-  register_figure("Fig07_astrochronozonation", draw, h = 205)
+  register_figure("Fig07_astrochronozonation", draw, h = 198)
 })
 
 ## Fig. 8: carbon isotopes of Milaiciai-103 and the phase of their rate of change ####
@@ -23389,23 +23543,24 @@ fig_env("Fig08_carbon", {
   }
   # Drawing: time on the horizontal axis (younger to the left)
   draw <- function() {
-    layout_fig(matrix(1:3, 3, 1), heights = c(1.15, 0.8, 1.02))
-    par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1, fg = "grey30", col.axis = INK)
-    XR <- rev(YR)
-    ML <- 3.8
+    layout_fig(matrix(1:3, 3, 1), heights = c(1.15, 0.78, 1.02))
+    par(oma = c(0, 0, 0.25, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1, fg = "black", col.axis = INK)
+    XR <- c(min(c(T13M$t, SDM)) - 60, max(c(T13M$t, LPM)) + 50)
+    ML <- 3.6
+    MR <- 7.4
     leg <- function(...) {
       u <- par("usr")
-      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.8, seg.len = 1.6, ...)
+      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.78, seg.len = 1.45, ...)
     }
     ttl <- function(l, s) {
       panel_letter(l, line = 0.1)
       mtext(s, side = 3, line = 0.1, adj = 0.04, cex = 0.9, col = INK)
     }
     # (a) the record, with the astrochronozones and the 405-kyr metronome on top
-    par(mar = c(0.3, ML, 1.3, 10.5))
+    par(mar = c(0.25, ML, 1.25, MR))
     yr <- range(T13M$v)
-    yr <- c(yr[1] - 0.1 * diff(yr), yr[2] + 0.55 * diff(yr))
-    plot(NA, xlim = XR, ylim = yr, xaxs = "i", xaxt = "n", xlab = "", ylab = "")
+    yr <- c(yr[1] - 0.08 * diff(yr), yr[2] + 0.52 * diff(yr))
+    plot(NA, xlim = XR, ylim = yr, xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "")
     zb(c(-9, 9))
     tt <- seq(min(XR), max(XR), 2)
     ym <- yr[2] - 0.11 * diff(yr)
@@ -23418,38 +23573,41 @@ fig_env("Fig08_carbon", {
         text(xc_lbl, yr[2] - 0.24 * diff(yr), sub("Prid-", "Přid-", Z$zone[k]), cex = 0.76, col = INK)
       }
     }
-    mtext(expression(delta^13 * C[carb] ~ "(‰ VPDB)"), side = 2, line = 1.9, las = 0, cex = 0.85)
+    box(col = "black", lwd = 0.85)
+    mtext(expression(delta^13 * C[carb] ~ "(‰ VPDB)"), side = 2, line = 1.85, las = 0, cex = 0.85)
     ttl("a", expression("Milai" * "č" * "iai-103 " * delta^13 * C[carb] * ": measured values and local regression"))
     leg(legend = c("measured values", "local regression", "405-kyr metronome", "S-D boundary", "L-P boundary"),
         col = c(adjustcolor(COLM, 0.82), "grey5", "grey30", RED, RED), lwd = c(0.95, 1.9, 0.85, 1.0, 1.0),
         lty = c(1, 1, 1, 1, 2))
     # (b) rate of change
-    par(mar = c(0.3, ML, 1.3, 10.5))
-    plot(NA, ylim = c(-0.0075, 0.0075), xlim = XR, xaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
+    par(mar = c(0.25, ML, 1.25, MR))
+    plot(NA, ylim = c(-0.0072, 0.0072), xlim = XR, xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
     zb(c(-1, 1))
     abline(h = 0, col = "grey70")
     lines(RM$t, RM$r, col = COLM, lwd = 1.55)
     axis(2, at = c(-0.005, 0, 0.005), labels = c("-0.005", "0", "0.005"))
-    mtext(expression("rate (‰ kyr"^-1 * ")"), side = 2, line = 2.3, las = 0, cex = 0.85)
+    box(col = "black", lwd = 0.85)
+    mtext(expression("rate (‰ kyr"^-1 * ")"), side = 2, line = 2.25, las = 0, cex = 0.85)
     ttl("b", "rate of change")
     leg(legend = c("rate of change"), col = COLM, lwd = 1.55)
     # (c) its 405-kyr cycle and the reference eccentricity cycle
-    par(mar = c(2.6, ML, 1.3, 10.5))
-    plot(NA, ylim = c(-1.15, 1.15), xlim = XR, xaxs = "i", xlab = "", ylab = "")
+    par(mar = c(2.5, ML, 1.25, MR))
+    plot(NA, ylim = c(-1.12, 1.12), xlim = XR, xaxs = "i", yaxs = "i", xlab = "", ylab = "")
     zb(c(-2, 2))
     abline(h = 0, col = "grey70")
     ok <- is.finite(RM$r)
     lines(RM$t[ok], nz(RM$r[ok]), col = "grey55", lwd = 0.7)
     lines(PM$g, nz(PM$e), col = "#D97706", lwd = 1.7)
     lines(PM$g, nz(PM$a), col = COLM, lwd = 1.85)
-    mtext("normalised", side = 2, line = 1.9, las = 0, cex = 0.85)
-    mtext("astrochronozone axis (kyr, Table 4; older to the right)", side = 1, line = 1.4,
+    box(col = "black", lwd = 0.85)
+    mtext("normalised", side = 2, line = 1.85, las = 0, cex = 0.85)
+    mtext("astrochronozone axis (kyr, Table 4; older to the right)", side = 1, line = 1.35,
         cex = 0.9)
     ttl("c", "405-kyr eccentricity cycle of the rate of change and reference eccentricity cycle")
     leg(legend = c("rate of change", "its 405-kyr cycle", "reference 405-kyr", "eccentricity cycle"),
         col = c("grey55", COLM, "#D97706", NA), lwd = c(0.85, 1.85, 1.7, NA))
   }
-  register_figure("Fig08_carbon", draw, h = 142)
+  register_figure("Fig08_carbon", draw, h = 138)
 })
 
 ## Fig. 9: the 2.4-Myr eccentricity modulation ####
@@ -23458,47 +23616,49 @@ fig_env("Fig09_24Myr", {
   nrm <- function(y) {
     y / sd(y, na.rm = TRUE)
   }
-  XR <- range(c(S$M$g, S$K$g, S$C$g))
+  XR <- c(min(T4z$astro_top_kyr - mean(SDA)), max(T4z$astro_base_kyr - mean(SDA)))
   ORD <- c("C", "M", "K")
-  X24 <- 4.3
+  X24 <- 3.65
   draw <- function() {
     layout_fig(rbind(c(1, 1, 1, 1), c(2, 2, 2, 2), c(3, 3, 3, 3), c(4, 4, 4, 4), c(5, 5, 5, 5), c(6, 6, 6, 6),
-        c(7, 7, 7, 7), c(8, 9, 10, 11)), heights = c(0.2, 0.2, 1, 1, 1, 0.75, 0.75, 1.0))
-    par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
+        c(7, 7, 7, 7), c(8, 9, 10, 11)), heights = c(0.20, 0.22, 0.92, 0.92, 0.92, 0.72, 0.78, 0.95))
+    par(oma = c(0, 0, 0.25, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
+    MR9 <- 7.8
     # Stages and astrochronozones above the panels, at the mean position of the three sections relative to their
     # Silurian-Devonian boundary (the sections differ by up to 180 kyr)
-    par(mar = c(0, 3.6, 0.6, 11))
+    par(mar = c(0, 4.0, 0.5, MR9))
     st <- UN(c("Lochkovian", "Přídolí", "Ludfordian"), c(min(XR), 0, mean(LPk)), c(0, mean(LPk), max(XR)))
     strat_strip(st, XR, identity, "stage", fill = as.list(STAGE_COL))
-    par(mar = c(0, 3.6, 0, 11))
+    par(mar = c(0, 4.0, 0, MR9))
     az <- UN(sub("Prid-", "P\u0159id-", T4z$zone), T4z$astro_top_kyr - mean(SDA), T4z$astro_base_kyr - mean(SDA))
-    strat_strip(az, XR, identity, "zone", cex = 0.5)
+    strat_strip(az, XR, identity, "astrochrono-\nzone", cex = 0.62)
     for (i in 1:3) {
       n <- ORD[i]
-      par(mar = c(0.4, 3.6, 1.0, 11))
-      plot(S[[n]]$g, S[[n]]$y, type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-4.3, 6.2), xaxs = "i",
-          xaxt = "n", xlab = "", ylab = "", yaxt = "n")
+      par(mar = c(0.3, 4.0, 0.95, MR9))
+      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.3), 3.0), type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-3.5, 5.2),
+          xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
       axis(2, at = c(-3, 0, 3))
       mtext("standardised", side = 2, line = 1.7, las = 0, cex = 0.85)
       lines(S[[n]]$g, E100[[n]], col = COL[[n]], lwd = 0.85)
       lines(S[[n]]$g, ENV[[n]], col = COL[[n]], lwd = 1.75)
       lines(S[[n]]$g, -ENV[[n]], col = COL[[n]], lwd = 1.75)
       abline(h = X24, col = "grey80")
-      lines(S[[n]]$g, X24 + 0.75 * nrm(AM24[[n]]), col = "grey10", lwd = 1.9)
-      lines(S[[n]]$g, X24 + 0.75 * sgn[[n]] * nrm(DIR24[[n]]), col = "grey10", lwd = 1.25, lty = 2)
+      lines(S[[n]]$g, X24 + 0.72 * nrm(AM24[[n]]), col = "grey10", lwd = 1.9)
+      lines(S[[n]]$g, X24 + 0.72 * sgn[[n]] * nrm(DIR24[[n]]), col = "grey10", lwd = 1.25, lty = 2)
       abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 1.0)
+      box(col = "black", lwd = 0.85)
       panel_letter(letters[i], line = 0.05)
       mtext(strsplit(NAM[[n]], " \\(")[[1]][1], side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       u <- par("usr")
-      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.8, seg.len = 1.6,
-          legend = c("tuned record", "95-125 kyr band", "its amplitude envelope", "2.4-Myr, envelope route",
-              "2.4-Myr, direct route"),
+      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.75, seg.len = 1.4, y.intersp = 0.95,
+          legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (envelope)",
+              "2.4-Myr (direct)"),
           col = c("grey52", COL[[n]], COL[[n]], "grey10", "grey10"), lwd = c(0.85, 0.85, 1.8, 1.9, 1.25),
           lty = c(1, 1, 1, 1, 2))
     }
     for (j in 1:2) {
-      par(mar = c(if (j == 2) { 2.6 } else { 0.4 }, 3.6, 1.0, 11))
-      plot(NA, xlim = XR, ylim = c(-2.6, 2.6), xaxs = "i", xlab = "", ylab = "", xaxt = if (j == 2) { "s" } else { "n" })
+      par(mar = c(if (j == 2) { 2.4 } else { 0.3 }, 4.0, 0.95, MR9))
+      plot(NA, xlim = XR, ylim = c(-2.4, 2.4), xaxs = "i", yaxs = "i", xlab = "", ylab = "", xaxt = if (j == 2) { "s" } else { "n" })
       mtext("2.4-Myr cycle", side = 2, line = 1.7, las = 0, cex = 0.85)
       abline(h = 0, col = "grey75")
       abline(v = c(0, LPk), lty = c(1, 2, 2, 2), col = "grey50")
@@ -23509,20 +23669,21 @@ fig_env("Fig09_24Myr", {
           lines(S[[n]]$g, sgn[[n]] * nrm(DIR24[[n]]), col = COL[[n]], lwd = 1.95, lty = 2)
         }
       }
+      box(col = "black", lwd = 0.85)
       panel_letter(letters[3 + j], line = 0.05)
       u <- par("usr")
-      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.8, seg.len = 1.6,
+      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.78, seg.len = 1.45,
           legend = c("Cellon", "Milaičiai-103", "Klonk core"), col = c(COL[["C"]], COL[["M"]], COL[["K"]]),
           lwd = 1.95, lty = if (j == 1) { 1 } else { 2 })
       mtext(if (j == 1) { sprintf("envelope route, agreement %+.2f", sc_am) } else {
         sprintf("direct route, agreement %+.2f", sc_di) }, side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       if (j == 2) {
-        mtext("time before the Silurian-Devonian boundary (kyr), older to the right", side = 1, line = 1.4, cex = 0.9)
+        mtext("time before the Silurian-Devonian boundary (kyr), older to the right", side = 1, line = 1.35, cex = 0.9)
       }
     }
     for (i in 1:3) {
       n <- ORD[i]
-      par(mar = c(2.6, if (i == 1) { 3.6 } else { 1.0 }, 2.4, 0.4))
+      par(mar = c(2.5, if (i == 1) { 4.0 } else { 0.8 }, 2.2, 0.3))
       Wr <- WV[[n]]$r
       pr <- Wr$Period
       ar <- wv_avg(Wr)
@@ -23530,8 +23691,8 @@ fig_env("Fig09_24Myr", {
       ar <- ar / max(ar)
       ae <- ae / max(ae)
       xl <- range(log2(pr))
-      plot(NA, xlim = xl, ylim = c(0, 1.18), xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
-      mtext("period (kyr)", side = 1, line = 1.4, cex = 0.85)
+      plot(NA, xlim = xl, ylim = c(0, 1.15), xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
+      mtext("period (kyr)", side = 1, line = 1.35, cex = 0.85)
       if (i == 1) {
         mtext("mean power", side = 2, line = 0.6, las = 0, cex = 0.85)
       }
@@ -23542,144 +23703,156 @@ fig_env("Fig09_24Myr", {
       tk <- c(100, 405, 2400)
       tk <- tk[tk > min(pr) & tk < max(pr)]
       axis(1, log2(tk), tk)
-      box()
-      panel_letter(letters[5 + i], line = 1.3)
+      box(col = "black", lwd = 0.85)
+      panel_letter(letters[5 + i], line = 1.15)
     }
-    par(mar = c(0.5, 0.2, 0.5, 0.2))
+    par(mar = c(0.4, 0.1, 0.4, 0.1))
     plot.new()
-    legend("center", bty = "n", cex = 0.85, y.intersp = 1.05, seg.len = 1.6,
-        legend = c("mean power, record", "mean power, envelope (coloured)", "S-D boundary",
+    legend("center", bty = "n", cex = 0.80, y.intersp = 1.0, seg.len = 1.4,
+        legend = c("mean power,\nrecord", "mean power,\nenvelope", "S-D boundary",
             "L-P boundary"),
         col = c("grey20", COL[["M"]], "#C1121F", "#C1121F"), lwd = c(1.5, 2.0, 1.0, 1.0), lty = c(1, 1, 1, 2))
   }
-  register_figure("Fig09_24Myr", draw, h = 215)
+  register_figure("Fig09_24Myr", draw, h = 202)
 })
 
 ## Fig. S1: the re-digitised Klonk core record ####
 fig_env("FigS1_klonk_record", {
   draw_s1 <- function() {
-  layout_fig(matrix(c(1, 1, 2, 2, 3, 3, 4, 4, 5, 6), 5, byrow = TRUE), heights = c(0.3, 0.15, 0.15, 1, 1.15))
+  layout_fig(matrix(c(1, 1, 2, 2, 3, 3, 4, 4, 5, 6), 5, byrow = TRUE), heights = c(0.26, 0.17, 0.21, 0.95, 1.1))
   par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
-  par(mar = c(0, 4.4, 1.3, 0.8))
-  strat_strips("K", c(14.1, 57.3), letter = "a")
-  par(mar = c(2.8, 4.4, 0.2, 0.8))
-  plot(S1z$z0, S1z$y0, type = "l", col = "grey50", lwd = 0.6, xlim = c(14.1, 57.3), ylim = c(0, 2.6), xaxs = "i",
+  xl_s1 <- c(min(S1z$z0), max(S1z$z0))
+  par(mar = c(0, 4.6, 1.2, 0.6))
+  strat_strips("K", xl_s1, letter = "a")
+  par(mar = c(2.6, 4.6, 0.15, 0.6))
+  plot(S1z$z0, S1z$y0, type = "l", col = "grey50", lwd = 0.6, xlim = xl_s1, ylim = c(0, 2.55), xaxs = "i", yaxs = "i",
       xlab = "", ylab = "")
-  mtext("depth in the Klonk core (m)", side = 1, line = 1.4, cex = 0.9)
+  mtext("depth in the Klonk core (m)", side = 1, line = 1.35, cex = 0.9)
   mtext("MS (mean = 1)", side = 2, line = 2.2, las = 0, cex = 0.85)
   lines(S1z$z0, S1z$y5, col = "#C1121F", lwd = 1.45)
   abline(v = c(49, 24.8), col = "#C1121F", lty = c(2, 1), lwd = 1.0)
+  box(col = "black", lwd = 0.85)
   legend("topleft", c("615 samples", "low-passed, 0.25 m"), col = c("grey50", "#C1121F"), lwd = c(0.9, 1.5),
       bty = "n", cex = 0.9, horiz = TRUE)
-  par(mar = c(2.8, 4.4, 1.6, 0.6))
-  plot(S1tab$m, S1tab$p405, type = "b", pch = 16, col = "#C1121F", lwd = 1.55, ylim = c(0, 0.30), xlab = "", ylab = "")
-  mtext("low-pass window (m)", side = 1, line = 1.4, cex = 0.85)
+  par(mar = c(2.6, 4.6, 1.45, 0.6))
+  plot(S1tab$m, S1tab$p405, type = "b", pch = 16, col = "#C1121F", lwd = 1.55, ylim = c(0, 0.29), yaxs = "i", xlab = "", ylab = "")
+  mtext("low-pass window (m)", side = 1, line = 1.35, cex = 0.85)
   mtext("fraction of tuned power", side = 2, line = 2.1, las = 0, cex = 0.85)
   lines(S1tab$m, S1tab$p100, type = "b", pch = 17, col = "#005EB8", lwd = 1.55)
   abline(v = 0.25, lty = 3)
+  box(col = "black", lwd = 0.85)
   legend("topright", c("405-kyr eccentricity", "100-kyr eccentricity"), col = c("#C1121F", "#005EB8"),
-      pch = c(16, 17), lwd = 1.55, bty = "n", cex = 0.85, inset = c(0.01, 0))
+      pch = c(16, 17), lwd = 1.55, bty = "n", cex = 0.85, inset = c(0.01, 0.02))
   panel_letter("b", line = 0.2)
   inx <- function(s) {
     s$pow[s$per >= 0.15 & s$per <= 10]
   }
   plot(S1a$per, S1a$pow, type = "n", log = "x", xlim = c(0.15, 10), ylim = c(0, max(c(inx(S1a), inx(S1b))) * 1.15),
-      yaxs = "i", xlab = "", ylab = "")
-  mtext("wavelength (m)", side = 1, line = 1.4, cex = 0.85)
+      xaxs = "i", yaxs = "i", xlab = "", ylab = "")
+  mtext("wavelength (m)", side = 1, line = 1.35, cex = 0.85)
   mtext("fraction of power", side = 2, line = 2.1, las = 0, cex = 0.85)
   rect(0.52, -1, 0.72, 1, col = "#005EB835", border = NA)
   abline(v = 2.21, col = "#005EB8", lty = 2, lwd = 1.1)
   lines(S1a$per, S1a$pow, col = "grey50", lwd = 0.75)
   lines(S1b$per, S1b$pow, col = "#C1121F", lwd = 1.4)
+  box(col = "black", lwd = 0.85)
   text(0.62, par("usr")[4], "E1", pos = 1, cex = 0.85, col = "#005EB8", xpd = NA, offset = 0.3)
   text(2.30, par("usr")[4], "E405", adj = c(0, 1.35), cex = 0.85, col = "#005EB8", xpd = NA)
   legend("topleft", c("re-digitised record", "low-passed, 0.25 m"), col = c("grey50", "#C1121F"), lwd = c(0.9, 1.45),
       bty = "n", cex = 0.85, inset = c(0.01, 0.06))
   panel_letter("c", line = 0.2)
   }
-  register_figure("FigS1_klonk_record", draw_s1, h = 135)
+  register_figure("FigS1_klonk_record", draw_s1, h = 132)
 })
 
 ## Fig. S2: dynamic time warping of the Klonk outcrop onto the core ####
 fig_env("FigS2_klonk_dtw", {
   draw_s2 <- function() {
   e <- S2
-  XL <- c(13, 31)
-  layout_fig(matrix(1:4, 4, 1), heights = c(1, 1, 1.1, 1.15))
-  par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
+  XL <- c(14.35, 30.2)
+  layout_fig(matrix(1:4, 4, 1), heights = c(0.95, 0.95, 1.05, 1.12))
+  par(oma = c(0, 0, 0.25, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
   pan <- function(zc, l, txt) {
-    par(mar = c(0.5, 3.6, 1.4, 0.6))
-    plot(NA, xlim = XL, ylim = c(-0.2, 3.6), xaxs = "i", xaxt = "n", xlab = "", ylab = "")
+    par(mar = c(0.4, 3.6, 1.3, 0.6))
+    plot(NA, xlim = XL, ylim = c(0, 3.3), xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "")
     mtext("MS (mean = 1)", side = 2, line = 1.9, las = 0, cex = 0.85)
     lines(e$KN$depth_m, e$KN$ms, col = "grey45", lwd = 1.0)
     lines(zc, e$GS$ms_figure, col = PAL["K"], lwd = 1.2)
     abline(v = e$SD_core, col = "#C1121F", lty = 1, lwd = 1.0)
+    box(col = "black", lwd = 0.85)
     panel_letter(l, line = 0.1)
     r <- cor(approx(zc, e$GS$ms_figure, xout = e$KN$depth_m)$y, e$KN$ms, use = "complete.obs")
     mtext(sprintf("%s, r = %+.3f (grey: core, orange: outcrop)", txt, r), side = 3, line = 0.1, adj = 0.05, cex = 0.9)
   }
   pan(e$GS$core_depth_shift, "a", "rigid shift of 13.63 m")
   pan(e$GS$core_depth_dtw, "b", "after dynamic time warping")
-  par(mar = c(0.5, 3.6, 1.4, 0.6))
-  plot(e$W$core, e$W$out, type = "l", lwd = 2.0, col = PAL["K"], xlim = XL, ylim = c(-0.6, 17.8), xaxs = "i", xaxt = "n",
-      xlab = "", ylab = "")
+  par(mar = c(0.4, 3.6, 1.3, 0.6))
+  plot(e$W$core, e$W$out, type = "l", lwd = 2.0, col = PAL["K"], xlim = XL, ylim = c(-0.4, 17.2), xaxs = "i", yaxs = "i",
+      xaxt = "n", xlab = "", ylab = "")
   mtext("outcrop height (m)", side = 2, line = 1.9, las = 0, cex = 0.85)
   abline(a = -e$SHIFT, b = 1, col = "grey35", lty = 2, lwd = 1.1)
   points(e$SD_core, e$SD_out, pch = 21, bg = "#C1121F", col = "white", cex = 1.35)
+  box(col = "black", lwd = 0.85)
   legend("topleft", c("DTW", "rigid shift", "Silurian-Devonian boundary tie"), col = c(PAL["K"], "grey35", "#C1121F"),
       lwd = c(2, 1.1, NA), lty = c(1, 2, NA), pch = c(NA, NA, 16), bty = "n", cex = 0.85, inset = c(0.02, 0.03))
   panel_letter("c", line = 0.1)
   mtext(sprintf("warping function, slope %.3f", coef(lm(core ~ out, e$W))[2]), side = 3, line = 0.1, adj = 0.05,
       cex = 0.9)
-  par(mar = c(2.8, 3.6, 1.4, 0.6))
+  par(mar = c(2.6, 3.6, 1.3, 0.6))
   g <- seq(15.5, 29.5, by = 0.05)
-  plot(NA, xlim = XL, ylim = c(-1, 1), xaxs = "i", xlab = "", ylab = "")
-  mtext("depth in the Klonk core (m)", side = 1, line = 1.4, cex = 0.9)
+  plot(NA, xlim = XL, ylim = c(-0.8, 1.0), xaxs = "i", yaxs = "i", xlab = "", ylab = "")
+  mtext("depth in the Klonk core (m)", side = 1, line = 1.35, cex = 0.9)
   mtext("running r (2 m)", side = 2, line = 1.9, las = 0, cex = 0.85)
   rect(-1e3, 0, 1e3, 1, col = "#005EB81A", border = NA)
   abline(h = 0, col = "grey50")
   lines(g, e$r1, col = "grey38", lwd = 1.5)
   lines(g, e$r2, col = PAL["K"], lwd = 1.95)
   abline(v = e$SD_core, col = "#C1121F", lwd = 1.0)
+  box(col = "black", lwd = 0.85)
   legend("bottomleft", c("rigid shift", "DTW"), col = c("grey38", PAL["K"]), lwd = c(1.6, 2), bty = "n", cex = 0.85,
       horiz = TRUE)
   panel_letter("d", line = 0.1)
   mtext(sprintf("local agreement, median %+.2f (rigid) and %+.2f (DTW)", median(e$r1, na.rm = TRUE),
       median(e$r2, na.rm = TRUE)), side = 3, line = 0.1, adj = 0.05, cex = 0.9)
   }
-  register_figure("FigS2_klonk_dtw", draw_s2, h = 165)
+  register_figure("FigS2_klonk_dtw", draw_s2, h = 158)
 })
 
 ## Fig. S7: conodont recovery in Milaiciai-103 ####
 fig_env("FigS7_conodont_recovery", {
   # Drawing: depth on the horizontal axis (younger to the left)
   draw <- function() {
-    layout_fig(matrix(1:7, 7, 1), heights = c(0.3, 0.16, 0.16, 0.3, 1, 0.8, 1.05))
-    par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1, col.axis = INK, fg = "grey35")
+    layout_fig(matrix(1:7, 7, 1), heights = c(0.28, 0.17, 0.21, 0.28, 0.98, 0.78, 1.0))
+    par(oma = c(0, 0, 0.25, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1, col.axis = INK, fg = "black")
     XL <- rev(YL)
-    ML <- 4.6
+    ML <- 4.8
     hl <- function() {
       u <- par("usr")
       yy <- if (par("ylog")) { 10^u[3:4] } else { u[3:4] }
       rect(L$sil[1], yy[1], L$sil[2], yy[2], col = SH, border = NA)
       abline(v = c(L$FAD_M, L$zC), lty = c(1, 2), col = INK, lwd = 1)
     }
-    par(mar = c(0, ML, 1.1, 0.6))
+    par(mar = c(0, ML, 1.05, 0.6))
     strat_strips("M", XL, letter = "a")
     # (a) astrochronozones in the core
     par(mar = c(0, ML, 0, 0.6))
-    plot(NA, ylim = c(0, 1), xlim = XL, xaxs = "i", axes = FALSE, xlab = "", ylab = "")
+    plot(NA, ylim = c(0, 1), xlim = XL, xaxs = "i", yaxs = "i", axes = FALSE, xlab = "", ylab = "")
+    az_lo <- Inf; az_hi <- -Inf
     for (k in seq_len(nrow(z4))) {
       lo <- max(min(z4$b[k], z4$t[k]), min(XL))
       hi <- min(max(z4$b[k], z4$t[k]), max(XL))
       if (hi > lo) {
-        rect(lo, 0.06, hi, 0.94, col = if (k %% 2) { "#DCE3EA" } else { "white" }, border = "grey40")
-        text((lo + hi) / 2, 0.5, sub("Prid-", "Přid-", z4$zone[k]), cex = 0.8)
+        az_lo <- min(az_lo, lo); az_hi <- max(az_hi, hi)
+        rect(lo, 0.04, hi, 0.96, col = if (k %% 2) { "#CBD5E1" } else { "white" }, border = "black", lwd = 0.80, xpd = NA)
+        text((lo + hi) / 2, 0.5, sub("Prid-", "Přid-", z4$zone[k]), cex = 0.78)
       }
     }
-    mtext("astrochrono-\nzone", side = 2, line = 0.3, las = 1, cex = 0.8, adj = 1)
+    if (is.finite(az_lo) && is.finite(az_hi) && az_hi > az_lo) {
+      rect(az_lo, 0.04, az_hi, 0.96, col = NA, border = "black", lwd = 0.90, xpd = NA)
+    }
+    mtext("astrochrono-\nzone", side = 2, line = 0.35, las = 1, cex = 0.72, adj = 1, at = 0.5)
     # (b) conodont yield per sample
-    par(mar = c(0, ML, 1.3, 0.6))
+    par(mar = c(0, ML, 1.25, 0.6))
     v <- pmax(x$count, 0.5)
     plot(NA, ylim = c(0.4, 1500), log = "y", xlim = XL, xaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
     hl()
@@ -23688,40 +23861,43 @@ fig_env("FigS7_conodont_recovery", {
     points(x$z[x$count > 0], v[x$count > 0], pch = 16, cex = 0.38, col = INK)
     points(x$z[x$count == 0], rep(0.5, sum(x$count == 0)), pch = 4, cex = 0.48, col = "#C1121F")
     lines(x$z, pmax(stats::runmed(x$count, 11), 0.5), col = "#005EB8", lwd = 1.7)
+    box(col = "black", lwd = 0.85)
     mtext("specimens per\nsample (log)", side = 2, line = 1.9, las = 0, cex = 0.85)
     panel_letter("b", line = 0.1)
     mtext("conodont yield (blue: 11-sample running median, crosses: barren samples)", side = 3, line = 0.1,
         adj = 0.04, cex = 0.9)
-    legend("top", legend = expression("Šilal" * dot(e) ~ "low: 63% of samples barren, 9 specimens per kg (159 per kg above)"),
-        cex = 0.8, text.col = INK, bty = "o", bg = "white", box.col = NA, inset = 0.01)
+    legend("top", legend = expression("Šilal" * dot(e) ~ "low: 63% barren, 9 specimens/kg (159/kg above)"),
+        cex = 0.78, text.col = INK, bty = "o", bg = "white", box.col = "grey50", inset = 0.015)
     # (c) Oul. el. detortus occurrences
-    par(mar = c(0, ML, 1.3, 0.6))
-    ym_det <- max(45, ceiling(max(x$det, na.rm = TRUE) * 1.15))
+    par(mar = c(0, ML, 1.25, 0.6))
+    ym_det <- max(45, ceiling(max(x$det, na.rm = TRUE) * 1.12))
     plot(NA, ylim = c(0, ym_det), yaxs = "i", xlim = XL, xaxs = "i", xaxt = "n", xlab = "", ylab = "")
     hl()
     d <- x[x$det > 0, ]
     segments(d$z, 0, d$z, d$det, col = "#00875A", lwd = 1.8)
+    box(col = "black", lwd = 0.85)
     mtext("specimens\nper sample", side = 2, line = 1.9, las = 0, cex = 0.85)
     panel_letter("c", line = 0.1)
-    mtext(bquote(italic("Oul. el. detortus") ~ .(sprintf("(solid line, first occurrence at 1055.5 m, dashed: Cellon FAD level, %.1f m)", L$zC))),
+    mtext(bquote(italic("Oul. el. detortus") ~ .(sprintf("(solid: first occurrence 1055.5 m, dashed: Cellon FAD %.1f m)", L$zC))),
         side = 3, line = 0.1, adj = 0.04, cex = 0.9)
     # (d) other Oulodus and Ozarkodina
-    par(mar = c(2.6, ML, 1.3, 0.6))
+    par(mar = c(2.5, ML, 1.25, 0.6))
     el <- x[["Delotaxis elegans"]]
     eo <- x[["\"Ozarkodina\" eosteinhornensis"]]
-    ym_oth <- max(390, ceiling(max(c(el, eo), na.rm = TRUE) * 1.12))
+    ym_oth <- max(390, ceiling(max(c(el, eo), na.rm = TRUE) * 1.10))
     plot(NA, ylim = c(0, ym_oth), yaxs = "i", xlim = XL, xaxs = "i", xlab = "", ylab = "")
     hl()
     segments(x$z, 0, x$z, el, col = "grey38", lwd = 0.95)
     points(x$z[eo > 0], eo[eo > 0], pch = 16, cex = 0.45, col = "#D44900")
+    box(col = "black", lwd = 0.85)
     mtext("specimens\nper sample", side = 2, line = 1.9, las = 0, cex = 0.85)
-    mtext("depth in Milaičiai-103 (m)", side = 1, line = 1.4, cex = 0.9)
+    mtext("depth in Milaičiai-103 (m)", side = 1, line = 1.35, cex = 0.9)
     panel_letter("d", line = 0.1)
     mtext("other taxa", side = 3, line = 0.1, adj = 0.04, cex = 0.9)
     legend("topright", c("Oul. elegans (D. elegans)", "“O.” eosteinhornensis s.l."), col = c("grey38", "#D44900"),
-        lwd = c(1.25, NA), pch = c(NA, 16), cex = 0.85, bg = "white", box.col = "grey80", text.font = 3, inset = 0.015)
+        lwd = c(1.25, NA), pch = c(NA, 16), cex = 0.85, bg = "white", box.col = "black", text.font = 3, inset = 0.015)
   }
-  register_figure("FigS7_conodont_recovery", draw, h = 175)
+  register_figure("FigS7_conodont_recovery", draw, h = 168)
 })
 
 ## Write the figures ####
