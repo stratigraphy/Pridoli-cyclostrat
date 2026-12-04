@@ -18418,16 +18418,19 @@ if (RUN_PART[["conop"]]) {
     }
 
     # Multi-line zone label expressions (species/genera italic, qualifiers upright, long names wrapped onto 2 lines)
-    zone_expr_lines <- function(nm_raw, compact = FALSE) {
+    zone_expr_lines <- function(nm_raw, compact = FALSE, gts_conodont_tag = FALSE) {
       nm <- gsub("\u2013", "-", nm_raw)
+      if (nm == "hesperius" && gts_conodont_tag) {
+        return(list(quote(italic("hesperius")), quote("(conodont)")))
+      }
       switch(nm,
         "scanicus"                 = list(quote(italic("scanicus"))),
-        "leintwardinensis"         = if (compact) list(quote(italic("leintwardinensis"))) else list(quote(italic("leintwardinensis"))),
+        "leintwardinensis"         = list(quote(italic("leintwardinensis"))),
         "Bohemograptus"            = list(quote(italic("Bohemograptus"))),
-        "kozlowskii-podoliensis"   = list(quote(italic("kozlowskii-")), quote(italic("podoliensis"))),
+        "kozlowskii-podoliensis"   = if (compact) list(quote(italic("kozlowskii-podol."))) else list(quote(italic("kozlowskii-")), quote(italic("podoliensis"))),
         "formosus"                 = list(quote(italic("formosus"))),
         "parultimus-ultimus"       = if (compact) list(quote(italic("parult.-ultimus"))) else list(quote(italic("parultimus-")), quote(italic("ultimus"))),
-        "branikensis-lochkovensis" = list(quote(italic("branikensis-")), quote(italic("lochkovensis"))),
+        "branikensis-lochkovensis" = if (compact) list(quote(italic("branik.-lochkov."))) else list(quote(italic("branikensis-")), quote(italic("lochkovensis"))),
         "bouceki"                  = list(quote(italic("bouceki"))),
         "perneri-transgrediens"    = list(quote(italic("perneri-")), quote(italic("transgrediens"))),
         "variabilis IZ"            = list(quote(italic("variabilis")), quote("IZ")),
@@ -18443,58 +18446,67 @@ if (RUN_PART[["conop"]]) {
       )
     }
 
-    ### Figure 10: zonation chart, GTS2020 versus recalibrated (P1), cut to first Lochkovian zone ####
-    z1_all <- zones$P1_this_study
+    ### Figure 10: Pridoli-focused zonation chart (Ludf-6 to Loch-2), GTS2020 versus recalibrated (P1) ####
+    z1 <- zones$P1_this_study
     med <- function(v) v[1]
-    # Keep only Gorstian (uppermost: scanicus / variabilis IZ), Ludfordian, Pridoli, and first Lochkovian zone (hesperius)
-    z1 <- Filter(function(r) {
+    y_bot_box   <- max(ages$age_base_Ma)   # 424.084 Ma: base of Ludf-6 (excludes Gorstian-Ludfordian boundary)
+    y_top_astro <- min(ages$age_top_Ma)    # 417.597 Ma: top of Loch-2
+
+    z1_f10 <- Filter(function(r) {
       nm <- gsub("\u2013", "-", r$name)
-      if (r$scheme == "stage") return(r$name %in% c("Gorstian", "Ludfordian", "Pridoli", "Lochkovian"))
-      if (r$scheme == "graptolite") return(nm != "nilssoni" && r$base_gts > gts_of("base Lochkovian"))
-      if (r$scheme == "conodont") return(nm %in% c("variabilis IZ", "ploeckensis", "siluricus",
-          "latialata-snajdri IZ", "crispa", "eosteinhornensis s.l. IZ", "Lower detortus", "Upper detortus", "hesperius"))
+      if (r$scheme == "stage") return(r$name %in% c("Ludfordian", "Pridoli", "Lochkovian"))
+      if (r$scheme == "graptolite") {
+        return(r$base_gts > gts_of("base Lochkovian") &&
+               (r$top_gts < y_bot_box || med(r$top_mc) < y_bot_box))
+      }
+      if (r$scheme == "conodont") {
+        return(nm %in% c("siluricus", "latialata-snajdri IZ", "crispa",
+            "eosteinhornensis s.l. IZ", "Lower detortus", "Upper detortus", "hesperius"))
+      }
       if (r$scheme == "astrochronozone") return(TRUE)
       FALSE
-    }, z1_all)
+    }, z1)
 
-    hesp_row <- Filter(function(r) r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "hesperius", z1)[[1]]
-    var_row  <- Filter(function(r) r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "variabilis IZ", z1)[[1]]
-    y_bot_box   <- round(med(var_row$base_mc), 3)    # 425.598 Ma: flush closed bottom for Gorstian, scanicus & variabilis IZ
-    y_top_gts   <- hesp_row$top_gts                  # 417.610 Ma: top of first Lochkovian zone (hesperius) in GTS2020
-    y_top_recal <- med(hesp_row$top_mc)              # 417.794 Ma: top of first Lochkovian zone (hesperius) in scenario P1
-    y_old       <- 425.82
-    y_young     <- 417.22
+    hesp_row <- Filter(function(r) r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "hesperius", z1_f10)[[1]]
+    pern_row <- Filter(function(r) r$scheme == "graptolite" && gsub("\u2013", "-", r$name) == "perneri-transgrediens", z1_f10)[[1]]
+    y_top_gts   <- hesp_row$top_gts        # 417.610 Ma: top of first Lochkovian zone (hesperius) in GTS2020
+    y_top_recal <- med(hesp_row$top_mc)    # 417.794 Ma: top of first Lochkovian zone (hesperius) in scenario P1
+    y_old       <- 424.62                  # headroom below Ludf-6 for full unclipped 95% bars
+    y_young     <- 417.18                  # headroom above Loch-2 for full unclipped 95% bars
+
+    FILL_GRAP  <- "#D4ECF4"                # distinct cool cyan-blue for all graptolite biozones
+    FILL_CONO  <- "#FDE6BE"                # distinct warm sand-amber for all conodont biozones
+    FILL_ASTRO <- "#DCE2EA"                # neutral slate-grey for Pridoli astrochronozones (Ludf/Loch white)
 
     tf_f10 <- tempfile(fileext = ".pdf")
-    grDevices::cairo_pdf(tf_f10, width = 7.2, height = 8.8, family = "Arial", bg = "white")
+    grDevices::cairo_pdf(tf_f10, width = 7.2, height = 8.6, family = "Arial", bg = "white")
     dev.control("enable")
     {
       oldpar <- par(no.readonly = TRUE)
-      par(mar = c(4.1, 3.5, 3.8, 4.4), xpd = NA, fg = "black")
-      plot(NA, xlim = c(0, 10.05), ylim = c(y_old, y_young), xaxt = "n", yaxt = "n", xlab = "", ylab = "",
+      par(mar = c(4.7, 4.15, 4.2, 4.5), xpd = NA, fg = "black")
+      plot(NA, xlim = c(0, 9.85), ylim = c(y_old, y_young), xaxt = "n", yaxt = "n", xlab = "", ylab = "",
           xaxs = "i", yaxs = "i", bty = "n")
-      mtext("Age (Ma)", side = 2, line = 2.3, cex = 0.82)
-      axis(2, at = seq(418, 425, 1), las = 1, cex.axis = 0.78, col = "black", col.ticks = "black")
-      axis(2, at = seq(417.4, 425.8, 0.2), labels = FALSE, tcl = -0.2, col = "black", col.ticks = "black")
+      mtext("Age (Ma)", side = 2, line = 2.95, cex = 0.82)
+      axis(2, at = seq(417.5, 424.5, 0.5), las = 1, cex.axis = 0.76, col = "black", col.ticks = "black")
+      axis(2, at = seq(417.2, 424.6, 0.1), labels = FALSE, tcl = -0.18, col = "black", col.ticks = "black")
       segments(0, y_old, 0, y_young, col = "black", lwd = 0.85)
 
-      # Calibrated astrochronozone time scale (scenario P1) every 0.5 Myr on right axis
+      # Calibrated astrochronozone time scale (scenario P1) every 0.5 Myr flush against right wall of astrochronozones (x = 9.85)
       a_pt <- c(ages$age_base_Ma, ages$age_midpoint_Ma, ages$age_top_Ma)
       a_pm <- c(ages$age_base_pm95_kyr, ages$age_midpoint_pm95_kyr, ages$age_top_pm95_kyr) / 1000
       o_pt <- order(a_pt)
       tk_r <- seq(ceiling(min(a_pt) * 2) / 2, floor(max(a_pt) * 2) / 2, 0.5)
       pm_r <- stats::approx(a_pt[o_pt], a_pm[o_pt], xout = tk_r, ties = mean)$y
-      segments(10.05, max(tk_r), 10.05, min(tk_r), col = "black", lwd = 0.85)
-      axis(4, at = tk_r, labels = sprintf("%.1f \u00b1 %.2f", tk_r, pm_r), las = 1, cex.axis = 0.64, tcl = -0.2,
-          mgp = c(1.6, 0.3, 0), col = "black", col.ticks = "black")
-      mtext("astrochronozone time scale (Ma) \u00b1 95% interval", side = 4, line = 3.4, cex = 0.72)
+      axis(4, pos = 9.85, at = tk_r, labels = sprintf("%.1f \u00b1 %.2f", tk_r, pm_r), las = 1, cex.axis = 0.66, tcl = -0.22,
+          mgp = c(1.6, 0.30, 0), col = "black", col.ticks = "black")
+      mtext("astrochronozone age (Ma) \u00b1 95% interval", side = 4, line = 3.45, cex = 0.74)
 
-      x_per_in <- 10.05 / par("pin")[1]
+      x_per_in <- 9.85 / par("pin")[1]
       y_per_in <- (y_old - y_young) / par("pin")[2]
       clip_y <- function(v) pmin(pmax(v, y_young + 0.02), y_old - 0.02)
 
-      draw_box <- function(x0, x1, bot, top, fill, lines_lst = NULL, cex = 0.66, srt = 0, bold_txt = FALSE) {
-        if (bot <= top) return(invisible(NULL))
+      draw_box <- function(x0, x1, bot, top, fill, lines_lst = NULL, raw_nm = "", cex = 0.66, srt = 0, bold_txt = FALSE) {
+        if (bot <= top + 1e-4) return(invisible(NULL))
         rect(x0, bot, x1, top, col = fill, border = "black", lwd = 0.80, xpd = NA)
         if (is.null(lines_lst)) return(invisible(NULL))
         h <- bot - top
@@ -18504,14 +18516,14 @@ if (RUN_PART[["conop"]]) {
           txt <- as.character(lines_lst[[1]])
           w_in <- strwidth(txt, units = "inches", cex = cex, font = if (bold_txt) 2 else 1)
           cx_use <- if (w_in * y_per_in > h * 0.88) cex * (h * 0.88) / (w_in * y_per_in) else cex
-          if (cx_use >= 0.48) {
+          if (cx_use >= 0.46) {
             text(xm, ym, txt, cex = cx_use, srt = 90, font = if (bold_txt) 2 else 1, col = "black", xpd = NA)
           }
           return(invisible(NULL))
         }
         nl <- length(lines_lst)
-        if (nl == 2 && h < 0.28) {
-          lines_lst <- zone_expr_lines(lines_lst_nm, compact = TRUE)
+        if (nl == 2 && h < 0.23 && nzchar(raw_nm)) {
+          lines_lst <- zone_expr_lines(raw_nm, compact = TRUE)
           nl <- length(lines_lst)
         }
         wmax_in <- (x1 - x0) * 0.90 / x_per_in
@@ -18520,11 +18532,12 @@ if (RUN_PART[["conop"]]) {
           else strwidth(as.character(el), units = "inches", cex = cex)
         })
         cx_use <- if (max(ws) > wmax_in) cex * wmax_in / max(ws) else cex
-        lh_ma <- strheight("Mg", units = "inches", cex = cx_use) * 1.28 * y_per_in
-        if (nl * lh_ma > h * 0.92) {
-          cx_use <- cx_use * (h * 0.92) / (nl * lh_ma)
-          lh_ma <- strheight("Mg", units = "inches", cex = cx_use) * 1.28 * y_per_in
+        lh_ma <- strheight("Mg", units = "inches", cex = cx_use) * 1.32 * y_per_in
+        if (nl * lh_ma > h * 0.90) {
+          cx_use <- cx_use * (h * 0.90) / (nl * lh_ma)
+          lh_ma <- strheight("Mg", units = "inches", cex = cx_use) * 1.32 * y_per_in
         }
+        if (cx_use < 0.42) return(invisible(NULL))
         if (nl == 1) {
           el <- lines_lst[[1]]
           lab_out <- if (is.language(el)) as.expression(list(el)) else as.character(el)
@@ -18539,157 +18552,162 @@ if (RUN_PART[["conop"]]) {
         }
       }
 
-      # 1. GTS2020 columns: stage (0..0.52) and graptolite/conodont zonation (0.52..2.22), closed top & bottom
-      for (r in z1) {
+      # 1. GTS2020 columns: colour-coded graptolite/conodont zonation (0.00..1.62) and stage (1.62..2.12) facing Recalibrated stage
+      for (r in z1_f10) {
+        nm <- gsub("\u2013", "-", r$name)
+        if (r$scheme == "graptolite" && r$top_gts < y_bot_box) {
+          b_g <- min(r$base_gts, y_bot_box)
+          t_g <- max(r$top_gts, y_top_gts)
+          draw_box(0.00, 1.62, b_g, t_g, FILL_GRAP, zone_expr_lines(r$name, compact = (b_g - t_g < 0.23)), raw_nm = r$name, cex = 0.65)
+        }
+        if (r$scheme == "conodont" && nm == "hesperius") {
+          b_g <- min(r$base_gts, y_bot_box)
+          t_g <- max(r$top_gts, y_top_gts)
+          draw_box(0.00, 1.62, b_g, t_g, FILL_CONO, zone_expr_lines(r$name, gts_conodont_tag = TRUE), raw_nm = r$name, cex = 0.65)
+        }
         if (r$scheme == "stage") {
           b_g <- min(r$base_gts, y_bot_box)
           t_g <- max(r$top_gts, y_top_gts)
-          draw_box(0.00, 0.52, b_g, t_g, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
-        }
-        if (r$scheme == "graptolite" || (r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "hesperius")) {
-          b_g <- min(r$base_gts, y_bot_box)
-          t_g <- max(r$top_gts, y_top_gts)
-          lines_lst_nm <- r$name
-          draw_box(0.52, 2.22, b_g, t_g, "white", zone_expr_lines(r$name, compact = (b_g - t_g < 0.28)), cex = 0.65)
+          draw_box(1.62, 2.12, b_g, t_g, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
         }
       }
-      rect(0.00, y_bot_box, 0.52, y_top_gts, col = NA, border = "black", lwd = 0.95, xpd = NA)
-      rect(0.52, y_bot_box, 2.22, y_top_gts, col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(0.00, y_bot_box, 1.62, y_top_gts, col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(1.62, y_bot_box, 2.12, y_top_gts, col = NA, border = "black", lwd = 0.95, xpd = NA)
 
-      # 2. Tie lines connecting identical zone/stage bases between GTS2020 and Recalibrated (P1)
-      for (r in z1) {
-        nm <- gsub("\u2013", "-", r$name)
-        if (r$scheme == "stage" && r$name != "Gorstian") {
-          segments(2.22, r$base_gts, 2.85, med(r$base_mc), col = "#C1121F", lwd = 1.35)
-        } else if (r$scheme == "graptolite" && nm != "scanicus") {
-          segments(2.22, r$base_gts, 2.85, med(r$base_mc), col = "grey35", lwd = 0.65)
-        } else if (r$scheme == "conodont" && nm == "hesperius") {
-          segments(2.22, r$base_gts, 2.85, med(r$base_mc), col = "#C1121F", lwd = 1.35)
+      # 2. Face-to-face crimson tie lines connecting the Pridoli stage boundaries (base Pridoli & base Lochkovian)
+      for (r in z1_f10) {
+        if (r$scheme == "stage" && r$name %in% c("Pridoli", "Lochkovian")) {
+          segments(2.12, r$base_gts, 2.68, med(r$base_mc), col = "#C1121F", lwd = 1.45)
         }
       }
-      # Also tie top of hesperius (base postwoschmidti)
-      segments(2.22, y_top_gts, 2.85, y_top_recal, col = "grey35", lwd = 0.65, lty = 2)
 
-      # 3. Recalibrated columns (scenario P1): closed solid black outlines on every box & column
+      # 3. Recalibrated columns (scenario P1): stage (2.68..3.18), stage boundaries NEXT TO stage (3.18..4.28),
+      #    graptolite zonation (4.34..5.90), conodont zonation (6.68..8.26), astrochronozones FLUSH WITH RIGHT AXIS (8.92..9.85)
       sd_recal <- med(mc_of(res$P1_this_study, "base Lochkovian"))
-      for (r in z1) {
+      for (r in z1_f10) {
         nm <- gsub("\u2013", "-", r$name)
         if (r$scheme == "stage") {
           b_m <- min(med(r$base_mc), y_bot_box)
-          t_m <- max(med(r$top_mc), y_top_recal)
-          draw_box(2.85, 3.37, b_m, t_m, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
+          t_m <- max(med(r$top_mc), y_top_astro)
+          draw_box(2.68, 3.18, b_m, t_m, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
         }
-        if (r$scheme == "graptolite") {
+        if (r$scheme == "graptolite" && med(r$top_mc) < y_bot_box) {
           b_m <- min(med(r$base_mc), y_bot_box)
           t_m <- med(r$top_mc)
-          lines_lst_nm <- r$name
-          draw_box(3.37, 4.97, b_m, t_m, "white", zone_expr_lines(r$name, compact = (b_m - t_m < 0.28)), cex = 0.65)
+          draw_box(4.34, 5.90, b_m, t_m, FILL_GRAP, zone_expr_lines(r$name, compact = (b_m - t_m < 0.23)), raw_nm = r$name, cex = 0.65)
         }
-        if (r$scheme == "conodont") {
+        if (r$scheme == "conodont" && med(r$top_mc) < y_bot_box) {
           b_m <- min(med(r$base_mc), y_bot_box)
           t_m <- max(med(r$top_mc), y_top_recal)
-          lines_lst_nm <- r$name
-          draw_box(5.55, 7.20, b_m, t_m, "white", zone_expr_lines(r$name, compact = (b_m - t_m < 0.28)), cex = 0.65)
+          draw_box(6.68, 8.26, b_m, t_m, FILL_CONO, zone_expr_lines(r$name, compact = (b_m - t_m < 0.23)), raw_nm = r$name, cex = 0.65)
         }
         if (r$scheme == "astrochronozone") {
-          fill <- if (grepl("^P", r$name)) "#CFE2F3" else "white"
-          draw_box(7.80, 8.82, med(r$base_mc), med(r$top_mc), fill, list(r$name), cex = 0.64)
+          fill <- if (grepl("^P", r$name)) FILL_ASTRO else "white"
+          draw_box(8.92, 9.85, med(r$base_mc), med(r$top_mc), fill, list(r$name), cex = 0.64)
         }
       }
-      rect(2.85, y_bot_box, 3.37, y_top_recal, col = NA, border = "black", lwd = 0.95, xpd = NA)
-      rect(3.37, y_bot_box, 4.97, sd_recal,    col = NA, border = "black", lwd = 0.95, xpd = NA)
-      rect(5.55, y_bot_box, 7.20, y_top_recal, col = NA, border = "black", lwd = 0.95, xpd = NA)
-      rect(7.80, max(ages$age_base_Ma), 8.82, min(ages$age_top_Ma), col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(2.68, y_bot_box, 3.18, y_top_astro, col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(4.34, y_bot_box, 5.90, sd_recal,    col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(6.68, y_bot_box, 8.26, y_top_recal, col = NA, border = "black", lwd = 0.95, xpd = NA)
+      rect(8.92, y_bot_box, 9.85, y_top_astro, col = NA, border = "black", lwd = 0.95, xpd = NA)
 
-      # 4. Biozone-base 95% credible intervals in dedicated gutters (staggered 3 lanes, steel blue #005EB8, capped)
+      # 4. Stage-boundary 95% credible intervals (base Pridoli & base Lochkovian) MOVED LEFT right next to Recalibrated stage
       CI_BLUE <- "#005EB8"
       CI_RED  <- "#C1121F"
-      ig <- 0L; ic <- 0L
-      for (r in z1) {
-        nm <- gsub("\u2013", "-", r$name)
-        if (r$scheme == "graptolite" && nm != "scanicus") {
-          ig <- ig + 1L
+      for (r in z1_f10) {
+        if (r$scheme == "stage" && r$name %in% c("Pridoli", "Lochkovian")) {
           q <- .q3(r$base_mc)
-          xb <- 5.09 + 0.145 * ((ig - 1L) %% 3L)
-          segments(4.97, med(r$base_mc), xb, med(r$base_mc), col = CI_BLUE, lty = 3, lwd = 0.80)
-          arrows(xb, clip_y(q[1]), xb, clip_y(q[3]), angle = 90, code = 3, length = 0.016, col = CI_BLUE, lwd = 0.85)
-          points(xb, med(r$base_mc), pch = 19, col = CI_BLUE, cex = 0.48)
-        }
-        if (r$scheme == "conodont" && nm != "variabilis IZ") {
-          ic <- ic + 1L
-          q <- .q3(r$base_mc)
-          xb <- 7.32 + 0.145 * ((ic - 1L) %% 3L)
-          segments(7.20, med(r$base_mc), xb, med(r$base_mc), col = CI_BLUE, lty = 3, lwd = 0.80)
-          arrows(xb, clip_y(q[1]), xb, clip_y(q[3]), angle = 90, code = 3, length = 0.016, col = CI_BLUE, lwd = 0.85)
-          points(xb, med(r$base_mc), pch = 19, col = CI_BLUE, cex = 0.48)
-        }
-      }
-
-      # 5. Stage-base 95% credible intervals (Ludfordian, Pridoli, Lochkovian) in bold crimson (#C1121F)
-      for (r in z1) {
-        if (r$scheme == "stage" && r$name != "Gorstian") {
-          q <- .q3(r$base_mc)
-          arrows(9.18, clip_y(q[1]), 9.18, clip_y(q[3]), angle = 90, code = 3, length = 0.024, col = CI_RED, lwd = 1.35)
-          points(9.18, med(r$base_mc), pch = 21, bg = CI_RED, col = "black", cex = 0.65, lwd = 0.7)
-          text(9.31, med(r$base_mc), sprintf("%.2f\n\u00b1 %.2f", med(r$base_mc), (q[3] - q[1]) / 2),
+          ym_s <- med(r$base_mc)
+          segments(3.18, ym_s, 3.40, ym_s, col = CI_RED, lty = 3, lwd = 0.95)
+          arrows(3.40, clip_y(q[1]), 3.40, clip_y(q[3]), angle = 90, code = 3, length = 0.022, col = CI_RED, lwd = 1.35)
+          points(3.40, ym_s, pch = 21, bg = CI_RED, col = "black", cex = 0.65, lwd = 0.7)
+          text(3.52, ym_s, sprintf("%.2f\n\u00b1 %.2f", ym_s, (q[3] - q[1]) / 2),
               cex = 0.63, adj = c(0, 0.5), col = "grey10", font = 2)
         }
       }
 
-      # Top group banners + 2/3-line column headers with exact "conodont zonation" / "graptolite zonation" terminology
-      segments(0.00, y_young - 0.54, 2.22, y_young - 0.54, col = "black", lwd = 0.85, xpd = NA)
-      segments(2.85, y_young - 0.54, 9.95, y_young - 0.54, col = "black", lwd = 0.85, xpd = NA)
-      mtext(c("GTS2020", "Recalibrated (this study, scenario P1)"), side = 3, at = c(1.11, 6.40), line = 2.50,
-          cex = 0.78, font = 2)
-      mtext(c("stage", "graptolite /\nconodont\nzonation", "stage", "graptolite\nzonation", "conodont\nzonation",
-          "astrochrono-\nzone\n(405 kyr)", "stage base\n(Ma, \u00b195%)"), side = 3,
-          at = c(0.26, 1.37, 3.11, 4.17, 6.375, 8.31, 9.48), line = 0.22, cex = 0.63)
-
-      # Compact note strictly within astrochronozone column below Ludf-6
-      za <- Filter(function(r) r$scheme == "astrochronozone", z1)
-      if (length(za)) {
-        pm <- unlist(lapply(za, function(r) {
-          c((.q3(r$base_mc)[3] - .q3(r$base_mc)[1]) / 2, (.q3(r$top_mc)[3] - .q3(r$top_mc)[1]) / 2)
-        }))
-        text(8.31, max(ages$age_base_Ma) + 0.14,
-            sprintf("anchored by\n3 sections;\n\u00b1%.2f\u2013%.2f Myr\n(right axis;\nTable 4)",
-            min(pm), max(pm)), cex = 0.55, adj = c(0.5, 1), col = "grey15")
+      # 5. Conflict-free biozone-boundary 95% credible intervals (including BOTH base & top of perneri-transgrediens and hesperius!)
+      draw_ci_set <- function(bnds, x_wall, lanes_x) {
+        ord <- order(-sapply(bnds, function(b) b$med))
+        bnds <- bnds[ord]
+        lane_top <- rep(Inf, length(lanes_x))
+        for (b in bnds) {
+          lo_ma <- clip_y(b$q[1])
+          hi_ma <- clip_y(b$q[3])
+          avail <- which(lane_top > hi_ma + 0.18)
+          k_lane <- if (length(avail)) avail[1] else which.max(lane_top)
+          lane_top[k_lane] <- lo_ma
+          xb <- lanes_x[k_lane]
+          segments(x_wall, b$med, xb, b$med, col = CI_BLUE, lty = 3, lwd = 0.85)
+          arrows(xb, lo_ma, xb, hi_ma, angle = 90, code = 3, length = 0.017, col = CI_BLUE, lwd = 0.90)
+          points(xb, b$med, pch = 19, col = CI_BLUE, cex = 0.50)
+        }
       }
 
-      # Unambiguous 4-item symbol key below the chart (zero horizontal overlap)
-      yk1 <- y_old + 0.34
-      yk2 <- y_old + 0.70
-      xk <- c(-0.35, 4.95)
-      # Item 1 (top-left): tie lines
-      segments(xk[1], yk1 - 0.04, xk[1] + 0.34, yk1 - 0.04, col = CI_RED, lwd = 1.35, xpd = NA)
-      segments(xk[1], yk1 + 0.05, xk[1] + 0.34, yk1 + 0.05, col = "grey35", lwd = 0.70, xpd = NA)
-      text(xk[1] + 0.44, yk1, "same stage (red) or biozone (grey) base",
-          adj = c(0, 0.5), cex = 0.61, xpd = NA)
-      # Item 2 (bottom-left): closed box
-      rect(xk[1], yk2 + 0.07, xk[1] + 0.34, yk2 - 0.07, col = "white", border = "black", lwd = 0.80, xpd = NA)
-      text(xk[1] + 0.44, yk2, "stage, biozone or astrochronozone (median bounds)",
-          adj = c(0, 0.5), cex = 0.61, xpd = NA)
-      # Item 3 (top-right): blue biozone-base 95% CI
-      segments(xk[2], yk1, xk[2] + 0.18, yk1, col = CI_BLUE, lty = 3, lwd = 0.85, xpd = NA)
-      arrows(xk[2] + 0.18, yk1 - 0.11, xk[2] + 0.18, yk1 + 0.11, angle = 90, code = 3, length = 0.016, col = CI_BLUE, lwd = 0.90, xpd = NA)
-      points(xk[2] + 0.18, yk1, pch = 19, col = CI_BLUE, cex = 0.50, xpd = NA)
-      text(xk[2] + 0.34, yk1, "biozone base: median (blue dot) & 95% interval (capped bar)",
-          adj = c(0, 0.5), cex = 0.61, xpd = NA)
-      # Item 4 (bottom-right): red stage-base 95% CI
-      arrows(xk[2] + 0.18, yk2 - 0.11, xk[2] + 0.18, yk2 + 0.11, angle = 90, code = 3, length = 0.022, col = CI_RED, lwd = 1.35, xpd = NA)
-      points(xk[2] + 0.18, yk2, pch = 21, bg = CI_RED, col = "black", cex = 0.62, lwd = 0.7, xpd = NA)
-      text(xk[2] + 0.34, yk2, "stage base: median (red dot) & 95% interval (capped bar)",
-          adj = c(0, 0.5), cex = 0.61, xpd = NA)
+      grap_bnds <- list()
+      for (r in z1_f10) {
+        if (r$scheme == "graptolite" && med(r$base_mc) < y_bot_box - 1e-3) {
+          grap_bnds[[length(grap_bnds) + 1L]] <- list(med = med(r$base_mc), q = .q3(r$base_mc))
+        }
+      }
+      grap_bnds[[length(grap_bnds) + 1L]] <- list(med = med(pern_row$top_mc), q = .q3(pern_row$top_mc))
+      draw_ci_set(grap_bnds, x_wall = 5.90, lanes_x = c(6.07, 6.23, 6.39, 6.55))
+
+      cono_bnds <- list()
+      for (r in z1_f10) {
+        if (r$scheme == "conodont" && med(r$base_mc) < y_bot_box - 1e-3) {
+          cono_bnds[[length(cono_bnds) + 1L]] <- list(med = med(r$base_mc), q = .q3(r$base_mc))
+        }
+      }
+      cono_bnds[[length(cono_bnds) + 1L]] <- list(med = med(hesp_row$top_mc), q = .q3(hesp_row$top_mc))
+      draw_ci_set(cono_bnds, x_wall = 8.26, lanes_x = c(8.42, 8.59, 8.76))
+
+      # Top group banners + column headers (clean clearance above 3-line headers)
+      segments(0.00, y_young - 0.58, 2.12, y_young - 0.58, col = "black", lwd = 0.85, xpd = NA)
+      segments(2.68, y_young - 0.58, 9.85, y_young - 0.58, col = "black", lwd = 0.85, xpd = NA)
+      mtext(c("GTS2020", "Recalibrated (this study, scenario P1)"), side = 3, at = c(1.06, 6.265), line = 2.80,
+          cex = 0.78, font = 2)
+      mtext(c("graptolite /\nconodont\nzonation", "stage", "stage", "stage\nboundary\n(Ma, \u00b195%)",
+          "graptolite\nzonation", "conodont\nzonation", "astrochrono-\nzone\n(405 kyr)"), side = 3,
+          at = c(0.81, 1.87, 2.93, 3.73, 5.12, 7.47, 9.385), line = 0.22, cex = 0.63)
+
+      # Unambiguous 6-item legend below the chart
+      yk <- y_old + c(0.25, 0.51, 0.77)
+      xk <- c(-0.32, 4.78)
+      bh <- 0.068
+      rect(xk[1], yk[1] + bh, xk[1] + 0.34, yk[1] - bh, col = FILL_GRAP,  border = "black", lwd = 0.80, xpd = NA)
+      text(xk[1] + 0.44, yk[1], "graptolite biozone (median base and top ages)", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+
+      rect(xk[1], yk[2] + bh, xk[1] + 0.34, yk[2] - bh, col = FILL_CONO,  border = "black", lwd = 0.80, xpd = NA)
+      text(xk[1] + 0.44, yk[2], "conodont biozone (median base and top ages)", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+
+      rect(xk[1],        yk[3] + bh, xk[1] + 0.17, yk[3] - bh, col = FILL_ASTRO, border = "black", lwd = 0.80, xpd = NA)
+      rect(xk[1] + 0.17, yk[3] + bh, xk[1] + 0.34, yk[3] - bh, col = "white",    border = "black", lwd = 0.80, xpd = NA)
+      text(xk[1] + 0.44, yk[3], "405-kyr astrochronozone (P\u0159\u00eddol\u00ed shaded; Table 4)", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+
+      segments(xk[2], yk[1], xk[2] + 0.32, yk[1], col = CI_RED, lwd = 1.45, xpd = NA)
+      text(xk[2] + 0.42, yk[1], "stage-boundary correlation (GTS2020 to scenario P1)", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+
+      segments(xk[2], yk[2], xk[2] + 0.17, yk[2], col = CI_BLUE, lty = 3, lwd = 0.85, xpd = NA)
+      arrows(xk[2] + 0.17, yk[2] - 0.095, xk[2] + 0.17, yk[2] + 0.095, angle = 90, code = 3, length = 0.016, col = CI_BLUE, lwd = 0.90, xpd = NA)
+      points(xk[2] + 0.17, yk[2], pch = 19, col = CI_BLUE, cex = 0.50, xpd = NA)
+      text(xk[2] + 0.34, yk[2], "biozone boundary: median & 95% credible interval", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+
+      segments(xk[2], yk[3], xk[2] + 0.17, yk[3], col = CI_RED, lty = 3, lwd = 0.90, xpd = NA)
+      arrows(xk[2] + 0.17, yk[3] - 0.095, xk[2] + 0.17, yk[3] + 0.095, angle = 90, code = 3, length = 0.020, col = CI_RED, lwd = 1.35, xpd = NA)
+      points(xk[2] + 0.17, yk[3], pch = 21, bg = CI_RED, col = "black", cex = 0.60, lwd = 0.7, xpd = NA)
+      text(xk[2] + 0.34, yk[3], "stage boundary: median & 95% credible interval", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+
       par(oldpar)
     }
     fig1 <- recordPlot()
     invisible(dev.off())
     unlink(tf_f10)
-    save_figure(fig1, "Fig_Pridoli_zonation_chart", 7.2, 8.8)
+    save_figure(fig1, "Fig_Pridoli_zonation_chart", 7.2, 8.6)
     # Also write Fig10_zonation_chart directly to ../figures/ as PDF and 500-dpi PNG
     pdf_f10 <- file.path("..", "figures", "Fig10_zonation_chart.pdf")
     png_f10 <- file.path("..", "figures", "Fig10_zonation_chart.png")
-    grDevices::cairo_pdf(pdf_f10, width = 7.2, height = 8.8, onefile = FALSE, bg = "white", family = "Arial")
+    grDevices::cairo_pdf(pdf_f10, width = 7.2, height = 8.6, onefile = FALSE, bg = "white", family = "Arial")
     fig1_pdf <- fig1; fig1_pdf[[1]] <- soft_hyphen(fig1[[1]]); replayPlot(fig1_pdf); invisible(dev.off())
     pdf_to_png_500(pdf_f10, png_f10, dpi = 500)
     # Export recalibrated anchor & uncertainty curve to globalenv() for Fig. 11 and Table S46
