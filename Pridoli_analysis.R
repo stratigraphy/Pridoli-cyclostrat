@@ -92,7 +92,7 @@ setwd(file.path(ROOT, "saved_results"))
 ##    5  Shared helpers
 ##    6  Tuned records on the metronome axis
 ##    7  Age-model uncertainty
-##    8  Klonk: re-digitisation and alignment of the outcrop onto the core
+##    8  Klonk: digitisation and alignment of the outcrop onto the core
 ##    9  Proxy polarity
 ##    10 The Ludfordian-Pridoli bracket
 ##    11 Carbon isotopes in the time domain
@@ -120,7 +120,7 @@ setwd(file.path(ROOT, "saved_results"))
 ##    each other: the tables (section 4) come before the tuning (section 6)
 ##    because Table 4 defines the astrochronozones that the tuning reads back,
 ##    and the age-model population (section 7) comes before the Klonk
-##    re-digitisation (section 8) because the latter is scored against it.
+##    digitisation (section 8) because the latter is scored against it.
 ##    Each section states what it needs and what it writes.
 ##
 ##  Reproducibility
@@ -362,7 +362,7 @@ strat_strip <- function(U, xlim, f = identity, label = "", fill = NULL, cex = 0.
   plot(NA, xlim = xlim, ylim = c(0, 1), xaxs = "i", yaxs = "i", axes = FALSE, xlab = "", ylab = "")
   s_lo <- Inf
   s_hi <- -Inf
-  short_map <- c(`Z. klonkensis` = "klonk.", Lochkovian = "Lochk.", Ludfordian = "Ludf.",
+  short_map <- c(`Z. klonkensis` = "Z. klonk.", Lochkovian = "Lochk.", Ludfordian = "Ludf.",
       `not resolved` = "not resolved", `"Oz." eosteinhornensis s.l.` = "\"Oz.\" eosteinh. s.l.")
   for (k in seq_len(nrow(U))) {
     x0 <- f(U$b[k])
@@ -386,9 +386,11 @@ strat_strip <- function(U, xlim, f = identity, label = "", fill = NULL, cex = 0.
     w <- abs(strwidth(lab, cex = cex, font = fnt))
     if (w > 0.88 * (hi - lo) && raw_l %in% names(short_map)) {
       lab <- short_map[[raw_l]]
-      w <- abs(strwidth(lab, cex = cex * 0.92, font = fnt))
-      if (w < 0.94 * (hi - lo)) {
-        text((lo + hi) / 2, 0.5, lab, cex = cex * 0.92, font = fnt)
+      for (sc_try in c(0.92, 0.84, 0.76, 0.68)) {
+        if (abs(strwidth(lab, cex = cex * sc_try, font = fnt)) < 0.95 * (hi - lo)) {
+          text((lo + hi) / 2, 0.5, lab, cex = cex * sc_try, font = fnt)
+          break
+        }
       }
     } else if (w < 0.90 * (hi - lo)) {
       text((lo + hi) / 2, 0.5, lab, cex = cex, font = fnt)
@@ -864,7 +866,7 @@ T_ <- function(...) tune(..., extrapolate=TRUE, genplot=FALSE, verbose=FALSE)
 ## depths in klonk_ms_2.csv run top-down (57.04 -> 14.5) with duplicates,
 ## so sort and average before any tune() call
 
-## Klonk core magnetic susceptibility: re-digitised 615-sample record of Crick et al. (2001, fig. 5;
+## Klonk core magnetic susceptibility: digitised 615-sample record of Crick et al. (2001, fig. 5;
 ## fig5_core_raw615.csv), with non-ok points linearly interpolated and smoothed over 5 samples (0.25 m;
 ## klonk_core_raw_lp025m.csv). Because magnetic susceptibility at Klonk is in antiphase with eccentricity
 ## (Section 4.4, Table S28), 405-kyr eccentricity maxima correspond to susceptibility MINIMA (min_detect,
@@ -3489,6 +3491,19 @@ terr_timeopt_ecc<-TO.s5a(terr)
 save(GR_timeopt_ecc,LOI_timeopt_ecc,mag_net_timeopt_ecc,calcite_timeopt_ecc,
     dolomite_timeopt_ecc,tot_carb_timeopt_ecc,terr_timeopt_ecc,
     file=file.path(PROJECT_DIR, "timeopt.RData"))
+if (requireNamespace("WaverideR", quietly = TRUE)) {
+  .nc_to <- max(1L, parallel::detectCores() - 1L)
+  set.seed(42)
+  .to_upd <- list()
+  for (.nm_to in c("GR", "LOI", "mag_net", "calcite", "dolomite", "terr")) {
+    .d_to <- linterp(as.data.frame(get(.nm_to)), dt = 0.5, genplot = FALSE, verbose = FALSE)
+    .r_to <- WaverideR::astro_sedrate_test(.d_to, sedmin = 2, sedmax = 10, numsed = 200, fit = 2, age_ma = 421,
+        tune = "none", coco = FALSE, tuned_peaks = FALSE, sensitivity = FALSE, target_sensitivity = FALSE,
+        n_null = 200, run_multicore = TRUE, n_cores = .nc_to, verbose = FALSE)
+    .to_upd[[.nm_to]] <- list(scores = .r_to$scores, best = .r_to$best, sig = .r_to$significance_levels)
+  }
+  saveRDS(.to_upd, file.path(PROJECT_DIR, "timeopt_updated.rds"))
+}
 cat("timeOpt saved\n")
 
 ## [from s5b.R] Memory-safe version of the phase extraction (dj = 1/100, periods 8 to 4096 kyr).
@@ -3726,7 +3741,7 @@ mxs_astr_zones <- data.frame(x = (.zb + .zt)/2, names = .nm, stringsAsFactors = 
 ## Age-model uncertainty ####
 ## Monte Carlo age models, the 183-model population and the positive control.
 ## Tables S10 to S22; Figures S3, S4. This runs before the Klonk section
-## below, which scores the re-digitised record against the population built
+## below, which scores the digitised record against the population built
 ## here.
 
 ## Perturbation ensemble (Monte Carlo edits of the tie points) [Table S13 file; see NOTE below]
@@ -4825,13 +4840,13 @@ dev.off()
 cat("FigS4 and FigS5 written\n")
 
 
-## Klonk: re-digitisation and alignment of the outcrop onto the core ####
+## Klonk: digitisation and alignment of the outcrop onto the core ####
 ## Tables S23, S24, S26; Figures S5, S6, S10.
 
 
-## Re-digitised Klonk core record (Table S23, Fig. S6; Supplement S3). Reads the automatic
+## Digitised Klonk core record (Table S23, Fig. S6; Supplement S3). Reads the automatic
 ## digitisation of all 615 samples of Crick et al. (2001) fig. 7A (klonk_core_fig7A_full.csv,
-## plus curve B, the heavy spline) and compares it with the earlier hand digitisation
+## plus curve B, the heavy spline) and compares it with the splined curve
 ## (object klonk_2, defined earlier in the script), both on the same depth grid z (core depth, m).
 ## DT = 2 is the sampling step (kyr) used for the time-domain work later in this chunk.
 ## [from klonk_final.R]
@@ -4882,11 +4897,11 @@ if (length(bad)) {
 ii <- readRDS("combinations.rds")
 cat(sprintf("\nage-model population, envelope-route agreement: median %+.3f, 95th %+.3f\n",
     median(ii$A_am), quantile(ii$A_am,.95)))
-cat(sprintf("the adopted age models with the re-digitised Klonk record score +0.889,\n  which is the %.1fth percentile of that population\n", 100*mean(ii$A_am < 0.889)))
+cat(sprintf("the adopted age models with the digitised Klonk record score +0.889,\n  which is the %.1fth percentile of that population\n", 100*mean(ii$A_am < 0.889)))
 
 ## Depth-domain power spectra of the two digitisations on an identical 5 cm grid (wavelength in m, fraction of the
 ## total power, zero frequency excluded), for the statistics printed above. The comparison is no longer drawn:
-## the paper shows only the automatic re-digitisation (Fig. S1).
+## the paper shows only the automatic digitisation (Fig. S1).
 dz <- 0.05
 g <- seq(min(z), max(z), by=dz)
 sp <- function(y){
@@ -4900,9 +4915,9 @@ sp <- function(y){
 }
 Sh <- sp(yh)
 Sa <- sp(ya)
-## Table S23: the re-digitised (automatic) Klonk core record.
+## Table S23: the digitised (automatic) Klonk core record.
 write.csv(data.frame(depth_m=z, ms_auto=ya),
-    file.path(OUT, "tables", "TableS23_klonk_redigitised.csv"), row.names=FALSE)
+    file.path(OUT, "tables", "TableS23_klonk_digitised.csv"), row.names=FALSE)
 
 ## Raw-record low-pass sweep (Table S24, Fig. S5; Supplement S3)
 ## Reads the raw 615-sample core record (fig5_core_raw615.csv); samples flagged quality != "ok"
@@ -5053,7 +5068,7 @@ g <- seq(max(min(S5$g),min(sp$g)), min(max(S5$g),max(sp$g)), by=DT)
 cat(sprintf("\nraw smoothed over 5 samples vs the published spline, on the tuned axis: r = %+.3f\n",
     cor(approx(S5$g,S5$y,xout=g)$y, approx(sp$g,sp$y,xout=g)$y)))
 
-### Paper Fig. S1: the re-digitised Klonk core record (file FigS1_klonk_record) ####
+### Paper Fig. S1: the digitised Klonk core record (file FigS1_klonk_record) ####
 ## Rebuilds the raw record and the 0.25 m low-passed version, writes the low-passed record to
 ## DATA (klonk_core_raw_lp025m.csv, used by the DTW below) and plots the raw record, the sweep (Table S24)
 ## and depth-domain spectra.
@@ -5551,9 +5566,9 @@ write.csv(data.frame(section=c(M="Milaiciai-103", K="Klonk core", C="Cellon")[ro
 ## Composite, rate of change, phasing. Table 7; Table S29.
 
 
-### Fig. S11: check plot of the re-digitised Klonk core d13C ####
+### Fig. S11: check plot of the digitised Klonk core d13C ####
 ## [from fig_buggisch.R]
-## Check figure for the re-digitisation of Buggisch and Mann (2004, fig. 2):
+## Check figure for the digitisation of Buggisch and Mann (2004, fig. 2):
 ## the Klonk core carbon isotope record against depth, by symbol class.
 ## Input: one row per digitised symbol (depth_m, d13Ccarb_permil, symbol class); Table S29 of the paper.
 B <- read.csv(file.path(DATA, "klonk_core_d13Ccarb_buggisch.csv"))
@@ -5579,7 +5594,7 @@ for (k in names(cl)) {
 text(-3.8, 24.8, "S-D", col="#B2182B", cex=0.7, pos=3)
 legend("bottomleft", c("core sample","literature or altered","other open symbol"),
     pch=c(15,0,5), col=cl, bty="n", cex=0.7)
-mtext("The Klonk core carbon isotope record, re-digitised", 3, 1.4, adj=0, cex=0.9)
+mtext("The Klonk core carbon isotope record, digitised", 3, 1.4, adj=0, cex=0.9)
 mtext("all 94 symbols of Buggisch and Mann (2004, their fig. 2), recovered automatically", 3, 0.4, adj=0, cex=0.62, col="grey30")
 dev.off()
 cat("written\n")
@@ -5634,8 +5649,8 @@ renum.d13c_time <- function(tp,sec){
 ## Tie-point tables of the three sections on the shared 405-kyr metronome axis (one tie point per 405-kyr cycle).
 TP <- list(M=renum.d13c_time(tiepts,"M"), K=renum.d13c_time(klonk_2_405_tiepts,"K"), C=renum.d13c_time(Cellon_strat_405_tiepts,"C"))
 ## The Klonk core carbon isotope record is the automatic, full-resolution
-## re-digitisation of Buggisch and Mann (2004, their fig. 2), which replaces
-## the earlier hand digitisation of the same figure (Section S1).
+## digitisation of Buggisch and Mann (2004, their fig. 2), which replaces
+## the splined curve of the same figure (Section S1).
 KB <- read.csv(file.path(DATA, "klonk_core_d13Ccarb_buggisch.csv"))
 ## Buggisch and Mann plot their own core measurements as squares and, for
 ## comparison, 16 outcrop values from Hladikova et al. (1997) as open stars.
@@ -5649,7 +5664,7 @@ KB <- switch(KSET,
     squares = KB[grepl("square", KB$symbol), ])
 cat(sprintf("Klonk d13C screen '%s': %d of 94 symbols kept\n", KSET, nrow(KB)))
 ## The three d13C(carb) records as depth/value tables (depth in m, d13C in per mil):
-## Milaiciai-103, Klonk (re-digitised, screened above) and Cellon. Note this name D13 is a list here and is
+## Milaiciai-103, Klonk (digitised, screened above) and Cellon. Note this name D13 is a list here and is
 ## redefined as a function in the phase section below.
 D13 <- list(M=as.data.frame(d13c),
     K=data.frame(Depth=KB$depth_m, d13carb=KB$d13Ccarb_permil),
@@ -6138,14 +6153,14 @@ save(PM, PC, RM, RC, file="roc_cycle.RData")
 ### Extraction of the 2.4-Myr cycle in the three sections (Fig. 10; Section S6) ####
 ## [from fig24_new.R]
 ##  The 2.4-Myr eccentricity cycle: data, filters and phase.
-##  Rebuilt with the re-digitised Klonk core record.
+##  Rebuilt with the digitised Klonk core record.
 ## Settings and inputs. All three records are put on a common time axis (kyr before the
 ## Silurian-Devonian, S-D, boundary) with a 2 kyr step, using the 405-kyr tie points of each
 ## section. M = Milaiciai-103, K = Klonk, C = Cellon.
-## Reads klonk_core_raw_lp025m.csv (re-digitised Klonk core curve, columns depth_m and ms).
+## Reads klonk_core_raw_lp025m.csv (digitised Klonk core curve, columns depth_m and ms).
 DT <- 2  # time step of the common grid, kyr
 KNEW <- read.csv(file.path(DATA, "klonk_core_raw_lp025m.csv"))      # raw, low-passed at 0.25 m
-KOLD <- cleanp(klonk_2)                                  # earlier hand digitisation
+KOLD <- cleanp(klonk_2)                                  # splined curve
 ## SD and LP: positions (m, in each section's own depth axis) of the S-D boundary and of the
 ## Ludfordian-Pridoli (LP) boundary, hard-coded for M, K and C. SD anchors the age zero; LP gives
 ## the Pridoli duration.
@@ -6217,7 +6232,7 @@ iph <- function(y){
   Arg(fft(Y*h,inverse=TRUE)/np)[1:n]
 }
 ## Proxy series in the time domain: Milaiciai-103 (GR), Klonk core (ms column of KNEW) and Cellon
-## (Cellon_strat); Kold is the earlier hand-digitised Klonk curve, kept for the comparison in Fig. S9.
+## (Cellon_strat); Kold is the splined Klonk curve, kept for the comparison in Fig. S9.
 S <- list(M=toT.fig24_new(data.frame(z=GR[,1],y=GR[,2]), TPR$M),
     K=toT.fig24_new(data.frame(z=KNEW$depth_m,y=KNEW$ms), TPR$K),
     C=toT.fig24_new(data.frame(z=Cellon_strat[,1],y=Cellon_strat[,2]), TPR$C))
@@ -6259,7 +6274,7 @@ pd.fig24_new <- function(a,ga,b,gb){
   list(g=g[q], d=((pa-pb)[q]*180/pi), m=circm((pa-pb)[q]))
 }
 ## Pairwise phase differences for the three section pairs: envelope route (P_am), direct route
-## (P_di) and the envelope route with the old Klonk digitisation (P_old).
+## (P_di) and the envelope route with the splined Klonk curve (P_old).
 P_am <- list(MK=pd.fig24_new(AM24$M,S$M$g,AM24$K,S$K$g), MC=pd.fig24_new(AM24$M,S$M$g,AM24$C,S$C$g),
     KC=pd.fig24_new(AM24$K,S$K$g,AM24$C,S$C$g))
 P_di <- list(MK=pd.fig24_new(DIR24$M,S$M$g,DIR24$K,S$K$g), MC=pd.fig24_new(DIR24$M,S$M$g,DIR24$C,S$C$g),
@@ -6287,9 +6302,9 @@ c1 <- local({
 sc_di <- max(c(c1[1]+c1[2]+c1[3], c1[1]-c1[2]-c1[3], -c1[1]+c1[2]-c1[3], -c1[1]-c1[2]+c1[3])/3)
 sc_old<- mean(cos(c(P_old$MK$m, P_am$MC$m, P_old$KC$m)*pi/180))
 ## Console summary of the three scores (the new-Klonk envelope score is the value quoted in the paper).
-cat(sprintf("envelope route (new Klonk): M-K %+.0f  M-C %+.0f  K-C %+.0f  -> %+.3f\n",
+cat(sprintf("envelope route (0.25 m low-pass): M-K %+.0f  M-C %+.0f  K-C %+.0f  -> %+.3f\n",
     P_am$MK$m,P_am$MC$m,P_am$KC$m, sc_am))
-cat(sprintf("envelope route (old Klonk): M-K %+.0f  M-C %+.0f  K-C %+.0f  -> %+.3f\n",
+cat(sprintf("envelope route (splined check): M-K %+.0f  M-C %+.0f  K-C %+.0f  -> %+.3f\n",
     P_old$MK$m,P_am$MC$m,P_old$KC$m, sc_old))
 cat(sprintf("direct route, best over sign patterns -> %+.3f\n", sc_di))
 save.image("fig24_new.RData")  # snapshot of the whole workspace to the working directory, not to OUT
@@ -7384,8 +7399,8 @@ G4 <- 17.916000   # La2004
 ## Same formula as per_of() above (period in kyr of the term k+g), under another name to avoid overwriting; k in kyr, g in arcsec/yr.
 per_of.peak_cl <- function(k,g) 1296000/(1296000/(k*1000)+g)/1000
 TERMS <- list("k+s3"=S3, "k+g5"=G5, "k+g2"=G2, "k+g4/g3"=G4)
-## KOUR = 20.82 kyr, the precession constant adopted from Cellon (paper Section 5.7); the predicted peak positions are computed for it.
-KOUR <- 20.82
+## KOUR = 21.43 kyr (k = 60.48 arcsec/yr), the precession constant adopted from Cellon Solution 2 (paper Section S7); the predicted peak positions are computed for it.
+KOUR <- 21.43
 rec <- c(as.list(TUNM), list(K=TUN$K, C=TUN$C))
 LAB <- c(GR="MIL-103 gamma ray", LOI="MIL-103 loss on ignition",
     mag_net="MIL-103 mag. susceptibility", calcite="MIL-103 calcite",
@@ -11947,10 +11962,17 @@ TO <- local({
   load("timeopt.RData", envir=e)
   e
 })
+TO_UPD <- if (file.exists("timeopt_updated.rds")) {
+  readRDS("timeopt_updated.rds")
+} else if (file.exists(file.path(ROOT, "saved_results", "timeopt_updated.rds"))) {
+  readRDS(file.path(ROOT, "saved_results", "timeopt_updated.rds"))
+} else {
+  NULL
+}
 TOL <- c(GR="GR_timeopt_ecc", LOI="LOI_timeopt_ecc", mag_net="mag_net_timeopt_ecc",
     calcite="calcite_timeopt_ecc", dolomite="dolomite_timeopt_ecc",
     terr="terr_timeopt_ecc")
-## Fig. 3 drawing: depth on the horizontal axis (younger to the left). (a) eccentricity-band timeOpt; (b-g) the six
+## Fig. 4 drawing: depth on the horizontal axis (younger to the left). (a) bias-corrected eccentricity-band TimeOpt; (b-g) the six
 ## records, each with its scalogram, the tracked 405-kyr period and the mean power; (h) Monte Carlo re-tracking.
 W3 <- list()
 O3 <- list()
@@ -11983,7 +12005,7 @@ CP3 <- CP
 TO3 <- TO
 TOL3 <- TOL
 FIGDATA[["Fig04_Milaiciai"]] <- list2env(list(W3 = W3, O3 = O3, G3 = G3, MC3 = MC3, CP3 = CP3, TO3 = TO3,
-    TOL3 = TOL3, PRX = PRX, PRXL = PRXL, TRK3 = mget(paste0(names(PRX), "_track_complete"))))
+    TO_UPD3 = TO_UPD, TOL3 = TOL3, PRX = PRX, PRXL = PRXL, TRK3 = mget(paste0(names(PRX), "_track_complete"))))
 
 ### Paper Fig. 3: the Cellon section above the Cardiola-Alticola hiatus ####
 # Induration record (Walliser 1964), its 405-kyr component, mean wavelet power and scalogram with the tracked
@@ -12426,7 +12448,7 @@ cat("written\n")
 ## version on disk. Which one is meant for paper Fig. 10 cannot be told from the code; the Fig. 10 caption in the paper
 ## (panels a-h) matches the later block.
 ## Inputs from section 12: S (tuned records M, K, C), E100 (95-125 kyr band pass), ENV (its amplitude envelope), AM24 (2.4-Myr
-## cycle by the envelope route), DIR24 (direct route), Kold/AMold (earlier Klonk digitisation), P_am, P_old (pairwise phases),
+## cycle by the envelope route), DIR24 (direct route), Kold/AMold (splined Klonk curve), P_am, P_old (pairwise phases),
 ## sc_am, sc_di, sc_old (three-way agreement), TPR/LP (time-depth pairs and L-P boundary depths).
 ## [from fig24_plot.R]
 COL  <- c(M="#005EB8", K="#D44900", C="#00875A")
@@ -12536,16 +12558,16 @@ mtext("(h)  DIRECT ROUTE: 2.4 Myr band-passed straight from each record. This ro
     3, 1.15, adj=0, cex=0.72)
 mtext(sprintf("sign pattern applied: Milaičiai +, Klonk −, Cellon −.   Best agreement over the four admissible patterns %+.3f, against %+.3f for the 405-kyr cycle itself.",
     sc_di, 0.713), 3, 0.2, adj=0, cex=0.6, col="grey25")  # 0.713 is typed in by hand: the 405-kyr cycle's own agreement, as quoted in the paper text
-## (i) Envelope route with the earlier hand digitisation of Klonk (dashed) against M and C (see paper Fig. S9).
+## (i) Envelope route with the splined curve of Klonk (dashed) against M and C (see paper Fig. S9).
 par(mar=c(3.6,3.8,2.8,0.8))
 plot(NA, xlim=XR, ylim=c(-2.6,3.2), xlab=XL, ylab="2.4-Myr component (normalised)")
 abline(h=0, col="grey80")
 lines(S$M$g, nrm(AM24$M), col=COL["M"], lwd=2.4)
 lines(S$C$g, nrm(AM24$C), col=COL["C"], lwd=2.4)
 lines(Kold$g, nrm(AMold), col=COL["K"], lwd=2.4, lty=5)
-legend("topright", "Klonk, earlier hand digitisation", col=COL["K"], lwd=2.4, lty=5,
+legend("topright", "Klonk, splined curve", col=COL["K"], lwd=2.4, lty=5,
     bty="n", cex=0.66)
-mtext("(i)  the envelope route with the earlier hand digitisation of Klonk", 3, 1.15, adj=0, cex=0.72)
+mtext("(i)  the envelope route with the splined curve of Klonk", 3, 1.15, adj=0, cex=0.72)
 mtext(sprintf("M-K %+.0f°    K-C %+.0f°        agreement %+.3f", P_old$MK$m, P_old$KC$m, sc_old),
     3, 0.2, adj=0, cex=0.6, col="grey25")
 ## (j) Instantaneous phase difference between section pairs on the envelope route (wrapped, see wrapm); shaded band is +/-45 degrees.
@@ -12559,10 +12581,10 @@ lines(P_old$MK$g, wrapm(P_old$MK$d, P_old$MK$m), col="grey58", lwd=1.6, lty=5)
 for (nm in c("MK","MC","KC")) {
   lines(P_am[[nm]]$g, wrapm(P_am[[nm]]$d, P_am[[nm]]$m), col=PCOL[nm], lwd=2.1)
 }
-legend("topright", c("M-K","M-C","K-C","M-K, old Klonk"), col=c(PCOL,"grey58"),
+legend("topright", c("M-K","M-C","K-C","M-K, splined check"), col=c(PCOL,"grey58"),
     lwd=c(2,2,2,1.6), lty=c(1,1,1,5), bty="n", cex=0.66, ncol=2)
 mtext("(j)  instantaneous phase difference, envelope route", 3, 1.15, adj=0, cex=0.72)
-mtext("shaded band: ±45°. With the re-digitised record all three pairs sit inside it.",
+mtext("shaded band: ±45°. With the digitised record all three pairs sit inside it.",
     3, 0.2, adj=0, cex=0.6, col="grey25")
 mtext("The 2.4-Myr eccentricity cycle in the three Přídolí sections, on the shared 405-kyr metronome axis",
     3, outer=TRUE, line=1.1, cex=0.95, adj=0.02)
@@ -12594,6 +12616,7 @@ names(SPC) <- names(LAB)  # kyr; named by record
 ## Secular frequencies (arcsec per year) quoted from the La2004 solution: s3, g5, g2, g4 (g4/g3 treated as one term).
 ## per_of.fig_astro(k, g): period (kyr) of the term k+g, from the precession constant k (kyr) and secular rate g (arcsec/yr);
 ## 1296000 arcsec = one full cycle. Returns a period in kyr.
+S6 <- -26.348000
 S3 <- -18.850000
 G5 <- 4.257452
 G2 <- 7.452000
@@ -12601,42 +12624,38 @@ G4 <- 17.916000   # La2004
 per_of.fig_astro <- function(k,g){
   1296000/(1296000/(k*1000)+g)/1000
 }
-TERMS <- list("k+s3"=S3,"k+g5"=G5,"k+g2"=G2,"k+g4/g3"=G4)
-KOUR <- 20.82                       # Cellon multiplet solution  # precession constant (kyr) from the Cellon full-multiplet inversion (paper Fig. 11b)
+TERMS <- list("k+s6"=S6,"k+s3"=S3,"k+g5"=G5,"k+g2"=G2,"k+g4/g3"=G4)
+KOUR <- 21.43                       # Cellon multiplet Solution 2 (60.48 arcsec/yr, 21.43 kyr; Section S7)
+K_CURVE_421 <- 1296 / 60.3532       # Data-constrained monotone k(t) curve at 421 Ma (60.35 arcsec/yr, 21.47 kyr; Section S7)
 n <- length(LAB)
 yy <- n:1
 ## Colour by section.
 COL <- ifelse(grepl("MIL",LAB), PAL["M"], ifelse(grepl("Klonk",LAB), PAL["K"], PAL["C"]))
-## paper Fig. S6; 7.0 x 6.6 in at 9 pt
-record_start(7.0, 6.6, 9)
-layout(rbind(c(1,1,1,2,3,4), c(5,5,5,6,6,6)), heights=c(1, 1.05))
+## paper Fig. S6; 7.2 x 7.0 in at 9 pt
+record_start(7.2, 7.0, 9)
+layout(rbind(c(1,1,1,2,3,4), c(5,5,5,6,6,6)), heights=c(1, 1.08))
 par(oma=c(0,0,1.6,0.3), mgp=c(2.0,0.45,0), tcl=-0.3, cex=1, cex.axis=0.85, cex.lab=0.9)
-## (a) the observed period RANGE in each multiplet band, per record
 ## (a) the observed period RANGE in each multiplet band, per record. Coloured bands are +/-4% around the period predicted
-## for k = KOUR; red dotted and grey dashed verticals are the predictions for k = 20.70 (Zeeden et al. 2023) and
-## k = 21.12 (AstroGeo22) respectively.
-TCOL <- c("k+s3"="#5E3C99", "k+g5"="#00875A", "k+g2"="#D44900", "k+g4/g3"="#C51B7D")
-par(mar=c(3.4,8.4,3.2,0.4))
-plot(NA, xlim=c(14,34), ylim=c(0.4,n+0.6), yaxt="n", xlab="period (kyr)", ylab="")
+## for k = KOUR (21.43 kyr = 60.48 arcsec/yr); orange solid, grey dashed and red dotted verticals are the predictions for
+## the data-constrained monotone k(t) curve (60.35 arcsec/yr), AstroGeo22 (61.35 arcsec/yr) and Zeeden et al. (2023; 62.61 arcsec/yr).
+TCOL <- c("k+s6"="#3F3A8C", "k+s3"="#6A3D9A", "k+g5"="#00875A", "k+g2"="#D44900", "k+g4/g3"="#C51B7D")
+par(mar=c(3.4,8.2,3.2,0.4))
+plot(NA, xlim=c(14.5,40.5), ylim=c(0.4,n+0.65), yaxt="n", xlab="period (kyr)", ylab="", xaxs="i")
 for (t in names(TERMS)) {
   q <- per_of.fig_astro(KOUR, TERMS[[t]])
-  rect(q*0.96, -1, q*1.04, n+2, col=paste0(TCOL[t],"38"), border=NA)
-  mtext(t, 3, if (t == "k+g2") { 0.85 } else { 0.1 }, at=q, cex=0.78, col=TCOL[t])
+  rect(q*0.96, -1, q*1.04, n+2, col=paste0(TCOL[t],"32"), border=NA)
+  mtext(t, 3, if (t == "k+g2") { 0.85 } else { 0.10 }, at=q, cex=0.73, col=TCOL[t], font=2)
 }
-box()
-axis(2, yy, LAB, las=1, cex.axis=0.8)
+box(col="black", lwd=0.85)
+axis(2, yy, LAB, las=1, cex.axis=0.78)
 for (t in names(TERMS)) {
-  q <- per_of.fig_astro(20.70, TERMS[[t]])
-  segments(q, 0.4, q, n+0.6, col="#C1121F", lty=3, lwd=1.1)
+  qk <- per_of.fig_astro(K_CURVE_421, TERMS[[t]])
+  segments(qk, 0.4, qk, n+0.65, col="#D35400", lty=1, lwd=1.05)
   q2 <- per_of.fig_astro(21.12, TERMS[[t]])
-  segments(q2, 0.4, q2, n+0.6, col="grey30", lty=2, lwd=1.0)
+  segments(q2, 0.4, q2, n+0.65, col="grey30", lty=2, lwd=0.95)
+  q <- per_of.fig_astro(20.70, TERMS[[t]])
+  segments(q, 0.4, q, n+0.65, col="#C1121F", lty=3, lwd=0.95)
 }
-## alp: map a confidence level (%) from the AR(1) test to an alpha hex suffix for the colour (38 < 90%, 7A 90-95, B0 95-99, FF > 99);
-## NA gets the faintest. Peaks are shaded by the confidence they reach against an AR(1) null: the
-## inversion uses their positions, and the confidence says how much weight each position carries.
-## Peaks are shaded by the confidence they reach against an AR(1) null: the
-## inversion uses their positions, and the confidence says how much weight
-## each position carries.
 alp <- function(cl) {
   a <- c("55","8C","C4","FF")[findInterval(cl, c(-1,90,95,99))]
   ifelse(is.na(cl), "55", a)
@@ -12655,20 +12674,22 @@ for (i in seq_along(LAB)) {
     j <- which.max(P$pw[k])
     cl <- P$cl[k][j]
     segments(min(P$per[k]), yy[i], max(P$per[k]), yy[i],
-        col=paste0(TCOL[t], alp(cl)), lwd=2.2 + 2.8*(cl >= 95))
+        col=paste0(TCOL[t], alp(cl)), lwd=2.2 + 2.6*(cl >= 95))
     points(P$per[k][j], yy[i], pch=16, col=paste0(TCOL[t], alp(cl)),
-        cex=0.65 + 0.5*(cl >= 95))
+        cex=0.65 + 0.45*(cl >= 95))
   }
 }
-legend(21.05, n+0.70, c("below 90% (AR(1))", "90-95%", "95-99%", "above 99%"),
-    pch=16, pt.cex=c(0.62,0.62,1.05,1.05), lwd=c(2.2,2.2,4.8,4.8), bty="n", cex=0.66,
-    seg.len=1.25, x.intersp=0.45,
-    col=paste0("#333333", c("55","8C","C4","FF")), y.intersp=0.95)
-mtext("(a) MTM peaks in the multiplet bands", 3, 1.75, adj=0, cex=0.9)
-## (b-d) the Earth-Moon state from the three inversions (k in arcsec/yr, with top 2*pi/k kyr ticks)
-E <- data.frame(sol=c("Cellon","Milaičiai-103","obliquity only"),
-    k=c(20.818,20.339,20.624), klo=c(20.529,19.942,19.959),
-    khi=c(21.172,20.819,21.282))
+legend(21.25, n+0.72, c("below 90% (AR(1))", "90-95%", "95-99%", "above 99%"),
+    pch=16, pt.cex=c(0.60,0.60,1.0,1.0), lwd=c(2.1,2.1,4.6,4.6), bty="n", cex=0.63,
+    seg.len=1.15, x.intersp=0.42,
+    col=paste0("#333333", c("55","8C","C4","FF")), y.intersp=0.92)
+mtext("(a) MTM peaks in the multiplet bands", 3, 1.78, adj=0, cex=0.88)
+## (b-d) the Earth-Moon state at 421 Ma (Cellon obl.+prec., Cellon prec. only, Milaiciai-103 MS 5-term solution)
+E <- data.frame(
+    sol = c("Cellon (obl.+prec.)", "Cellon (prec. only)", "Milaičiai-103 MS"),
+    k   = c(21.4316, 21.3856, 21.2136),
+    klo = c(21.2286, 21.2516, 20.8456),
+    khi = c(21.6345, 21.5196, 21.5815))
 E$k_arcsec <- 1296 / E$k
 E$k_arcsec_lo <- 1296 / E$khi
 E$k_arcsec_hi <- 1296 / E$klo
@@ -12691,7 +12712,19 @@ E$lod_solar_hlo <- st_vec(E$klo, "lod_solar_h")
 E$lod_solar_hhi <- st_vec(E$khi, "lod_solar_h")
 m <- nrow(E)
 ye <- m:1
-CE <- c(PAL["C"], PAL["M"], "grey25")
+CE <- c(PAL["C"], "#2A9D8F", PAL["M"])
+KCURVE <- read.csv(file.path(DATA, "kcurve_monotone_all.csv"))
+kc421 <- list(
+  k_med = approx(KCURVE$age_ma, KCURVE$k_med, 421)$y,
+  k_lo  = approx(KCURVE$age_ma, KCURVE$k_lo95, 421)$y,
+  k_hi  = approx(KCURVE$age_ma, KCURVE$k_hi95, 421)$y,
+  a_med = approx(KCURVE$age_ma, KCURVE$a_RE, 421)$y,
+  a_lo  = approx(KCURVE$age_ma, KCURVE$a_lo95, 421)$y,
+  a_hi  = approx(KCURVE$age_ma, KCURVE$a_hi95, 421)$y,
+  l_med = approx(KCURVE$age_ma, KCURVE$lod_h, 421)$y,
+  l_lo  = approx(KCURVE$age_ma, KCURVE$lod_lo95, 421)$y,
+  l_hi  = approx(KCURVE$age_ma, KCURVE$lod_hi95, 421)$y
+)
 WUC_REF <- data.frame(
     age_ma = c(0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650),
     k_arcsec = c(50.468, 51.224, 52.671, 53.328, 53.856, 56.427, 58.460, 60.506,
@@ -12700,84 +12733,114 @@ WUC_REF <- data.frame(
         57.770, 57.549, 57.356, 57.270, 57.131, 56.732),
     lod_h = c(23.936, 23.752, 23.413, 23.264, 23.148, 22.610, 22.217, 21.846,
         21.744, 21.567, 21.415, 21.348, 21.240, 20.936))
-pan.fig_astro <- function(x,lo,hi,ref,wu_ref,zee,xlab,lab,xlim,top_kyr=FALSE){
-  par(mar=c(3.4,0.75,3.2,0.55))
-  plot(NA, xlim=xlim, ylim=c(0.45,m+0.90), yaxt="n", xlab=xlab, ylab="")
-  abline(v=ref, col="grey35", lty=2, lwd=1.2)
-  abline(v=wu_ref, col="#6A3D9A", lty=4, lwd=1.1)
-  abline(v=zee, col="#B2182B", lty=3, lwd=1.2)
+pan.fig_astro <- function(x,lo,hi,kc_v,kc_rng,ref,wu_ref,zee,xlab,lab,xlim,top_kyr=FALSE){
+  par(mar=c(3.4,0.70,3.2,0.50))
+  plot(NA, xlim=xlim, ylim=c(0.45,m+0.92), yaxt="n", xlab=xlab, ylab="", xaxs="i")
+  rect(kc_rng[1], -1, kc_rng[2], m+2, col="#D3540022", border=NA)
+  abline(v=kc_v, col="#D35400", lty=1, lwd=1.35)
+  abline(v=ref, col="grey35", lty=2, lwd=1.15)
+  abline(v=wu_ref, col="#6A3D9A", lty=4, lwd=1.05)
+  abline(v=zee, col="#B2182B", lty=3, lwd=1.15)
   segments(lo, ye, hi, ye, col=CE, lwd=3)
   points(x, ye, pch=16, col=CE, cex=1.1)
   for (ii in seq_along(ye)) {
     xlb <- par("usr")[1] + 0.03 * diff(par("usr")[1:2])
-    ylb <- ye[ii] + 0.34
-    sw  <- strwidth(E$sol[ii], cex=0.74)
-    sh  <- strheight(E$sol[ii], cex=0.74)
+    ylb <- ye[ii] + 0.35
+    sw  <- strwidth(E$sol[ii], cex=0.61)
+    sh  <- strheight(E$sol[ii], cex=0.61)
     rect(xlb - 0.01*diff(par("usr")[1:2]), ylb - 0.65*sh, xlb + sw + 0.02*diff(par("usr")[1:2]), ylb + 0.65*sh,
-        col="#FFFFFFCC", border=NA)
-    text(xlb, ylb, E$sol[ii], cex=0.74, adj=c(0, 0.5))
+        col="#FFFFFFD9", border=NA)
+    text(xlb, ylb, E$sol[ii], cex=0.61, adj=c(0, 0.5))
   }
   if (top_kyr) {
-    kyr_ticks <- c(21.5, 21.0, 20.5, 20.0)
-    axis(3, at=1296/kyr_ticks, labels=sprintf("%.1f", kyr_ticks), cex.axis=0.68, mgp=c(1.2,0.2,0), tcl=-0.2)
-    mtext(expression(2*pi/italic(k)~"(kyr)"), 3, 1.05, cex=0.65, col="grey30")
-    mtext(lab, 3, 2.0, adj=0, cex=0.88)
+    kyr_ticks <- c(21.8, 21.4, 21.0, 20.6)
+    axis(3, at=1296/kyr_ticks, labels=sprintf("%.1f", kyr_ticks), cex.axis=0.66, mgp=c(1.2,0.2,0), tcl=-0.2)
+    mtext(expression(2*pi/italic(k)~"(kyr)"), 3, 1.05, cex=0.64, col="grey30")
+    mtext(lab, 3, 2.0, adj=0, cex=0.86)
   } else {
-    mtext(lab, 3, 0.5, adj=0, cex=0.88)
+    mtext(lab, 3, 0.5, adj=0, cex=0.86)
   }
-  box()
+  box(col="black", lwd=0.85)
 }
 ag <- astrogeo22(421)
 zk <- st(20.70)
-pan.fig_astro(E$k_arcsec, E$k_arcsec_lo, E$k_arcsec_hi, ag$p_arcsec,
+pan.fig_astro(E$k_arcsec, E$k_arcsec_lo, E$k_arcsec_hi, kc421$k_med, c(kc421$k_lo, kc421$k_hi), ag$p_arcsec,
     approx(WUC_REF$age_ma, WUC_REF$k_arcsec, 421)$y, 1296/20.70,
-    "k (arcsec/yr)", "(b) precession const.", c(59.8,65.8), top_kyr=TRUE)
-pan.fig_astro(E$a_RE, E$a_RElo, E$a_REhi, ag$a_RE,
+    "k (arcsec/yr)", "(b) precession const.", c(58.9,63.3), top_kyr=TRUE)
+pan.fig_astro(E$a_RE, E$a_RElo, E$a_REhi, kc421$a_med, c(kc421$a_lo, kc421$a_hi), ag$a_RE,
     approx(WUC_REF$age_ma, WUC_REF$a_RE, 421)$y, zk$a_RE,
-    expression("distance ("*R[E]*")"), "(c) Earth-Moon\ndistance", c(56.6,58.0))
-pan.fig_astro(E$lod_solar_h, E$lod_solar_hlo, E$lod_solar_hhi, ag$lod_solar_h,
+    expression("distance ("*R[E]*")"), "(c) Earth-Moon\ndistance", c(57.2,58.2))
+pan.fig_astro(E$lod_solar_h, E$lod_solar_hlo, E$lod_solar_hhi, kc421$l_med, c(kc421$l_lo, kc421$l_hi), ag$lod_solar_h,
     approx(WUC_REF$age_ma, WUC_REF$lod_h, 421)$y, zk$lod_solar_h,
-    "solar day (h)", "(d) length\nof day", c(21.0,22.0))
-## (e) and (f): the Phanerozoic compilation (including AstroGeo22 envelope and Wu et al. 2024 curve & records)
+    "solar day (h)", "(d) length\nof day", c(21.4,22.25))
+## (e) and (f): the Phanerozoic compilation with the data-constrained monotone k(t) curve (Section S7)
 CMP <- read.csv(file.path(DATA, "earthmoon_compilation.csv"))
+KRD <- read.csv(file.path(DATA, "k_prior_test_readings.csv"), stringsAsFactors = FALSE)
 AGT <- read.table(file.path(DATA, "AstroGeo22.txt"), comment.char="%")
 AG  <- data.frame(age_ma=AGT[[1]]*1000, a_RE=AGT[[2]], a_min=AGT[[3]], a_max=AGT[[4]],
     lod=AGT[[5]], lod_min=AGT[[6]], lod_max=AGT[[7]])
 XR  <- c(0, 560)
 CMP <- CMP[CMP$age_ma <= XR[2] & CMP$set %in% c("cyclo22", "rhythmite", "wu2024", "post2022"), ]
+KRD <- KRD[KRD$age_Ma <= XR[2], ]
+KCU <- KCURVE[KCURVE$age_ma <= XR[2], ]
 WUC <- WUC_REF[WUC_REF$age_ma <= XR[2], ]
-CC  <- c(wu2024="#6A3D9A", post2022="#C1121F", cyclo22="#005EB8", rhythmite="#D97706")
-PP  <- c(wu2024=21, post2022=24, cyclo22=21, rhythmite=22)
 ours <- list(a=E[1, c("a_RE","a_RElo","a_REhi")],
     l=E[1, c("lod_solar_h","lod_solar_hlo","lod_solar_hhi")])
-cpanel <- function(yv, sdv, agv, agmin, agmax, ylab, lab) {
+cpanel <- function(yv, sdv, kcv, kclo, kchi, krd_v, krd_sd, agv, agmin, agmax, ylab, lab) {
   par(mar=c(3.4, 3.6, 2.2, 0.6))
   k <- AG$age_ma <= XR[2]
   yy <- c(CMP[[yv]] - ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]),
-      CMP[[yv]] + ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]), AG[[agmin]][k], AG[[agmax]][k])
+      CMP[[yv]] + ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]),
+      KCU[[kclo]], KCU[[kchi]], AG[[agmin]][k], AG[[agmax]][k])
   yr <- range(yy, na.rm=TRUE)
   yr <- yr + c(-0.07, 0.07) * diff(yr)
   plot(NA, xlim=XR, ylim=yr, yaxs="i", xlab="age (Ma)", ylab=ylab)
+  # AstroGeo22 envelope + curve
   polygon(c(AG$age_ma[k], rev(AG$age_ma[k])),
-      c(AG[[agmin]][k], rev(AG[[agmax]][k])), col="#4A6FA538", border=NA)
-  lines(AG$age_ma[k], AG[[agv]][k], col="grey15", lwd=2.3)
-  lines(WUC$age_ma, WUC[[yv]], col="#6A3D9A", lwd=1.8, lty=4)
-  for (g in c("wu2024", "post2022", "rhythmite", "cyclo22")) {
-    d <- CMP[CMP$set==g, ]
-    if (!nrow(d)) {
-      next
+      c(AG[[agmin]][k], rev(AG[[agmax]][k])), col="#4A6FA52A", border=NA)
+  lines(AG$age_ma[k], AG[[agv]][k], col="grey25", lwd=2.0, lty=2)
+  # Wu et al. (2024) curve
+  lines(WUC$age_ma, WUC[[yv]], col="#6A3D9A", lwd=1.5, lty=4)
+  # Data-constrained monotone k(t) curve + 95% band (Section S7)
+  polygon(c(KCU$age_ma, rev(KCU$age_ma)),
+      c(KCU[[kclo]], rev(KCU[[kchi]])), col="#D354002E", border=NA)
+  lines(KCU$age_ma, KCU[[kcv]], col="#D35400", lwd=2.3)
+  # Unscreened / prior-dominated published cyclostratigraphic points in light open symbols
+  d_pub <- CMP[CMP$set %in% c("wu2024", "post2022", "cyclo22"), ]
+  if (nrow(d_pub)) {
+    ok_p <- is.finite(d_pub[[sdv]])
+    if (any(ok_p)) {
+      arrows(d_pub$age_ma[ok_p], d_pub[[yv]][ok_p]-d_pub[[sdv]][ok_p], d_pub$age_ma[ok_p],
+          d_pub[[yv]][ok_p]+d_pub[[sdv]][ok_p], length=0.014, angle=90, code=3,
+          col="#8C96A066", lwd=0.7)
     }
-    ok <- is.finite(d[[sdv]])
-    al_err <- if (g=="wu2024") "80" else "BF"
-    al_pt  <- if (g=="wu2024") "A6" else "D9"
-    cex_pt <- if (g=="wu2024") 0.82 else 0.96
-    if (any(ok)) {
-      arrows(d$age_ma[ok], d[[yv]][ok]-d[[sdv]][ok], d$age_ma[ok],
-          d[[yv]][ok]+d[[sdv]][ok], length=0.018, angle=90, code=3,
-          col=paste0(CC[[g]], al_err), lwd=0.9)
-    }
-    points(d$age_ma, d[[yv]], pch=PP[[g]], bg=paste0(CC[[g]], al_pt), col=CC[[g]], cex=cex_pt, lwd=0.85)
+    points(d_pub$age_ma, d_pub[[yv]], pch=1, col="#7A8692B0", cex=0.76, lwd=0.8)
   }
+  # Tidal rhythmites (orange squares)
+  d_rhy <- CMP[CMP$set == "rhythmite", ]
+  if (nrow(d_rhy)) {
+    ok_r <- is.finite(d_rhy[[sdv]])
+    if (any(ok_r)) {
+      arrows(d_rhy$age_ma[ok_r], d_rhy[[yv]][ok_r]-d_rhy[[sdv]][ok_r], d_rhy$age_ma[ok_r],
+          d_rhy[[yv]][ok_r]+d_rhy[[sdv]][ok_r], length=0.018, angle=90, code=3,
+          col="#D97706BF", lwd=0.9)
+    }
+    points(d_rhy$age_ma, d_rhy[[yv]], pch=22, bg="#D97706D9", col="#9A5200", cex=0.92, lwd=0.85)
+  }
+  # Data-constrained Bayesian estimates (strong & weak; Section S7)
+  d_dat <- KRD[KRD$reading %in% c("D strong", "D weak") & is.finite(KRD[[krd_v]]), ]
+  if (nrow(d_dat)) {
+    ok_d <- is.finite(d_dat[[krd_sd]])
+    if (any(ok_d)) {
+      arrows(d_dat$age_Ma[ok_d], d_dat[[krd_v]][ok_d]-d_dat[[krd_sd]][ok_d], d_dat$age_Ma[ok_d],
+          d_dat[[krd_v]][ok_d]+d_dat[[krd_sd]][ok_d], length=0.018, angle=90, code=3,
+          col="#005EB8BF", lwd=1.0)
+    }
+    is_st <- d_dat$reading == "D strong"
+    points(d_dat$age_Ma, d_dat[[krd_v]], pch=21,
+        bg=ifelse(is_st, "#005EB8E6", "#FFFFFF"), col="#005EB8", cex=0.94, lwd=1.0)
+  }
+  # This study (Cellon, 421 Ma)
   o <- if (yv=="a_RE") { ours$a } else { ours$l }
   arrows(421, as.numeric(o[2]), 421, as.numeric(o[3]), length=0.03, angle=90,
       code=3, col="#00875A", lwd=2.3)
@@ -12785,25 +12848,28 @@ cpanel <- function(yv, sdv, agv, agmin, agmax, ylab, lab) {
   box(col="black", lwd=0.85)
   mtext(lab, 3, 0.5, adj=0, cex=0.9)
 }
-cpanel("a_RE", "a_sd", "a_RE", "a_min", "a_max", expression("Earth-Moon distance ("*R[E]*")"),
+cpanel("a_RE", "a_sd", "a_RE", "a_lo95", "a_hi95", "a_RE_main", "a_sd_main",
+    "a_RE", "a_min", "a_max", expression("Earth-Moon distance ("*R[E]*")"),
     "(e) Earth-Moon distance through time")
-legend("bottomleft", bty="n", cex=0.68, y.intersp=0.92,
-    legend=c("AstroGeo22 + envelope (Farhat et al. 2022)",
-        "Wu et al. (2024) curve & records",
-        "cyclostratigraphy (Farhat et al. 2022)",
+legend("bottomleft", bty="n", cex=0.64, y.intersp=0.90,
+    legend=c("data-constrained monotone k(t) + 95%",
+        "AstroGeo22 + envelope (Farhat et al. 2022)",
+        "Wu et al. (2024) curve",
+        "data-constrained cyclostrat. (strong / weak)",
+        "prior-dominated / unscreened cyclostrat.",
         "tidal rhythmites (Farhat et al. 2022)",
-        "other post-2022 studies",
         "this study (Cellon, 421 Ma)"),
-    pch=c(NA,21,21,22,24,23),
-    pt.bg=c("transparent","#6A3D9AA6","#005EB8D9","#D97706D9","#C1121FD9","#00875A"),
-    pt.cex=c(1,0.9,1.0,1.0,1.0,1.35),
-    col=c("grey15","#6A3D9A","#005EB8","#D97706","#C1121F","black"),
-    lty=c(1,4,NA,NA,NA,NA), lwd=c(2.3,1.8,NA,NA,NA,NA))
-cpanel("lod_h", "lod_sd", "lod", "lod_min", "lod_max", "length of solar day (h)",
+    pch=c(NA,NA,NA,21,1,22,23),
+    pt.bg=c(NA,NA,NA,"#005EB8E6",NA,"#D97706D9","#00875A"),
+    pt.cex=c(1,1,1,0.92,0.78,0.92,1.32),
+    col=c("#D35400","grey25","#6A3D9A","#005EB8","#7A8692","#9A5200","black"),
+    lty=c(1,2,4,NA,NA,NA,NA), lwd=c(2.3,2.0,1.5,NA,NA,NA,NA))
+cpanel("lod_h", "lod_sd", "lod_h", "lod_lo95", "lod_hi95", "lod_h_main", "lod_sd_main",
+    "lod", "lod_min", "lod_max", "length of solar day (h)",
     "(f) length of day through time")
 mtext("The astronomical multiplet on the Přídolí time scale and the Earth-Moon state it implies",
     3, outer=TRUE, line=0.3, cex=1.0, adj=0.02)
-register_recorded("FigS6_astro_params", 7.2, 6.8, 9)
+register_recorded("FigS6_astro_params", 7.2, 7.0, 9)
 cat("written\n")
 
 
@@ -13076,7 +13142,7 @@ dev.off()
 ### Paper Fig. S5: pairwise phase differences of the 2.4-Myr eccentricity cycle (file FigS5_24Myr_phases) ####
 ## Instantaneous phase differences between the 2.4-Myr cycles of the three sections on the envelope route (wrapped
 ## onto the branch centred on each pair's mean), shaded +/-45 degrees; time on x, younger to the left. Only the
-## re-digitised Klonk record is used (the comparison with the earlier hand digitisation, P_old, is no longer drawn).
+## digitised Klonk record is used (the comparison with the splined curve, P_old, is no longer drawn).
 draw_s5 <- function() {
   par(mar=c(3.0,3.6,2.0,0.6), mgp=c(1.8,0.4,0), tcl=-0.25, las=1, cex=1, cex.axis=0.85, cex.lab=0.9)
   xr_s5 <- c(-400, 4800)
@@ -14126,7 +14192,7 @@ plot_astro <- function(fit, peaks = NULL, age_ma = NULL, file = NULL,
 ## Earth-Moon figures are written to the same name with '_earthmoon' and '_earthmoon_all'
 ## inserted at the first '.' (NOTE: this breaks if a directory in the path contains a dot).
 ## Side effects: prints to the console, draws figures. Returns the astro_ctest() fit invisibly.
-## The astro_ctest() fit is the estimator reported in the paper (k = 20.82 kyr).
+## Cellon multiplet Solution 2 gives k = 60.48 arcsec/yr (21.43 kyr; Section S7).
 #' The Pridoli example: the four terms resolved at Cellon (Carnic Alps)
 #' on the astrochronozone time scale of Arts and Da Silva.
 example_pridoli <- function(file = NULL) {
@@ -16443,7 +16509,9 @@ local({
   }
   ROWS[[length(ROWS) + 1]] <- list(sec = "K", lab = "log magnetic\nsusceptibility", S = TUNK_log, three = TRUE)
   SEC <- c(C = "Cellon", M = "Milaičiai-103", K = "Klonk core")
-  XR <- c(0, max(sapply(ROWS, function(R) max(R$S$g) - min(R$S$g))))
+  T4_6 <- read.csv(file.path(ROOT, "tables", "Table4_astrochronozonation.csv"), check.names = FALSE)
+  XR <- c(min(c(T4_6$astro_top_kyr, sapply(ROWS, function(R) min(R$S$g)))),
+          max(c(T4_6$astro_base_kyr, sapply(ROWS, function(R) max(R$S$g)))))
   for (k in seq_along(ROWS)) {
     P <- pol(ROWS[[k]]$S)
     ROWS[[k]]$P <- P
@@ -16460,37 +16528,68 @@ local({
   # Drawing
   draw <- function() {
     nr <- length(ROWS)
-    layout(matrix(seq_len(nr), nr), heights = c(1.55, 1.55, rep(1, 5), 1.55))
-    par(oma = c(5.3, 5.8, 0.8, 7.2), mgp = c(1.5, 0.38, 0), tcl = -0.2, las = 1, cex = 1, cex.axis = 0.85, fg = "black", col.axis = "grey10")
+    layout(matrix(seq_len(nr + 1), nr + 1), heights = c(0.86, 1.58, 1.58, rep(1, 5), 1.58))
+    par(oma = c(5.3, 5.8, 0.5, 7.2), mgp = c(1.5, 0.38, 0), tcl = -0.2, las = 1, cex = 1, cex.axis = 0.85, fg = "black", col.axis = "grey10")
+    # Top strip: astrochronozonation and 405-kyr eccentricity metronome (Table 4)
+    par(mar = c(0.15, 0, 0.25, 0))
+    plot(NA, xlim = XR, ylim = c(0, 1), xaxs = "i", yaxs = "i", axes = FALSE, xlab = "", ylab = "")
+    az_lo <- Inf; az_hi <- -Inf
+    for (i in seq_len(nrow(T4_6))) {
+      lo_i <- max(min(T4_6$astro_base_kyr[i], T4_6$astro_top_kyr[i]), min(XR))
+      hi_i <- min(max(T4_6$astro_base_kyr[i], T4_6$astro_top_kyr[i]), max(XR))
+      if (hi_i <= lo_i) next
+      az_lo <- min(az_lo, lo_i); az_hi <- max(az_hi, hi_i)
+      rect(lo_i, 0.04, hi_i, 0.56, col = if (i %% 2) { "white" } else { "#CBD5E1" },
+          border = "black", lwd = 0.80, xpd = NA)
+      z_lab <- sub("Prid-", "Přid-", T4_6$zone[i])
+      for (cx_z in c(0.64, 0.58, 0.52)) {
+        if (abs(strwidth(z_lab, cex = cx_z)) < 0.96 * (hi_i - lo_i)) {
+          text((lo_i + hi_i) / 2, 0.30, z_lab, cex = cx_z, col = "grey10")
+          break
+        }
+      }
+    }
+    if (is.finite(az_lo) && is.finite(az_hi) && az_hi > az_lo) {
+      rect(az_lo, 0.04, az_hi, 0.56, col = NA, border = "black", lwd = 0.90, xpd = NA)
+    }
+    tt6 <- seq(min(XR), max(XR), by = 2)
+    lines(tt6, 0.78 + 0.16 * cos(2 * pi * (tt6 - 0.5) / 405), col = "grey15", lwd = 0.85)
+    mtext("astro-\nchrono-\nzone", 2, 0.45, at = 0.30, cex = 0.72, col = "grey10")
+
     for (k in seq_len(nr)) {
       R <- ROWS[[k]]
-      g <- R$S$g - min(R$S$g)
-      top_gap <- if (k %in% c(1, 2, 8)) { 2.35 } else { 0.25 }
+      g <- R$S$g
+      top_gap <- if (k %in% c(1, 2, 8)) { 2.40 } else { 0.25 }
       par(mar = c(0.25, 0, top_gap, 0))
       ymax_k <- max(2.9, max(abs(c(R$P$am, R$P$e4, pmin(pmax(R$S$y, -3.2), 3.2))), na.rm = TRUE) * 1.12)
       plot(NA, xlim = XR, ylim = c(-ymax_k, ymax_k), xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
+      for (i in seq_len(nrow(T4_6))) {
+        if (i %% 2 == 0) {
+          rect(T4_6$astro_top_kyr[i], -ymax_k * 2, T4_6$astro_base_kyr[i], ymax_k * 2, col = "#EEF2F6", border = NA)
+        }
+      }
       if (k %in% c(1, 2, 8)) {
-        # stages of the section above its block: Lochkovian, Pridoli and Ludfordian on the floating time scale
-        g0 <- min(R$S$g)
-        gs <- OBJ$at1(TP[[R$sec]], OBJ$SD[[R$sec]]) - g0
-        gl <- OBJ$at1(TP[[R$sec]], OBJ$LP[[R$sec]]) - g0
-        gm <- max(R$S$g) - g0
+        # stages of the section above its block on the common astrochronozone axis
+        g_min <- min(R$S$g)
+        g_max <- max(R$S$g)
+        gs <- OBJ$at1(TP[[R$sec]], OBJ$SD[[R$sec]])
+        gl <- OBJ$at1(TP[[R$sec]], OBJ$LP[[R$sec]])
         u <- par("usr")
         yu <- diff(u[3:4]) / par("pin")[2] * par("csi")
-        ST6 <- list(list(a = 0, b = gs, l = "Lochkovian", s = "Lochk."), list(a = gs, b = gl, l = "Přídolí", s = "Příd."),
-            list(a = gl, b = gm, l = "Ludfordian", s = "Ludf."))
+        ST6 <- list(list(a = g_min, b = gs, l = "Lochkovian", s = "Lochk."), list(a = gs, b = gl, l = "Přídolí", s = "Příd."),
+            list(a = gl, b = g_max, l = "Ludfordian", s = "Ludf."))
         s_lo <- Inf; s_hi <- -Inf
         for (st in ST6) {
-          lo <- max(st$a, 0, u[1])
-          hi <- min(st$b, gm, u[2])
+          lo <- max(st$a, g_min, u[1])
+          hi <- min(st$b, g_max, u[2])
           if (hi <= lo) {
             next
           }
           s_lo <- min(s_lo, lo); s_hi <- max(s_hi, hi)
           rect(lo, u[4] + 0.12 * yu, hi, u[4] + 1.02 * yu, col = STAGE_COL[[st$l]], border = "black", lwd = 0.80, xpd = NA)
           lab <- if (strwidth(st$l, cex = 0.78) < 0.9 * (hi - lo)) { st$l } else { st$s }
-          if (strwidth(lab, cex = 0.76) < 0.95 * (hi - lo)) {
-            text((lo + hi) / 2, u[4] + 0.57 * yu, lab, cex = 0.76, xpd = NA, col = "grey10")
+          if (strwidth(lab, cex = 0.74) < 0.95 * (hi - lo)) {
+            text((lo + hi) / 2, u[4] + 0.57 * yu, lab, cex = 0.74, xpd = NA, col = "grey10")
           }
         }
         if (is.finite(s_lo) && is.finite(s_hi) && s_hi > s_lo) {
@@ -16498,18 +16597,18 @@ local({
         }
         mtext("stage", 2, 0.45, at = u[4] + 0.57 * yu, cex = 0.78, col = "grey10")
       }
-      abline(h = 0, col = "grey85")
+      abline(h = 0, col = "grey82")
       lines(g, pmin(pmax(R$S$y, -ymax_k * 0.92), ymax_k * 0.92), col = "grey55", lwd = 0.50)
       lines(g, R$P$am, col = "grey10", lwd = 1.55)
       lines(g, R$P$e4, col = vcol(R$v), lwd = 1.55)
       box(col = "black", lwd = 0.85)
-      tp <- TP[[R$sec]][, 2] - min(R$S$g)
-      tp <- tp[tp >= 0 & tp <= max(g)]
+      tp <- TP[[R$sec]][, 2]
+      tp <- tp[tp >= min(g) & tp <= max(g)]
       if (R$v != "not resolved") {
         segments(tp, ymax_k, tp, ymax_k * 0.82, col = "grey10", lwd = 1.0)
       }
       if (k == 1 || k == 2 || k == 8) {
-        mtext(paste(c("a", "b", "c")[match(k, c(1, 2, 8))], SEC[R$sec]), 3, 1.18, adj = 0, cex = 0.95, font = 2, col = "grey10")
+        mtext(paste(c("a", "b", "c")[match(k, c(1, 2, 8))], SEC[R$sec]), 3, 1.22, adj = 0, cex = 0.95, font = 2, col = "grey10")
       }
       mtext(R$lab, 2, 0.45, cex = 0.82, col = "grey10")
       if (length(R$r) == 3) {
@@ -16520,8 +16619,8 @@ local({
       mtext(txt, 4, 0.45, cex = 0.80, col = "grey10", at = ymax_k * 0.34)
       mtext(R$v, 4, 0.45, cex = 0.80, col = vcol(R$v), at = -ymax_k * 0.38)
       if (k == nr) {
-        axis(1, at = seq(0, 6000, 1000))
-        mtext("kyr below the top of the tuned interval (younger to the left, each section on its own floating time scale)", 1, 1.75, cex = 0.84)
+        axis(1, at = seq(-1000, 5000, 1000))
+        mtext("astrochronozone axis (kyr, Table 4; younger to the left)", 1, 1.75, cex = 0.84)
       }
     }
     par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
@@ -16535,7 +16634,7 @@ local({
 
   # Output
   dir.create(FIG, showWarnings = FALSE)
-  register_legacy("Fig06_polarity", draw, 7.2, 7.6, 10)
+  register_legacy("Fig06_polarity", draw, 7.2, 8.3, 10)
 })
 
 ### Paper Fig. 9: the 2.4-Myr eccentricity modulation ####
@@ -22443,7 +22542,7 @@ if (RUN_PART[["timeopt_k"]]) {
     per <- function(k) {
       1296 / k
     }
-    ref <- c(`AstroGeo22, 421 Ma` = 1296 / 21.12, `this study (Cellon peaks)` = 1296 / 20.82,
+    ref <- c(`AstroGeo22, 421 Ma` = 1296 / 21.12, `this study (Cellon peaks)` = 1296 / 21.43,
         `Zeeden et al. 2023` = 1296 / 20.70, `present day (La2004)` = 50.475838)
     COL <- c(Mil_MS = "#0072B2", Cellon_induration = "#009E73")
     LAB <- c(Mil_MS = "Milaičiai-103 MS", Cellon_induration = "Cellon induration")
@@ -23382,28 +23481,54 @@ fig_env("Fig04_Milaiciai", {
   layout_fig(lay, widths = c(1, 0.13), heights = c(1.12, 0.16, 0.16, 0.20, rep(c(0.38, 0.62), np), 1.0))
   par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
   xl <- c(931, 1159)
-  # (a) timeOpt
+  # (a) bias-corrected eccentricity-band TimeOpt (WaverideR::astro_sedrate_test, fit = 2, 421 Ma)
   par(mar = c(2.4, 4.6, 1.0, 10.5))
-  ym <- 0
-  for (nm in TOL3) {
-    ym <- max(ym, max(get(nm, TO3)[, 3], na.rm = TRUE))
+  trk_rates <- 100 * MC3$per / 405
+  trk_rng <- range(trk_rates, na.rm = TRUE)
+  trk_mean <- mean(trk_rates, na.rm = TRUE)
+  if (!is.null(TO_UPD3)) {
+    sig_fw <- median(sapply(TO_UPD3, function(z) z$sig["TimeOpt", "p05"]), na.rm = TRUE)
+    ym <- max(sig_fw * 1.14, max(sapply(TO_UPD3, function(z) max(z$scores$S_opt, na.rm = TRUE))) * 1.18)
+    plot(NA, xlim = c(2, 10), ylim = c(0, ym), xlab = "", ylab = "", xaxs = "i", yaxs = "i")
+    rect(trk_rng[1], 0, trk_rng[2], ym, col = "#C1121F16", border = NA)
+    abline(h = sig_fw, col = "grey35", lty = 2, lwd = 1.0)
+    abline(v = trk_mean, col = "#C1121F", lty = 3, lwd = 1.15)
+    mtext("trial sedimentation rate (cm/kyr)", side = 1, line = 1.35, cex = 0.85)
+    mtext(expression(italic(S)[opt] == -log[10] * italic(p)), side = 2, line = 1.9, las = 0, cex = 0.85)
+    for (n in names(TOL3)) {
+      sc_u <- TO_UPD3[[n]]$scores
+      lines(sc_u$sedrate, sc_u$S_opt, col = CP3[n], lwd = 1.55)
+      j_u <- which.max(sc_u$S_opt)
+      points(sc_u$sedrate[j_u], sc_u$S_opt[j_u], pch = 16, col = CP3[n], cex = 0.9)
+    }
+    text(9.88, sig_fw + 0.08, "5% family-wise", cex = 0.73, col = "grey25", adj = c(1, 0))
+    text(trk_mean + 0.06, ym * 0.64, "tracked rate\n(mean & range)", cex = 0.75, col = "#C1121F", adj = c(0, 0.5))
+    box(col = "black", lwd = 0.85)
+    panel_letter("a", line = 0.1)
+    mtext("bias-corrected eccentricity-band TimeOpt (421 Ma)", side = 3, line = 0.1, adj = 0.05, cex = 0.9)
+  } else {
+    ym <- 0
+    for (nm in TOL3) {
+      ym <- max(ym, max(get(nm, TO3)[, 4], na.rm = TRUE))
+    }
+    plot(NA, xlim = c(2, 10), ylim = c(0, ym * 1.18), xlab = "", ylab = "", xaxs = "i", yaxs = "i")
+    rect(trk_rng[1], 0, trk_rng[2], ym * 1.18, col = "#C1121F16", border = NA)
+    mtext("trial sedimentation rate (cm/kyr)", side = 1, line = 1.35, cex = 0.85)
+    mtext(expression(italic(r)[opt]^2), side = 2, line = 1.9, las = 0, cex = 0.85)
+    for (n in names(TOL3)) {
+      m <- get(TOL3[n], TO3)
+      lines(m[, 1], m[, 4], col = CP3[n], lwd = 1.6)
+      points(m[which.max(m[, 4]), 1], max(m[, 4]), pch = 16, col = CP3[n], cex = 0.9)
+    }
+    abline(v = trk_mean, col = "#C1121F", lty = 3, lwd = 1.1)
+    box(col = "black", lwd = 0.85)
+    text(trk_mean, ym * 0.94, "tracked rate\n(mean & range)", cex = 0.78, col = "#C1121F", pos = 4)
+    panel_letter("a", line = 0.1)
+    mtext("eccentricity-band TimeOpt", side = 3, line = 0.1, adj = 0.05, cex = 0.9)
   }
-  plot(NA, xlim = c(2, 10), ylim = c(0, ym * 1.18), xlab = "", ylab = "", xaxs = "i", yaxs = "i")
-  mtext("sedimentation rate (cm/kyr)", side = 1, line = 1.35, cex = 0.85)
-  mtext(expression(r^2), side = 2, line = 1.9, las = 0, cex = 0.85)
-  for (n in names(TOL3)) {
-    m <- get(TOL3[n], TO3)
-    lines(m[, 1], m[, 3], col = CP3[n], lwd = 1.6)
-    points(m[which.max(m[, 3]), 1], max(m[, 3]), pch = 16, col = CP3[n], cex = 0.9)
-  }
-  abline(v = 5.2, col = "#C1121F", lty = 3, lwd = 1.1)
-  box(col = "black", lwd = 0.85)
-  text(5.2, ym * 0.94, "tracked\nperiod", cex = 0.82, col = "#C1121F", pos = 4)
-  panel_letter("a", line = 0.1)
-  mtext("eccentricity-band timeOpt", side = 3, line = 0.1, adj = 0.05, cex = 0.9)
   leg_m4 <- c("gamma ray", "loss on ignition", "magnetic\nsusceptibility", "calcite", "dolomite", "terrigenous")
-  legend(par("usr")[2] + 0.18, par("usr")[4], leg_m4, col = CP3, lwd = 1.8, bty = "n", cex = 0.84,
-      y.intersp = 1.05, xpd = NA, ncol = 1)
+  legend(par("usr")[2] + 0.16, par("usr")[4] * 1.04, leg_m4, col = CP3, lwd = 1.8, bty = "n", cex = 0.78,
+      y.intersp = 0.86, xpd = NA, ncol = 1)
   par(mar = c(0, 4.6, 0.2, 0))
   strat_strips("M", xl)
   for (i in seq_len(np)) {
@@ -23501,10 +23626,22 @@ fig_env("Fig07_astrochronozonation", {
       mtext(NAM[[n]], side = 3, line = 0.2, adj = 0.03, cex = 0.9, font = 2)
       par(mar = c(0, ML, 0, MR))
       strat_strip(STRAT[[n]]$litho, XR, f, "formation")
-      # record with the extracted cycles
+      # record with the extracted cycles and Hilbert amplitude envelope of the 100-kyr cycle
+      envf_7 <- function(y) {
+        n_e <- length(y)
+        np_e <- 2^ceiling(log2(2 * n_e))
+        Y_e <- fft(c(y - mean(y), rep(0, np_e - n_e)))
+        h_e <- rep(0, np_e)
+        h_e[1] <- 1
+        h_e[2:(np_e / 2)] <- 2
+        h_e[np_e / 2 + 1] <- 1
+        Mod(fft(Y_e * h_e, inverse = TRUE) / np_e)[1:n_e]
+      }
       x <- S[[n]]
       e405 <- bpf(x$y, DTk, 355, 460)
       e100 <- bpf(x$y, DTk, 90, 135)
+      e100_s <- e100 / sd(e100)
+      env100 <- envf_7(e100_s)
       par(mar = c(0.10, ML, 0.12, MR))
       plot(NA, xlim = XR, ylim = c(-4.3, 4.3), xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
       for (i in seq_len(nrow(T4))) {
@@ -23514,7 +23651,9 @@ fig_env("Fig07_astrochronozonation", {
       }
       # three traces on their own baselines, so that they do not overlap
       lines(x$g, 2.35 + 0.42 * pmin(pmax(x$y, -3), 3), col = "grey45", lwd = 0.50)
-      lines(x$g, 0.05 + 0.42 * e100 / sd(e100), col = "grey15", lwd = 0.80)
+      lines(x$g, 0.05 + 0.42 * e100_s, col = "grey25", lwd = 0.65)
+      lines(x$g, 0.05 + 0.42 * env100, col = "#6A3D9A", lwd = 1.30)
+      lines(x$g, 0.05 - 0.42 * env100, col = "#6A3D9A", lwd = 1.30)
       lines(x$g, -2.3 + 0.55 * e405 / sd(e405), col = PAL[n], lwd = 1.65)
       ev <- A(n, EV[[n]])
       rect(ev[1], 3.80, ev[2], 4.20, col = "#C1121F", border = NA)
@@ -23523,10 +23662,12 @@ fig_env("Fig07_astrochronozonation", {
       axis(2, at = c(2.35, 0.05, -2.3), labels = c("record", "100 kyr", "405 kyr"), cex.axis = 0.8)
       box(col = "black", lwd = 0.85)
       u <- par("usr")
-      legend(u[2], u[4], xjust = 0, yjust = 1, xpd = NA, bty = "n", cex = 0.72, seg.len = 1.3, x.intersp = 0.6,
-          y.intersp = 0.95, legend = c("proxy record", "100-kyr ecc.", "405-kyr ecc.", "tie points", "S-D event"),
-          col = c("grey45", "grey15", PAL[n], PAL[n], "#C1121F"), lwd = c(0.85, 0.9, 1.65, NA, 4.5),
-          pch = c(NA, NA, NA, 17, NA), lty = c(1, 1, 1, NA, 1))
+      legend(u[2], u[4], xjust = 0, yjust = 1, xpd = NA, bty = "n", cex = 0.68, seg.len = 1.25, x.intersp = 0.55,
+          y.intersp = 0.90,
+          legend = c("proxy record", "100-kyr ecc.", "100-kyr Hilbert", "405-kyr ecc.", "tie points", "S-D event"),
+          col = c("grey45", "grey25", "#6A3D9A", PAL[n], PAL[n], "#C1121F"),
+          lwd = c(0.85, 0.75, 1.35, 1.65, NA, 4.2),
+          pch = c(NA, NA, NA, NA, 17, NA), lty = c(1, 1, 1, 1, NA, 1))
       # scalogram and mean power
       W <- wvl(x$g, x$y, lowerPeriod = 8, upperPeriod = 6000)
       wf <- orb_fit(W, 405, lo = 0.95, hi = 1.05)
@@ -23734,7 +23875,7 @@ fig_env("Fig09_24Myr", {
   register_figure("Fig09_24Myr", draw, h = 202)
 })
 
-## Fig. S1: the re-digitised Klonk core record ####
+## Fig. S1: the digitised Klonk core record ####
 fig_env("FigS1_klonk_record", {
   draw_s1 <- function() {
   layout_fig(matrix(c(1, 1, 2, 2, 3, 3, 4, 4, 5, 6), 5, byrow = TRUE), heights = c(0.26, 0.17, 0.21, 0.95, 1.1))
@@ -23776,7 +23917,7 @@ fig_env("FigS1_klonk_record", {
   box(col = "black", lwd = 0.85)
   text(0.62, par("usr")[4], "E1", pos = 1, cex = 0.85, col = "#005EB8", xpd = NA, offset = 0.3)
   text(2.30, par("usr")[4], "E405", adj = c(0, 1.35), cex = 0.85, col = "#005EB8", xpd = NA)
-  legend("topleft", c("re-digitised record", "low-passed, 0.25 m"), col = c("grey50", "#C1121F"), lwd = c(0.9, 1.45),
+  legend("topleft", c("digitised record", "low-passed, 0.25 m"), col = c("grey50", "#C1121F"), lwd = c(0.9, 1.45),
       bty = "n", cex = 0.85, inset = c(0.01, 0.06))
   panel_letter("c", line = 0.2)
   }

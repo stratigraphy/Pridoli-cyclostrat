@@ -1,33 +1,41 @@
 "record","term","per","cl"
+"MIL-103 gamma ray","k+s6",36.9917355371901,99.993287038017
 "MIL-103 gamma ray","k+s3",30.6575342465753,99.9999999921505
-"MIL-103 gamma ray","k+g5",19.2103004291845,99.6763519096549
+"MIL-103 gamma ray","k+g5",19.3766233766234,98.9769100805554
 "MIL-103 gamma ray","k+g2",18.4197530864198,99.944609693009
 "MIL-103 gamma ray","k+g4/g3",NA,NA
+"MIL-103 loss on ignition","k+s6",NA,NA
 "MIL-103 loss on ignition","k+s3",NA,NA
-"MIL-103 loss on ignition","k+g5",18.7280334728033,99.9999999997736
+"MIL-103 loss on ignition","k+g5",19.4608695652174,99.9999999813555
 "MIL-103 loss on ignition","k+g2",18.7280334728033,99.9999999997736
 "MIL-103 loss on ignition","k+g4/g3",NA,NA
+"MIL-103 mag. susceptibility","k+s6",NA,NA
 "MIL-103 mag. susceptibility","k+s3",29.9602649006623,80.2471473263491
-"MIL-103 mag. susceptibility","k+g5",18.7717842323651,99.9994767900971
+"MIL-103 mag. susceptibility","k+g5",20.0176991150442,98.4871843985754
 "MIL-103 mag. susceptibility","k+g2",18.7717842323651,99.9994767900971
 "MIL-103 mag. susceptibility","k+g4/g3",NA,NA
+"MIL-103 calcite","k+s6",NA,NA
 "MIL-103 calcite","k+s3",NA,NA
 "MIL-103 calcite","k+g5",19.4978354978355,99.9999999562369
-"MIL-103 calcite","k+g2",19.1659574468085,99.9999999355944
+"MIL-103 calcite","k+g2",19.4978354978355,99.9999999562369
 "MIL-103 calcite","k+g4/g3",NA,NA
+"MIL-103 dolomite","k+s6",NA,NA
 "MIL-103 dolomite","k+s3",30.4324324324324,99.9999859098101
-"MIL-103 dolomite","k+g5",NA,NA
+"MIL-103 dolomite","k+g5",20.3800904977376,99.9355662963871
 "MIL-103 dolomite","k+g2",NA,NA
 "MIL-103 dolomite","k+g4/g3",NA,NA
+"MIL-103 terrigenous","k+s6",36.6178861788618,99.9999999947072
 "MIL-103 terrigenous","k+s3",NA,NA
 "MIL-103 terrigenous","k+g5",19.4978354978355,99.9999990905732
-"MIL-103 terrigenous","k+g2",17.8730158730159,99.8025730167801
+"MIL-103 terrigenous","k+g2",19.4978354978355,99.9999990905732
 "MIL-103 terrigenous","k+g4/g3",NA,NA
-"Klonk core MS","k+s3",29.0382978723404,76.8468335729139
+"Klonk core MS","k+s6",NA,NA
+"Klonk core MS","k+s3",32.037558685446,98.5323221773165
 "Klonk core MS","k+g5",NA,NA
 "Klonk core MS","k+g2",NA,NA
 "Klonk core MS","k+g4/g3",NA,NA
-"Cellon induration","k+s3",29.6814159292035,99.9973916711413
+"Cellon induration","k+s6",38.551724137931,99.999999493746
+"Cellon induration","k+s3",NA,NA
 "Cellon induration","k+g5",20.0238805970149,99.9999991881351
 "Cellon induration","k+g2",19.1111111111111,99.9999739686054
-"Cellon induration","k+g4/g3",15.6363636363636,99.9999997868201
+"Cellon induration","k+g4/g3",16.9393939393939,99.7512441288243

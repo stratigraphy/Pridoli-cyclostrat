@@ -42,7 +42,7 @@
 "zeeden23_sub",408,56.767,0.365,21.083,0.281,65.39,1.78,"precession constant","this script","Pod Barrandovem 12-55 m","Zeeden et al. 2023"
 "zeeden23_sub",409.5,55.866,0.483,20.409,0.351,69.94,2.53,"precession constant","this script","Pod Barrandovem 0-12 m","Zeeden et al. 2023"
 "post2022",410,57.5403167125646,0.418617563004217,22.1,0.36,59.7,1.89,"precession frequency","AstroGeo22 tool","Pozar-CS","Huang et al. 2024"
-"this_study",421,57.43,0.105,21.6,0.083,62.25,0.48,"obliquity and precession multiplet","Farhat et al. 2022 relation (this study)","Cellon","this study"
+"this_study",421,57.82,0.065,21.92,0.054,60.48,0.29,"obliquity and precession multiplet","Farhat et al. 2022 relation (this study)","Cellon","this study"
 "wu2024",435,57.7511,0.0954,21.865,0.079,60.77,0.43,"precession frequency (TimeOptBMCMC)","Farhat et al. 2022 relation (this script)","Pasłęk","Wu et al. 2024"
 "cyclo22",445,58.52,0.12,22.53,0.1,57.19,0.53,"precession frequency","Farhat et al. 2022","Yangtze Block","Zhong et al. 2020"
 "wu2024",445,57.7559,0.0843,21.869,0.069,60.75,0.38,"precession frequency (TimeOptBMCMC)","Farhat et al. 2022 relation (this script)","Wanhe S1","Wu et al. 2024"
