@@ -18582,7 +18582,7 @@ if (RUN_PART[["conop"]]) {
     dev.control("enable")
     {
       oldpar <- par(no.readonly = TRUE)
-      par(mar = c(4.7, 4.15, 4.2, 4.5), xpd = NA, fg = "black")
+      par(mar = c(4.7, 4.10, 4.2, 5.05), xpd = NA, fg = "black")
       plot(NA, xlim = c(0, 9.85), ylim = c(y_old, y_young), xaxt = "n", yaxt = "n", xlab = "", ylab = "",
           xaxs = "i", yaxs = "i", bty = "n")
       mtext("Age (Ma)", side = 2, line = 2.95, cex = 0.82)
@@ -18590,18 +18590,28 @@ if (RUN_PART[["conop"]]) {
       axis(2, at = seq(417.2, 424.6, 0.1), labels = FALSE, tcl = -0.18, col = "black", col.ticks = "black")
       segments(0, y_old, 0, y_young, col = "black", lwd = 0.85)
 
-      # Calibrated astrochronozone time scale (scenario P1) every 0.5 Myr flush against right wall of astrochronozones (x = 9.85)
-      a_pt <- c(ages$age_base_Ma, ages$age_midpoint_Ma, ages$age_top_Ma)
-      a_pm <- c(ages$age_base_pm95_kyr, ages$age_midpoint_pm95_kyr, ages$age_top_pm95_kyr) / 1000
-      o_pt <- order(a_pt)
-      tk_r <- seq(ceiling(min(a_pt) * 2) / 2, floor(max(a_pt) * 2) / 2, 0.5)
-      pm_r <- stats::approx(a_pt[o_pt], a_pm[o_pt], xout = tk_r, ties = mean)$y
-      axis(4, pos = 9.85, at = tk_r, labels = sprintf("%.1f \u00b1 %.2f", tk_r, pm_r), las = 1, cex.axis = 0.66, tcl = -0.22,
-          mgp = c(1.6, 0.30, 0), col = "black", col.ticks = "black")
-      mtext("astrochronozone age (Ma) \u00b1 95% interval", side = 4, line = 3.45, cex = 0.74)
-
       x_per_in <- 9.85 / par("pin")[1]
       y_per_in <- (y_old - y_young) / par("pin")[2]
+
+      # Exact calibrated astrochronozone boundary ages and 95% intervals (scenario P1, Table 4) flush at x = 9.85
+      az_rows <- Filter(function(r) r$scheme == "astrochronozone", z1_f10)
+      az_bots <- sapply(az_rows, function(r) med(r$base_mc))
+      az_tops <- sapply(az_rows, function(r) med(r$top_mc))
+      az_nms  <- sub("\u0159", "r", sapply(az_rows, function(r) r$name), fixed = TRUE)
+      i_old_az <- which.max(az_bots)
+      o_top_az <- order(az_tops, decreasing = TRUE)
+      tk_y   <- c(az_bots[i_old_az], az_tops[o_top_az])
+      m_old  <- match(az_nms[i_old_az], ages$zone)
+      m_tops <- match(az_nms[o_top_az], ages$zone)
+      tk_age <- c(ages$age_base_Ma[m_old], ages$age_top_Ma[m_tops])
+      tk_pm  <- c(ages$age_base_pm95_kyr[m_old], ages$age_top_pm95_kyr[m_tops]) / 1000
+      stopifnot(!anyNA(tk_age), !anyNA(tk_pm))
+      tk_lbl <- sprintf("%.2f \u00b1 %.2f", tk_age, tk_pm)
+      tk_dx  <- 0.055 * x_per_in
+      segments(9.85, max(tk_y), 9.85, min(tk_y), col = "black", lwd = 0.85, xpd = NA)
+      segments(9.85, tk_y, 9.85 + tk_dx, tk_y, col = "black", lwd = 0.75, xpd = NA)
+      text(9.85 + tk_dx + 0.035 * x_per_in, tk_y, tk_lbl, adj = c(0, 0.5), cex = 0.60, col = "black", xpd = NA)
+      mtext("astrochronozone boundary age (Ma) \u00b1 95% interval", side = 4, line = 3.95, cex = 0.74)
       clip_y <- function(v) pmin(pmax(v, y_young + 0.02), y_old - 0.02)
 
       draw_box <- function(x0, x1, bot, top, fill, lines_lst = NULL, raw_nm = "", cex = 0.66, srt = 0, bold_txt = FALSE) {
@@ -19483,15 +19493,19 @@ local({
     box(col = "black", lwd = 0.90)
     mtext(expression(delta^13 * C ~ "events"), 3, 0.28, cex = CX * 0.84, las = 2, adj = 0, col = INK)
 
-    # 3. Graptoloid species richness and extinction rate
-    PRC <- "#F2A6A6"
+    # 3. Graptoloid species richness and extinction rate (soft non-overpowering rose tints; no 95% band in Fig. 11)
+    PRC    <- "#FADAD7"
+    PUC_11 <- "#F2B1AD"
+    pulses_11 <- function(xl) {
+      rect(xl[1], PU$base_axis_kyr, xl[2], PU$top_axis_kyr, col = PUC_11, border = NA)
+    }
     par(mar = c(0, 0.22, 0, 0.22))
     rmax11 <- max(24, ceiling(max(GR$richness, na.rm = TRUE) * 1.15))
     plot(NA, xlim = c(0, rmax11), ylim = YL, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
     zb(c(-100, 100))
     rect(-100, ENH[1], 100, ENH[2], col = PRC, border = NA)
     abline(h = MID6, lwd = 1.6, col = "black")
-    pulses(c(-100, 100))
+    pulses_11(c(-100, 100))
     lines(GR$richness, GR$axis_kyr, col = "black", lwd = 1.30)
     box(col = "black", lwd = 0.85)
     axis(1, at = c(0, 10, 20), labels = FALSE, col = "black", col.ticks = "black")
@@ -19500,21 +19514,20 @@ local({
     head("graptoloid\nrichness")
 
     ok_g11 <- GR$axis_kyr <= max(YL) & GR$axis_kyr >= min(YL)
-    qmax11 <- max(10.5, ceiling(max(GR$q_hi95[ok_g11], na.rm = TRUE) * 1.06))
+    qmax11 <- max(8.2, ceiling(max(GR$q_per_Myr[ok_g11], na.rm = TRUE) * 1.85))
     plot(NA, xlim = c(0, qmax11), ylim = YL, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
     zb(c(-100, 100))
     rect(-100, ENH[1], 100, ENH[2], col = PRC, border = NA)
-    pulses(c(-100, 100))
+    pulses_11(c(-100, 100))
     abline(h = MID6, lwd = 1.6, col = "black")
-    polygon(c(GR$q_lo95, rev(GR$q_hi95)), c(GR$axis_kyr, rev(GR$axis_kyr)), col = "#C1121F4A", border = NA)
-    lines(GR$q_per_Myr, GR$axis_kyr, col = RED, lwd = 1.55)
+    lines(GR$q_per_Myr, GR$axis_kyr, col = RED, lwd = 1.60)
     box(col = "black", lwd = 0.85)
-    axis(1, at = c(0, 5, 10), labels = FALSE, col = "black", col.ticks = "black")
+    axis(1, at = c(0, 4, 8), labels = FALSE, col = "black", col.ticks = "black")
     axis(1, at = 0, labels = "0", cex.axis = CX * 0.76, hadj = 0.15, tick = FALSE)
-    axis(1, at = 10, labels = "10", cex.axis = CX * 0.76, hadj = 0.80, tick = FALSE)
+    axis(1, at = 8, labels = "8", cex.axis = CX * 0.76, hadj = 0.75, tick = FALSE)
     head("extinction rate\n(per lineage-Myr)")
     nm_pu <- PU$name != "" & PU$peak_axis_kyr <= YL[1] & PU$peak_axis_kyr >= YL[2]
-    text(qmax11 * 0.96, (PU$base_axis_kyr[nm_pu] + PU$top_axis_kyr[nm_pu]) / 2, PU$name[nm_pu], adj = c(1, 0.5), cex = CX * 0.72, col = "black")
+    text(qmax11 * 0.965, (PU$base_axis_kyr[nm_pu] + PU$top_axis_kyr[nm_pu]) / 2, PU$name[nm_pu], adj = c(1, 0.5), cex = CX * 0.66, col = "black")
 
     # 4. Three sections (Cellon, Milaiciai-103, Klonk core)
     for (s in names(COL)) {
@@ -19628,7 +19641,7 @@ local({
     leg <- as.expression(c("Ludfordian-Přídolí boundary", "Silurian-Devonian boundary", "405-kyr maximum in the middle of Přid-6",
         "FO/FAD of Oul. el. detortus", "", "graptolite occurrence", "", "zone boundaries not resolved or approximate",
         "* \u201cOz.\u201d eosteinhornensis s.s. horizon / zone", "", "", "not resolved / not studied (n.r.)",
-        "graptoloid extinction rate (95% band)", "interval of enhanced graptoloid extinction", "graptoloid extinction pulse"))
+        "graptoloid extinction rate", "interval of enhanced graptoloid extinction", "graptoloid extinction pulse"))
     leg[[5]] <- quote(delta^13 * C ~ "rise through the Přídolí median")
     leg[[7]] <- quote("Šilal" * dot(e) ~ "low (low conodont recovery)")
     leg[[10]] <- quote("Šilal" * dot(e) ~ "negative" ~ delta^13 * C ~ "event (NCIE)")
@@ -19639,7 +19652,7 @@ local({
         lty = c(2, 1, 1, 1, 4, 1, NA, NA, NA, NA, NA, NA, 1, NA, NA),
         lwd = c(1.2, 1.2, 1.6, 1.2, 1.65, 2.4, NA, NA, NA, NA, NA, NA, 1.5, NA, NA),
         pch = c(NA, NA, NA, NA, NA, NA, 7, 7, 22, 22, 22, 22, NA, 22, 22),
-        pt.bg = c(NA, NA, NA, NA, NA, NA, NA, NA, "white", CS, CK, "white", NA, "#F2A6A6", PUC),
+        pt.bg = c(NA, NA, NA, NA, NA, NA, NA, NA, "white", CS, CK, "white", NA, PRC, PUC_11),
         pt.cex = c(1, 1, 1, 1, 1, 1, 1.35, 1.35, 1.45, 1.65, 1.65, 1.45, 1, 1.65, 1.65))
   }
 
