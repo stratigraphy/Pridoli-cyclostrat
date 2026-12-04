@@ -15868,8 +15868,8 @@ register_legacy("FigS4_spectra", draw, 7.0, 5.0, 9)
 # (a) the d13C_carb record (thin line) with its local regression (LOWESS-type, span selected by generalised
 # cross-validation) on top; (b) its rate of change; (c) the 405-kyr eccentricity cycle of the rate of change
 # against the reference eccentricity cycle (405-kyr cycle of the amplitude envelope of the 100-kyr band of the
-# gamma-ray record, in phase with true eccentricity whatever the proxy polarity; Arts et al. 2026); (d) phase
-# agreement per astrochronozone. Only Milaiciai-103 is sampled densely enough (11.4 kyr) for the rate of change.
+# gamma-ray record, in phase with true eccentricity whatever the proxy polarity; Arts et al. 2026).
+# Only Milaiciai-103 is sampled densely enough (11.0 kyr) for the rate of change.
 # The records of d13c_time.RData and obj.RData are on an axis with the Silurian-Devonian boundary of
 # Milaiciai-103 at 0; they are moved onto the Table 4 axis with the offset of its tie points (77.1 kyr).
 # Inputs: d13c_time.RData, obj.RData (section 11 of Pridoli_analysis.R), tables/Table4_astrochronozonation.csv.
@@ -23389,15 +23389,15 @@ fig_env("Fig08_carbon", {
   }
   # Drawing: time on the horizontal axis (younger to the left)
   draw <- function() {
-    layout_fig(matrix(1:4, 4, 1), heights = c(1.15, 0.8, 0.8, 0.85))
+    layout_fig(matrix(1:3, 3, 1), heights = c(1.15, 0.8, 1.02))
     par(oma = c(0, 0, 0.3, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1, fg = "grey30", col.axis = INK)
     XR <- rev(YR)
     ML <- 3.8
     leg <- function(...) {
-    u <- par("usr")
-    legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.8, seg.len = 1.6, ...)
-  }
-  ttl <- function(l, s) {
+      u <- par("usr")
+      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.8, seg.len = 1.6, ...)
+    }
+    ttl <- function(l, s) {
       panel_letter(l, line = 0.1)
       mtext(s, side = 3, line = 0.1, adj = 0.04, cex = 0.9, col = INK)
     }
@@ -23414,7 +23414,8 @@ fig_env("Fig08_carbon", {
     lines(RM$t, RM$sm, col = "grey5", lwd = 1.9)
     for (k in seq_len(nrow(Z))) {
       if (Z$centre[k] < max(XR) && Z$centre[k] > min(XR)) {
-        text(Z$centre[k], yr[2] - 0.24 * diff(yr), sub("Prid-", "Přid-", Z$zone[k]), cex = 0.8, col = INK)
+        xc_lbl <- if (Z$zone[k] == "Prid-11") { mean(c(Z$base[k], SDM)) } else { Z$centre[k] }
+        text(xc_lbl, yr[2] - 0.24 * diff(yr), sub("Prid-", "Přid-", Z$zone[k]), cex = 0.76, col = INK)
       }
     }
     mtext(expression(delta^13 * C[carb] ~ "(‰ VPDB)"), side = 2, line = 1.9, las = 0, cex = 0.85)
@@ -23433,7 +23434,8 @@ fig_env("Fig08_carbon", {
     ttl("b", "rate of change")
     leg(legend = c("rate of change"), col = COLM, lwd = 1.55)
     # (c) its 405-kyr cycle and the reference eccentricity cycle
-    plot(NA, ylim = c(-1.15, 1.15), xlim = XR, xaxs = "i", xaxt = "n", xlab = "", ylab = "")
+    par(mar = c(2.6, ML, 1.3, 10.5))
+    plot(NA, ylim = c(-1.15, 1.15), xlim = XR, xaxs = "i", xlab = "", ylab = "")
     zb(c(-2, 2))
     abline(h = 0, col = "grey70")
     ok <- is.finite(RM$r)
@@ -23441,28 +23443,13 @@ fig_env("Fig08_carbon", {
     lines(PM$g, nz(PM$e), col = "#D97706", lwd = 1.7)
     lines(PM$g, nz(PM$a), col = COLM, lwd = 1.85)
     mtext("normalised", side = 2, line = 1.9, las = 0, cex = 0.85)
+    mtext("astrochronozone axis (kyr, Table 4; older to the right)", side = 1, line = 1.4,
+        cex = 0.9)
     ttl("c", "405-kyr eccentricity cycle of the rate of change and reference eccentricity cycle")
     leg(legend = c("rate of change", "its 405-kyr cycle", "reference 405-kyr", "eccentricity cycle"),
         col = c("grey55", COLM, "#D97706", NA), lwd = c(0.85, 1.85, 1.7, NA))
-    # (d) phase agreement per astrochronozone
-    par(mar = c(2.6, ML, 1.3, 10.5))
-    plot(NA, ylim = c(-1.08, 1.08), xlim = XR, xaxs = "i", xlab = "", ylab = "", yaxt = "n")
-    rect(-1e4, 0, 1e4, 1.08, col = "#005EB826", border = NA)
-    rect(-1e4, -1.08, 1e4, 0, col = "#D4490026", border = NA)
-    zb(c(-2, 2))
-    abline(h = 0, col = "grey35")
-    h <- 150
-    bar_cols <- ifelse(PM$tab$cosdphi >= 0, adjustcolor(COLM, 0.90), adjustcolor("#D44900", 0.88))
-    rect(PM$tab$centre_kyr - h, 0, PM$tab$centre_kyr + h, PM$tab$cosdphi, col = bar_cols, border = "grey20", lwd = 0.4)
-    axis(2, at = c(-1, 0, 1))
-    mtext("phase\nagreement", side = 2, line = 1.6, las = 0, cex = 0.85)
-    mtext("astrochronozone axis (kyr, Table 4; older to the right)", side = 1, line = 1.4,
-        cex = 0.9)
-    ttl("d", "phase agreement per astrochronozone")
-    leg(legend = c("cos of the mean phase", "difference per zone", "in phase (> 0)", "antiphase (< 0)"),
-        col = c(adjustcolor(COLM, 0.90), NA, "#005EB875", "#D4490075"), pch = c(15, NA, 15, 15), pt.cex = 1.5)
   }
-  register_figure("Fig08_carbon", draw, h = 175)
+  register_figure("Fig08_carbon", draw, h = 142)
 })
 
 ## Fig. 9: the 2.4-Myr eccentricity modulation ####
