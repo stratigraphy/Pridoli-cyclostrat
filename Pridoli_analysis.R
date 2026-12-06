@@ -23942,9 +23942,9 @@ fig_env("Fig09_24Myr", {
       panel_letter(letters[i], line = 0.05)
       mtext(NAM[[n]], side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       u <- par("usr")
-      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.75, seg.len = 1.4, y.intersp = 0.95,
+      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.74, seg.len = 1.4, y.intersp = 0.95,
           legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (envelope)",
-              "2.4-Myr (direct)"),
+              if (sgn[[n]] > 0) "2.4-Myr (direct, +)" else "2.4-Myr (direct, -)"),
           col = c("grey52", COL[[n]], COL[[n]], "grey10", "grey10"), lwd = c(0.85, 0.85, 1.8, 1.9, 1.25),
           lty = c(1, 1, 1, 1, 2))
     }
@@ -23965,17 +23965,18 @@ fig_env("Fig09_24Myr", {
       panel_letter(letters[3 + j], line = 0.05)
       u <- par("usr")
       legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.78, seg.len = 1.45,
-          legend = c("Cellon", "Milaičiai-103", "Klonk core"), col = c(COL[["C"]], COL[["M"]], COL[["K"]]),
+          legend = if (j == 1) c("Cellon", "Milaičiai-103", "Klonk core") else c("Cellon (-)", "Milaičiai-103 (+)", "Klonk core (-)"),
+          col = c(COL[["C"]], COL[["M"]], COL[["K"]]),
           lwd = 1.95, lty = if (j == 1) { 1 } else { 2 })
-      mtext(if (j == 1) { sprintf("envelope route, agreement %+.3f", sc_am) } else {
-        sprintf("direct route, agreement %+.3f", sc_di) }, side = 3, line = 0.05, adj = 0.04, cex = 0.9)
+      mtext(if (j == 1) { sprintf("envelope route (polarity-free), agreement %+.3f (P < 0.001)", sc_am) } else {
+        sprintf("direct route (best signs: M+, K-, C-), agreement %+.3f (n.s., P = 0.75)", sc_di) }, side = 3, line = 0.05, adj = 0.04, cex = 0.88)
       if (j == 2) {
         mtext("time before the Silurian-Devonian boundary (kyr), older to the right", side = 1, line = 1.35, cex = 0.9)
       }
     }
     for (i in 1:3) {
       n <- ORD[i]
-      par(mar = c(2.5, if (i == 1) { 4.0 } else { 0.8 }, 2.2, 0.3))
+      par(mar = c(2.5, if (i == 1) { 4.0 } else { 0.8 }, 3.1, 0.3))
       Wr <- WV[[n]]$r
       pr <- Wr$Period
       ar <- wv_avg(Wr)
@@ -23989,14 +23990,15 @@ fig_env("Fig09_24Myr", {
         mtext("mean power", side = 2, line = 0.6, las = 0, cex = 0.85)
       }
       orbi <- ORB("depth", w405 = orb_fit(Wr, 405, lo = 0.95, hi = 1.05, bands = c("E1", "E2", "E405")))
-      orb_bands(orbi, ylim = c(-1, 2), col = "#C1121F35", per = pr, cex = 0.8, stagger = TRUE)
+      orb_bands(orbi, ylim = c(-1, 2), col = "#C1121F35", per = pr, cex = 0.78, stagger = TRUE)
       lines(log2(pr), ar, col = "grey20", lwd = 1.4)
       lines(log2(pr), ae, col = COL[[n]], lwd = 1.95)
       tk <- c(100, 405, 2400)
       tk <- tk[tk > min(pr) & tk < max(pr)]
       axis(1, log2(tk), tk)
       box(col = "black", lwd = 0.85)
-      panel_letter(letters[5 + i], line = 1.15)
+      panel_letter(letters[5 + i], line = 2.15)
+      mtext(strsplit(NAM[[n]], " \\(")[[1]][1], side = 3, line = 2.15, adj = 0.14, cex = 0.88, col = COL[[n]], font = 2)
     }
     par(mar = c(0.4, 0.1, 0.4, 0.1))
     plot.new()
