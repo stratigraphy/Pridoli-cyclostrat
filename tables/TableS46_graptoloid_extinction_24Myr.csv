@@ -1,14 +1,12 @@
 "kind","axis_kyr","age_Ma","astrochronozone","after_preceding_minimum_kyr"
-"2.4-Myr minimum",5000,423.62,"Ludf-5",0
-"2.4-Myr maximum",4670,423.29,"Ludf-5",330
-"2.4-Myr minimum",4550,423.17,"Ludf-6",0
-"2.4-Myr maximum",4010,422.63,"Prid-1",540
-"2.4-Myr minimum",2990,421.61,"Prid-4",0
-"onset of enhanced extinction",2953,421.57,"Prid-4",37
-"end of enhanced extinction",2053,420.67,"Prid-6",937
-"2.4-Myr maximum",1960,420.58,"Prid-6",1030
-"2.4-Myr minimum",940,419.56,"Prid-9",0
-"2.4-Myr maximum",-20,418.6,"Prid-11",960
-"2.4-Myr minimum",-440,418.18,"Loch-1",0
-"2.4-Myr maximum",-470,418.15,"Loch-1",30
-"correlation of extinction rate and 2.4-Myr cycle",NA,NA,NA,-0.04
+"2.4-Myr minimum",5040,423.66,"Ludf-5",0
+"2.4-Myr maximum",4670,423.29,"Ludf-5",370
+"2.4-Myr minimum",4470,423.09,"Ludf-6",0
+"2.4-Myr maximum",3940,422.56,"Prid-1",530
+"2.4-Myr minimum",3000,421.62,"Prid-4",0
+"onset of enhanced extinction",2953,421.57,"Prid-4",47
+"end of enhanced extinction",2053,420.67,"Prid-6",947
+"2.4-Myr maximum",2000,420.62,"Prid-6",1000
+"2.4-Myr minimum",950,419.57,"Prid-9",0
+"2.4-Myr maximum",-140,418.48,"Prid-11",1090
+"correlation of extinction rate and 2.4-Myr cycle",NA,NA,NA,-0.02
