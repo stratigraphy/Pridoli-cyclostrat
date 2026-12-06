@@ -17111,21 +17111,37 @@ if (RUN_PART[["conop"]]) {
       dates0$zone_hi[.j_dev] <- dev_pos$zone_hi[.k_dev]
       dates0$pos_hi[.j_dev] <- dev_pos$pos_hi[.k_dev]
     }
-    # U-Pb uncertainties: use the laboratory-reported Y-level (analytical + tracer) 2-sigma uncertainties directly
-    # (Husson et al. 2016 Table 1; McAdams et al. 2018; Cramer et al. 2012, 2015, 2026), and add the common 238U
-    # decay-constant term (0.107%, 2 sigma; Jaffey et al. 1971) afterwards per simulation draw. S6 (Wren's Nest,
-    # Cramer et al. 2012, used only in P4_with_Altajme) includes the Boise State 2012 protocol offset (-0.72 +- 0.19 Myr).
-    sys_rel2 <- 0.00107
+    # U-Pb uncertainties: enter analytical-only (X-level, 2-sigma) uncertainties for the EARTHTIME CA-ID-TIMS
+    # dates (Cramer et al. 2015; Husson et al. 2016; McAdams et al. 2018) into the spline fit so that the shared
+    # EARTHTIME tracer calibration uncertainty (~0.05%, 2-sigma; Condon et al. 2015; McLean et al. 2015) is not
+    # artificially averaged down as independent noise across dates. Both correlated systematic terms -- EARTHTIME
+    # tracer (0.05%, 2-sigma) and 238U decay constant (0.107%, 2-sigma; Jaffey et al. 1971) -- are then applied
+    # once per Monte Carlo draw (combined systematic 2-sigma = 0.118%). S6 (Wren's Nest, Cramer et al. 2012, used
+    # only in P4_with_Altajme) retains the Boise State 2012 protocol offset (-0.72 +- 0.19 Myr).
+    decay_rel2  <- 0.00107
+    tracer_rel2 <- 0.00050
+    sys_rel2    <- sqrt(decay_rel2^2 + tracer_rel2^2)
     dates0$total_sd2_Ma <- dates0$sd2_Ma
     .y_lev <- c(D1 = 0.27, D2 = 0.29, D3 = 0.28, D4 = 0.26, D5 = 0.27, D6 = 0.23, D7 = 0.23,
         S7 = 0.29, S8 = 0.21, S6 = 0.53, GZ1 = 0.56,
         AJ1 = 0.29, AJ2 = 0.18, AJ3 = 0.14, AJ4 = 0.14, AJ5 = 0.15, AJ6 = 0.24, AJ7 = 0.15, AJ8 = 0.15)
+    # Analytical-only (X-level, 2-sigma) uncertainties for EARTHTIME CA-ID-TIMS dates:
+    # S7 (0.20 Ma) and S8 (0.07 Ma) as published in Cramer et al. (2015); D4 (0.20), D5 (0.21), D6 (0.12) as
+    # published in Husson et al. (2016) & McAdams et al. (2018); D1-D3 & D7 obtained by subtracting the 0.040%
+    # ET2535 tracer term (0.17 Ma, 2-sigma) in quadrature from Husson et al. (2016) Y-level uncertainties.
+    .x_lev <- c(D1 = 0.21, D2 = 0.24, D3 = 0.22, D4 = 0.20, D5 = 0.21, D6 = 0.12, D7 = 0.16,
+        S7 = 0.20, S8 = 0.07)
     dates0$age_Ma[dates0$id == "S6"] <- 427.86 - (0.39 + 1.05) / 2
     for (.nm_y in names(.y_lev)) {
       .jy <- which(dates0$id == .nm_y)
       if (length(.jy) == 1) {
-        dates0$sd2_Ma[.jy] <- .y_lev[[.nm_y]]
-        dates0$unc_level[.jy] <- "2s Y (X + tracer, as reported)"
+        if (.nm_y %in% names(.x_lev)) {
+          dates0$sd2_Ma[.jy] <- .x_lev[[.nm_y]]
+          dates0$unc_level[.jy] <- "2s X (analytical only; EARTHTIME tracer + decay constant correlated)"
+        } else {
+          dates0$sd2_Ma[.jy] <- .y_lev[[.nm_y]]
+          dates0$unc_level[.jy] <- "2s Y (X + tracer, as reported)"
+        }
       }
     }
     .j6 <- which(dates0$id == "S6")
@@ -17135,36 +17151,35 @@ if (RUN_PART[["conop"]]) {
     }
     is_total <- grepl("^total$", dates0$unc_level) & grepl("ID-TIMS", dates0$method)
     dates0$sd2_Ma[is_total] <- round(sqrt(pmax(dates0$total_sd2_Ma[is_total]^2 -
-        (sys_rel2 * dates0$age_Ma[is_total])^2, 0.05^2)), 3)
+        (decay_rel2 * dates0$age_Ma[is_total])^2, 0.05^2)), 3)
     .ash$sd2_Y_Ma <- dates0$sd2_Ma[match(.ash$id, dates0$id)]
     .ash$sd2_Z_Ma <- dates0$total_sd2_Ma[match(.ash$id, dates0$id)]
     # Keep all individual Devonian dates for the 10-date diagnostic test (Table S38) before combining D4-D6
     dates_all_dev <- dates0
     # Combine D4 (H2-4), D5 (H1-1) and D6 (CV-2 Judds Falls Bentonite) into a single shared Rickard's ash /
-    # Judds Falls horizon in conopR so one ash bed is not triple-counted across position draws or EARTHTIME tracer error:
+    # Judds Falls horizon in conopR so one ash bed is not triple-counted across position draws:
     # published analytical 2s X = c(0.20, 0.21, 0.12) Ma (Husson et al. 2016 Table 1; McAdams et al. 2018) ->
-    # inverse-variance mean 417.613 +- 0.092 Ma (2s X, MSWD = 0.35), combined once in quadrature with the shared
-    # EARTHTIME tracer uncertainty (0.210 Ma, 2s) -> 417.613 +- 0.229 Ma (2s Y).
+    # inverse-variance mean 417.613 +- 0.092 Ma (2s X, MSWD = 0.35); shared EARTHTIME tracer + 238U decay
+    # constant (0.118%, 2s) applied once per Monte Carlo draw afterwards.
     .x_rick <- c(0.20, 0.21, 0.12)
     .a_rick <- c(417.56, 417.68, 417.61)
     .w_rick <- 1 / (.x_rick / 2)^2
     .mean_rick <- round(sum(.w_rick * .a_rick) / sum(.w_rick), 3)
-    .sd2x_rick <- 2 / sqrt(sum(.w_rick))
-    .sd2y_rick <- round(sqrt(.sd2x_rick^2 + 0.210^2), 3)
-    .sd2z_rick <- round(sqrt(.sd2y_rick^2 + (sys_rel2 * .mean_rick)^2), 2)
+    .sd2x_rick <- round(2 / sqrt(sum(.w_rick)), 3)
+    .sd2z_rick <- round(sqrt(.sd2x_rick^2 + (sys_rel2 * .mean_rick)^2), 2)
     .j_d4 <- which(dates0$id == "D4")
     dates0$id[.j_d4] <- "D4_6"
     dates0$sample[.j_d4] <- "H2-4 / H1-1 / CV-2 (Rickard's ash - Judds Falls Bentonite)"
     dates0$section[.j_d4] <- "Sections H2, H1 & Cherry Valley, NY (combined)"
     dates0$age_Ma[.j_d4] <- .mean_rick
-    dates0$sd2_Ma[.j_d4] <- .sd2y_rick
+    dates0$sd2_Ma[.j_d4] <- .sd2x_rick
     dates0$total_sd2_Ma[.j_d4] <- .sd2z_rick
-    dates0$unc_level[.j_d4] <- "2s Y (analytical weighted mean +-0.09 Ma + shared EARTHTIME tracer +-0.21 Ma)"
+    dates0$unc_level[.j_d4] <- "2s X (analytical weighted mean +-0.09 Ma; EARTHTIME tracer + decay constant correlated)"
     dates0$reference[.j_d4] <- "Husson et al. 2016 EPSL 436:108-120; McAdams et al. 2018 Lethaia 51:344-356"
     dates0$use[dates0$id %in% c("D5", "D6")] <- FALSE
     .ash$conop_constraint <- ifelse(.ash$id %in% c("D4", "D5", "D6"),
-        sprintf("Combined as D4_6 (%.2f +- %.2f Ma 2s Y; total +- %.2f Ma)", .mean_rick, .sd2y_rick, .sd2z_rick),
-        sprintf("%s (%.2f +- %.2f Ma 2s Y)", .ash$id, .ash$age_Ma, .ash$sd2_Y_Ma))
+        sprintf("Combined as D4_6 (%.2f +- %.2f Ma 2s X; total +- %.2f Ma)", .mean_rick, .sd2x_rick, .sd2z_rick),
+        sprintf("%s (%.2f +- %.2f Ma 2s X)", .ash$id, .ash$age_Ma, .ash$sd2_Y_Ma))
     write.csv(.ash, file.path("..", "tables", "TableS38b_Helderberg_ash_placement.csv"), row.names = FALSE, fileEncoding = "UTF-8")
     cat("Helderberg D1-D7 placement on Pozar-CS & astrochronozonation:\n")
     print(.ash[, c("id", "sample", "age_Ma", "sd2_Y_Ma", "pozar_h_lo_m", "pozar_h_hi_m", "kyr_after_SD_lo", "kyr_after_SD_hi",
