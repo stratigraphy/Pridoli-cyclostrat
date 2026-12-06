@@ -2847,13 +2847,20 @@ scal <- function(W, xlim=NULL, ylab="wavelength (m)", xlab="depth (m)",
 ## circm: circular mean of phase differences d (radians), returned in degrees.
 ## cleanp: matrix version of clean_proxy (sorted, complete rows). regrid: resample to step dz by linear interpolation and z-score; returns list(z, y).
 ## Signal helpers (cosine-tapered zero-phase FFT band pass)
-bpf <- function(y, dt, lo, hi, taper = 0.25) {   # lo/hi are PERIODS
+bpf <- function(y, dt, lo, hi, taper = 0.25, mirror = FALSE) {   # lo/hi are PERIODS
   flow <- 1/hi
   fhigh <- 1/lo
   n <- length(y)
   y <- y - mean(y)
-  np <- 2^ceiling(log2(2*n))
-  Y <- fft(c(y, rep(0, np-n)))
+  if (mirror) {
+    yp <- c(rev(y), y, rev(y))
+    n2 <- length(yp)
+    np <- 2^ceiling(log2(2*n2))
+    Y <- fft(c(yp, rep(0, np-n2)))
+  } else {
+    np <- 2^ceiling(log2(2*n))
+    Y <- fft(c(y, rep(0, np-n)))
+  }
   f <- abs(c(0:(np/2), -((np/2-1):1))/(np*dt))
   bw <- (fhigh-flow)*taper
   H <- rep(0, np)
@@ -2862,7 +2869,8 @@ bpf <- function(y, dt, lo, hi, taper = 0.25) {   # lo/hi are PERIODS
   H[k] <- 0.5*(1-cos(pi*(f[k]-(flow-bw))/bw))
   k <- f > fhigh    & f < fhigh+bw
   H[k] <- 0.5*(1+cos(pi*(f[k]-fhigh)/bw))
-  Re(fft(Y*H, inverse=TRUE)/np)[1:n]
+  out <- Re(fft(Y*H, inverse=TRUE)/np)
+  if (mirror) out[(n+1):(2*n)] else out[1:n]
 }
 envf <- function(y) {
   n <- length(y)
@@ -6249,12 +6257,13 @@ ENV <- E100
 AM24 <- E100
 DIR24 <- E100
 for (.i_s24 in seq_along(S)) {
-  E100[[.i_s24]] <- bpf(S[[.i_s24]]$y, DT, 95, 125)
+  .y_dt <- stats::residuals(stats::lm(S[[.i_s24]]$y ~ S[[.i_s24]]$g))
+  E100[[.i_s24]] <- bpf(.y_dt, DT, 95, 125, mirror = TRUE)
   ENV[[.i_s24]] <- envf(E100[[.i_s24]])
-  AM24[[.i_s24]] <- bpf(ENV[[.i_s24]], DT, 1800, 2800)
-  DIR24[[.i_s24]] <- bpf(S[[.i_s24]]$y, DT, 1800, 2800)
+  AM24[[.i_s24]] <- bpf(ENV[[.i_s24]], DT, 1800, 2800, mirror = TRUE)
+  DIR24[[.i_s24]] <- bpf(.y_dt, DT, 1800, 2800, mirror = TRUE)
 }
-AMold<- bpf(envf(bpf(Kold$y,DT,95,125)), DT, 1800, 2800)
+AMold<- bpf(envf(bpf(stats::residuals(stats::lm(Kold$y ~ Kold$g)),DT,95,125,mirror=TRUE)), DT, 1800, 2800, mirror=TRUE)
 ## The 2.4-Myr cycles of the envelope route with their time axes, for the comparison with graptoloid extinction (Table S46)
 am24_save <- list()
 for (.s24 in names(S)) {
@@ -16703,10 +16712,11 @@ local({
   LPk <- numeric(0)
   for (n in names(SECN)) {
     S[[n]] <- toT(RAW[[n]], TPR[[n]])
-    E100[[n]] <- bpf(S[[n]]$y, DT, 95, 125)
+    .y_dt <- stats::residuals(stats::lm(S[[n]]$y ~ S[[n]]$g))
+    E100[[n]] <- bpf(.y_dt, DT, 95, 125, mirror = TRUE)
     ENV[[n]] <- envf(E100[[n]])
-    AM24[[n]] <- bpf(ENV[[n]], DT, 1800, 2800)
-    DIR24[[n]] <- bpf(S[[n]]$y, DT, 1800, 2800)
+    AM24[[n]] <- bpf(ENV[[n]], DT, 1800, 2800, mirror = TRUE)
+    DIR24[[n]] <- bpf(.y_dt, DT, 1800, 2800, mirror = TRUE)
     LPk[n] <- at1(TPR[[n]], LP[[n]])
   }
 
