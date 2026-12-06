@@ -23998,7 +23998,7 @@ fig_env("Fig09_24Myr", {
       axis(1, log2(tk), tk)
       box(col = "black", lwd = 0.85)
       panel_letter(letters[5 + i], line = 2.15)
-      mtext(strsplit(NAM[[n]], " \\(")[[1]][1], side = 3, line = 2.15, adj = 0.14, cex = 0.88, col = COL[[n]], font = 2)
+      mtext(sub("mag\\. susceptibility", "mag. susc.", NAM[[n]]), side = 3, line = 2.15, adj = 0.14, cex = 0.78, col = COL[[n]], font = 2)
     }
     par(mar = c(0.4, 0.1, 0.4, 0.1))
     plot.new()
