@@ -23480,15 +23480,21 @@ fig_env("Fig03_Cellon", {
     xl <- c(max(g), min(g))   # flush at both ends so strips, record and scalogram align cleanly
     par(mar = c(0, 4.6, 0.2, 0))
     strat_strips("C", xl)
-    # Use the actual wavelet-extracted 405-kyr eccentricity component along the tracked curve (rising to 5.6 m in the Ludfordian)
-    c405 <- if (exists("Cellon_strat_405", envir = globalenv())) {
-      cc <- get("Cellon_strat_405", envir = globalenv())
-      list(x = cc[, 1], y = as.numeric(scale(cc[, 2])) * 0.95)
-    } else {
-      list(x = g, y = bpf(y, 0.02, 1.1, 2.6) * 2.2)
-    }
+    # Extract the 405-kyr eccentricity component in the track-tuned time domain (mirror-padded to avoid edge ringing)
+    # and map back to depth so the extracted green curve coincides exactly with the tracked period across the entire section
+    ct_ord <- CT[order(CT[, 2]), ]
+    pz <- stats::approx(ct_ord[, 2], ct_ord[, 3], xout = g, rule = 2)$y
+    t_rel <- c(0, cumsum(diff(g) * 405 / ((pz[-1] + pz[-length(pz)]) / 2)))
+    dat_t <- astrochron::linterp(cbind(t_rel, y), dt = 5, genplot = FALSE, verbose = FALSE)
+    n_t <- nrow(dat_t); npad <- 240L; dt_t <- 5
+    y_pad <- c(rev(dat_t[2:(npad + 1L), 2]), dat_t[, 2], rev(dat_t[(n_t - npad):(n_t - 1L), 2]))
+    t_pad <- seq(dat_t[1, 1] - npad * dt_t, by = dt_t, length.out = length(y_pad))
+    bp_pad <- astrochron::taner(cbind(t_pad, y_pad), flow = 1 / 470, fhigh = 1 / 350, roll = 1e4,
+        genplot = FALSE, verbose = FALSE)
+    bp_t <- bp_pad[(npad + 1L):(npad + n_t), ]
+    y405_z <- as.numeric(scale(stats::approx(bp_t[, 1], bp_t[, 2], xout = t_rel, rule = 2)$y)) * 0.95
     depth_unit(g, y, W, xl, orbc, s = "C", ML = 4.6, xaxis = TRUE, xlab = "height in the Cellon section (m)",
-        extra = list(list(x = c405$x, y = c405$y, col = "#00875A", lwd = 1.65)),
+        extra = list(list(x = g, y = y405_z, col = "#00875A", lwd = 1.65)),
         track = CT[, c(2, 3)], letter = NULL, title = "induration (grey) and its 405-kyr eccentricity component (green)")
   }
   register_figure("Fig03_Cellon", draw, h = 104)
