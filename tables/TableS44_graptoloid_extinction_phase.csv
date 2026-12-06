@@ -1,10 +1,10 @@
 "quantity","value"
-"mean phase (degrees; 0 = 405-kyr maximum)",-14.349
-"phase 95% range, lower",-183.377
-"phase 95% range, upper",151.189
-"resultant length R",0.147
+"mean phase (degrees; 0 = 405-kyr maximum)",-88.75
+"phase 95% range, lower",-258.921
+"phase 95% range, upper",79.003
+"resultant length R",0.126
 "effective number of levels",25.924
-"Rayleigh p",0.573
-"replicates with phase within +-90 degrees of a maximum (%)",52.5
-"trial period with the largest R (kyr)",320
-"largest R of the trial periods",0.391
+"Rayleigh p",0.667
+"replicates with phase within +-90 degrees of a maximum (%)",53
+"trial period with the largest R (kyr)",250
+"largest R of the trial periods",0.4

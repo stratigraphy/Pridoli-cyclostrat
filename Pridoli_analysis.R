@@ -18279,7 +18279,7 @@ if (RUN_PART[["conop"]]) {
         legend("topleft", c("Nelson-Aalen kernel, h = 50 kyr (95% band)", "h = 100 kyr", "h = 200 kyr", "Foote boundary-crosser (0.125 Myr bins)"),
             col = c("#C1121F", "#005EB8", "#00875A", "grey15"), lwd = c(1.8, 1.4, 1.4, 1.7), lty = c(1, 1, 2, 1), bty = "n", cex = 0.78)
 
-        plot(NA, xlim = xl, ylim = c(0, ym_p), xlab = "Recalibrated age (Ma, scenario P1)", ylab = "", xaxs = "i", yaxs = "i")
+        plot(NA, xlim = xl, ylim = c(0, ym_p), xlab = "Recalibrated age (Ma)", ylab = "", xaxs = "i", yaxs = "i")
         mtext("Origination rate p\n(per lineage-Myr)", side = 2, line = 2.4, las = 0, cex = 0.85)
         polygon(c(kr$age_Ma, rev(kr$age_Ma)), c(kr$p_lo95, rev(kr$p_hi95)), col = "#C1121F40", border = NA)
         lines(kr$age_Ma, kr$p_per_Myr, col = "#C1121F", lwd = 1.8)
@@ -18789,7 +18789,7 @@ if (RUN_PART[["conop"]]) {
       # Top group banners + column headers (clean clearance above 3-line headers; zero crowding)
       segments(0.00, y_young - 0.58, 2.22, y_young - 0.58, col = "black", lwd = 0.85, xpd = NA)
       segments(2.76, y_young - 0.58, 10.30, y_young - 0.58, col = "black", lwd = 0.85, xpd = NA)
-      mtext(c("GTS2020", "Recalibrated (this study, scenario P1; boundary ages in Ma \u00b1 95%)"),
+      mtext(c("GTS2020", "Recalibrated (this study; boundary ages in Ma \u00b1 95%)"),
           side = 3, at = c(1.11, 6.53), line = 2.80, cex = 0.75, font = 2)
       mtext(c("graptolite /\nconodont\nzonation", "stage", "stage",
           "graptolite\nzonation", "conodont\nzonation", "astrochrono-\nzone\n(405 kyr)"), side = 3,
@@ -18810,7 +18810,7 @@ if (RUN_PART[["conop"]]) {
       text(xk[1] + 0.46, yk[3], "405-kyr astrochronozone (P\u0159\u00eddol\u00ed shaded; Table 4)", adj = c(0, 0.5), cex = 0.60, xpd = NA)
 
       segments(xk[2], yk[1], xk[2] + 0.34, yk[1], col = CI_RED, lwd = 1.45, xpd = NA)
-      text(xk[2] + 0.46, yk[1], "stage-boundary correlation (GTS2020 to scenario P1)", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+      text(xk[2] + 0.46, yk[1], "stage-boundary correlation (GTS2020 to this study)", adj = c(0, 0.5), cex = 0.60, xpd = NA)
 
       segments(xk[2], yk[2], xk[2] + 0.13, yk[2], col = CI_BLUE, lwd = 0.85, xpd = NA)
       text(xk[2] + 0.17, yk[2], "Ma\n\u00b195%", adj = c(0, 0.5), cex = 0.46, col = CI_BLUE, xpd = NA)
@@ -19776,7 +19776,7 @@ local({
       tk_s9 <- tk_s9[keep_s9]; ax_s9 <- ax_s9[keep_s9]
       pm_s9 <- stats::approx(RECAL_PM_AGE_MA, RECAL_PM95_KYR, xout = tk_s9, rule = 2)$y / 1000
       axis(4, at = ax_s9, labels = sprintf("%.1f \u00b1 %.2f", tk_s9, pm_s9), cex.axis = 0.78, col = "black", col.ticks = "black")
-      mtext("calibrated age (Ma, scenario P1) \u00b1 95% interval", 4, 4.6, las = 0, cex = 0.80)
+      mtext("calibrated age (Ma) \u00b1 95% interval", 4, 4.6, las = 0, cex = 0.80)
     }
   }
   register_legacy("FigS9_graptoloid_extinction", draw_s8, 7.2, 5.6, 9)
