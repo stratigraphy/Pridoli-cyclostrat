@@ -2035,7 +2035,7 @@ out_block("Table 4 - Pridoli astrochronozonation", {
   ZONE_NAMES <- character(length(.zc))
   for (k in seq_along(.zc)) {
     if (k < .i_lp) {
-      ZONE_NAMES[k] <- paste0("Ludf-", k - .i_lp + 9)
+      ZONE_NAMES[k] <- paste0("Ludf-", k - .i_lp + 7)
     } else if (k <= .i_sd) {
       ZONE_NAMES[k] <- paste0("Prid-", k - .i_lp + 1)
     } else {
@@ -3715,7 +3715,7 @@ Cellon <- emp(rownames(cz), cz$bottom, cz$Top)
 ## Zone names for the 405-kyr cycles (astrochronozones, Table 4): ordered from oldest (largest time) to youngest.
 ## .zb/.zt = bottom/top of each cycle from the maxima in `mxs`; .LP/.SD = LP and SD in Lith_tpts. Cycles are
 ## named Ludf-n below the LP boundary, Prid-n between LP and SD, and Loch-n above SD. NOTE: the Ludf numbering
-## is upward and ends at Ludf-9 below the L-P boundary (the absolute numbers are a convention); the result is mxs_astr_zones (cycle midpoint, name).
+## is upward and ends at Ludf-6 below the L-P boundary (6 x 405 kyr = 2.43 Myr matching the ~2.34 Myr Ludfordian); the result is mxs_astr_zones (cycle midpoint, name).
 ## GSSP uses the core tie points after the depth shift (see Table 2 block)
 ## zone names, derived the same way as in the Table 4 block
 .m <- sort(mxs[,1], decreasing=TRUE)
@@ -3728,7 +3728,7 @@ Cellon <- emp(rownames(cz), cz$bottom, cz$Top)
 .nm <- character(length(.zb))
 for (k in seq_along(.zb)) {
   .nm[k] <- if (k < .i_lp) {
-    paste0("Ludf-", k-.i_lp+9)
+    paste0("Ludf-", k-.i_lp+7)
   } else if (k <= .i_sd) {
     paste0("Prid-", k-.i_lp+1)
   } else {
@@ -19263,7 +19263,7 @@ local({
   COL <- c(Cellon = "#00875A", `Milaiciai-103` = "#005EB8", Klonk = "#D44900")
   INK <- "black"
   RED <- "#C1121F"
-  YL <- c(T4$astro_base_kyr[T4$zone == "Ludf-8"], T4$astro_top_kyr[T4$zone == "Loch-1"])
+  YL <- c(T4$astro_base_kyr[T4$zone == "Ludf-6"], T4$astro_top_kyr[T4$zone == "Loch-1"])
   MID6 <- T4$astro_centre_kyr[T4$zone == "Prid-6"]
   CX <- 1   # base text size; the device pointsize is 9.5 pt (at least 7 pt for every label at a print width of 6.5 in)
   smooth_cont <- function(x, y, sig) {
@@ -19692,7 +19692,7 @@ local({
   draw_s8 <- function() {
     CH <- read.csv(file.path(TD, "TableS43b_graptoloid_cumulative_extinction.csv"), stringsAsFactors = FALSE)
     PRC <- "#F2A6A6"
-    YS <- c(T4$astro_base_kyr[T4$zone == "Ludf-8"], T4$astro_top_kyr[T4$zone == "Loch-1"])
+    YS <- c(T4$astro_base_kyr[T4$zone == "Ludf-6"], T4$astro_top_kyr[T4$zone == "Loch-1"])
     T4_s9 <- T4[T4$astro_base_kyr <= YS[1] + 5 & T4$astro_top_kyr >= YS[2] - 5, ]
     layout(matrix(1:6, 1), widths = c(0.62, 0.90, 0.92, 0.90, 0.92, 0.82))
     par(oma = c(3.2, 4.0, 2.8, 6.0), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex = 1, col.axis = INK, fg = "black")
