@@ -6270,10 +6270,11 @@ iph <- function(y){
   e100_c <- bpf(yc, dt_grid, 95, 125)
   env_c  <- envf(e100_c)
   keep_prid <- gc <= t_hi[1]
-  list(g = gc[keep_prid], y = yc[keep_prid],
+  sc_raw <- toT.fig24_new(data.frame(z = sub_a[, 1], y = sub_a[, 2]), tpr_c)
+  list(g = gc[keep_prid], y = sc_raw$y,
        e100 = e100_c[keep_prid], env = env_c[keep_prid],
        am24 = bpf(env_c, dt_grid, 1800, 2800)[keep_prid],
-       di24 = bpf(yc,    dt_grid, 1800, 2800)[keep_prid],
+       di24 = bpf(sc_raw$y, dt_grid, 1800, 2800),
        hiatus = t_hi)
 }
 .cel24 <- .build_cellon_24(TPR$C, DT)
@@ -16781,11 +16782,12 @@ local({
   .e100_c <- bpf(.yc_lin, DT, 95, 125)
   .ec_lin <- envf(.e100_c)
   .keep_c <- .gc <= .t_hi[1]
-  S[["C"]]     <- list(g = .gc[.keep_c], y = .yc_lin[.keep_c])
+  .sc_raw <- toT(RAW[["C"]], TPR[["C"]])
+  S[["C"]]     <- list(g = .gc[.keep_c], y = .sc_raw$y)
   E100[["C"]]  <- .e100_c[.keep_c]
   ENV[["C"]]   <- .ec_lin[.keep_c]
   AM24[["C"]]  <- bpf(.ec_lin, DT, 1800, 2800)[.keep_c]
-  DIR24[["C"]] <- bpf(.yc_lin, DT, 1800, 2800)[.keep_c]
+  DIR24[["C"]] <- bpf(.sc_raw$y, DT, 1800, 2800)
   LPk["C"]     <- at1(TPR[["C"]], LP[["C"]])
 
   # Agreement of the 2.4-Myr cycles between the sections (Section S6)
@@ -23938,7 +23940,7 @@ fig_env("Fig09_24Myr", {
       abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 1.0)
       box(col = "black", lwd = 0.85)
       panel_letter(letters[i], line = 0.05)
-      mtext(strsplit(NAM[[n]], " \\(")[[1]][1], side = 3, line = 0.05, adj = 0.04, cex = 0.9)
+      mtext(NAM[[n]], side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       u <- par("usr")
       legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.75, seg.len = 1.4, y.intersp = 0.95,
           legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (envelope)",
