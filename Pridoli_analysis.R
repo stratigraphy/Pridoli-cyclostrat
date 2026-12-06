@@ -23480,8 +23480,15 @@ fig_env("Fig03_Cellon", {
     xl <- c(max(g), min(g))   # flush at both ends so strips, record and scalogram align cleanly
     par(mar = c(0, 4.6, 0.2, 0))
     strat_strips("C", xl)
+    # Use the actual wavelet-extracted 405-kyr eccentricity component along the tracked curve (rising to 5.6 m in the Ludfordian)
+    c405 <- if (exists("Cellon_strat_405", envir = globalenv())) {
+      cc <- get("Cellon_strat_405", envir = globalenv())
+      list(x = cc[, 1], y = as.numeric(scale(cc[, 2])) * 0.95)
+    } else {
+      list(x = g, y = bpf(y, 0.02, 1.1, 2.6) * 2.2)
+    }
     depth_unit(g, y, W, xl, orbc, s = "C", ML = 4.6, xaxis = TRUE, xlab = "height in the Cellon section (m)",
-        extra = list(list(x = g, y = bpf(y, 0.02, 1.1, 2.6) * 2.2, col = "#00875A", lwd = 1.65)),
+        extra = list(list(x = c405$x, y = c405$y, col = "#00875A", lwd = 1.65)),
         track = CT[, c(2, 3)], letter = NULL, title = "induration (grey) and its 405-kyr eccentricity component (green)")
   }
   register_figure("Fig03_Cellon", draw, h = 104)
