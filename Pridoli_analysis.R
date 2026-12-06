@@ -2873,14 +2873,17 @@ bpf <- function(y, dt, lo, hi, taper = 0.25, mirror = FALSE) {   # lo/hi are PER
   if (mirror) out[(n+1):(2*n)] else out[1:n]
 }
 envf <- function(y) {
+  y <- y - mean(y)
   n <- length(y)
-  np <- 2^ceiling(log2(2*n))
-  Y <- fft(c(y-mean(y), rep(0,np-n)))
+  yp <- c(rev(y), y, rev(y))
+  n2 <- length(yp)
+  np <- 2^ceiling(log2(2*n2))
+  Y <- fft(c(yp, rep(0,np-n2)))
   h <- rep(0,np)
   h[1] <- 1
   h[2:(np/2)] <- 2
   h[np/2+1] <- 1
-  Mod(fft(Y*h, inverse=TRUE)/np)[1:n]
+  Mod(fft(Y*h, inverse=TRUE)/np)[(n+1):(2*n)]
 }
 iphf <- function(y) {
   n <- length(y)
@@ -6240,29 +6243,59 @@ iph <- function(y){
   Arg(fft(Y*h,inverse=TRUE)/np)[1:n]
 }
 ## Proxy series in the time domain: Milaiciai-103 (GR), Klonk core (ms column of KNEW) and Cellon
-## (Cellon_strat); Kold is the splined Klonk curve, kept for the comparison in Fig. S9.
+## (extended across the fixed 28.47 m Cardiola-Alticola hiatus of 361.62 kyr to 25.60 m using Arts et al. 2024).
+.build_cellon_24 <- function(tpr_c, dt_grid) {
+  cs0 <- sortNave(read.csv(file.path(DATA, "strat_column.csv"), header = FALSE), genplot = FALSE, verbose = FALSE)
+  cs0[, 2] <- (((cs0[, 2] - min(cs0[, 2])) / (max(cs0[, 2]) - min(cs0[, 2]))) * 4) + 1
+  scd0 <- read.csv(file.path(DATA, "strat_column_depths.csv")); scd0 <- scd0[complete.cases(scd0), ]
+  csd_f <- detrend(linterp(tune(cs0, scd0, extrapolate = TRUE, genplot = FALSE, check = FALSE, verbose = FALSE),
+      dt = 0.01, genplot = FALSE, verbose = FALSE), genplot = FALSE, verbose = FALSE)
+  cb <- read.csv(file.path(DATA, "cellon_below_hiatus_arts2024.csv"))
+  h_kyr <- cb$hiatus_2847_kyr[1]
+  sub_a <- csd_f[csd_f[, 1] >= 28.47 & csd_f[, 1] <= 58.16, ]
+  sub_b <- csd_f[csd_f[, 1] >= 25.60 & csd_f[, 1] <  28.47, ]
+  ta <- at1.fig24_new(tpr_c, sub_a[, 1])
+  t_hi <- c(max(ta), max(ta) + h_kyr)
+  tb <- stats::approx(cb$depth_m, cb$kyr_below_2847 + t_hi[2], xout = sub_b[, 1], rule = 2)$y
+  t_all <- c(ta, tb); v_all <- c(sub_a[, 2], sub_b[, 2])
+  o <- order(t_all); t_all <- t_all[o]; v_all <- v_all[o]; q <- !duplicated(t_all)
+  gc <- seq(ceiling(min(t_all[q])), floor(max(t_all[q])), by = dt_grid)
+  yc <- stats::residuals(stats::lm(as.numeric(scale(stats::approx(t_all[q], v_all[q], xout = gc)$y)) ~ gc))
+  in_gap <- gc > t_hi[1] & gc < t_hi[2]
+  yc[in_gap] <- 0
+  e100_c <- bpf(yc, dt_grid, 95, 125, mirror = TRUE)
+  env_c  <- envf(e100_c)
+  yc_p <- yc; yc_p[in_gap] <- NA_real_
+  e100_p <- e100_c; e100_p[in_gap] <- NA_real_
+  env_p <- env_c; env_p[in_gap] <- NA_real_
+  list(g = gc, y = yc_p, y_lin = yc, e100 = e100_p, env = env_p, env_lin = env_c,
+       am24 = bpf(env_c, dt_grid, 1800, 2800, mirror = TRUE),
+       di24 = bpf(yc,    dt_grid, 1800, 2800, mirror = TRUE),
+       hiatus = t_hi, keep_prid = gc <= t_hi[1])
+}
+.cel24 <- .build_cellon_24(TPR$C, DT)
 S <- list(M=toT.fig24_new(data.frame(z=GR[,1],y=GR[,2]), TPR$M),
     K=toT.fig24_new(data.frame(z=KNEW$depth_m,y=KNEW$ms), TPR$K),
-    C=toT.fig24_new(data.frame(z=Cellon_strat[,1],y=Cellon_strat[,2]), TPR$C))
+    C=list(g=.cel24$g[.cel24$keep_prid], y=.cel24$y_lin[.cel24$keep_prid]))
 ## Copy kept for the two Fig. 14 blocks: the figure loops in between reuse S as a loop variable.
 S_24 <- S
 Kold <- toT.fig24_new(data.frame(z=KOLD[,1],y=KOLD[,2]), TPR$K)
-## The two routes to the 2.4-Myr cycle (Section S6). Envelope route: band-pass the record at
-## 95-125 kyr (E100), take the Hilbert envelope (ENV), band-pass the envelope at 1800-2800 kyr (AM24).
-## Direct route: band-pass the record itself at 1800-2800 kyr (DIR24). Periods are in kyr.
-## The envelope-derived cycle is independent of the proxy's polarity; the direct one is not.
 E100 <- vector("list", length(S))
 names(E100) <- names(S)
 ENV <- E100
 AM24 <- E100
 DIR24 <- E100
-for (.i_s24 in seq_along(S)) {
+for (.i_s24 in c("M", "K")) {
   .y_dt <- stats::residuals(stats::lm(S[[.i_s24]]$y ~ S[[.i_s24]]$g))
   E100[[.i_s24]] <- bpf(.y_dt, DT, 95, 125, mirror = TRUE)
   ENV[[.i_s24]] <- envf(E100[[.i_s24]])
   AM24[[.i_s24]] <- bpf(ENV[[.i_s24]], DT, 1800, 2800, mirror = TRUE)
   DIR24[[.i_s24]] <- bpf(.y_dt, DT, 1800, 2800, mirror = TRUE)
 }
+E100[["C"]]  <- .cel24$e100[.cel24$keep_prid]
+ENV[["C"]]   <- .cel24$env_lin[.cel24$keep_prid]
+AM24[["C"]]  <- .cel24$am24[.cel24$keep_prid]
+DIR24[["C"]] <- .cel24$di24[.cel24$keep_prid]
 AMold<- bpf(envf(bpf(stats::residuals(stats::lm(Kold$y ~ Kold$g)),DT,95,125,mirror=TRUE)), DT, 1800, 2800, mirror=TRUE)
 ## The 2.4-Myr cycles of the envelope route with their time axes, for the comparison with graptoloid extinction (Table S46)
 am24_save <- list()
@@ -6276,11 +6309,13 @@ saveRDS(am24_save, file.path(OUT, "am24_envelope.rds"))
 pd.fig24_new <- function(a,ga,b,gb){
   ov<-c(max(min(ga),min(gb)),min(max(ga),max(gb)))
   g<-seq(ov[1],ov[2],by=DT)
-  pa<-approx(ga,iph(a),xout=g)$y
-  pb<-approx(gb,iph(b),xout=g)$y
+  pa_v<-iph(a); pb_v<-iph(b)
+  pa<-atan2(approx(ga,sin(pa_v),xout=g)$y, approx(ga,cos(pa_v),xout=g)$y)
+  pb<-atan2(approx(gb,sin(pb_v),xout=g)$y, approx(gb,cos(pb_v),xout=g)$y)
   t<-round(0.15*length(g))
   q<-seq_along(g)>t & seq_along(g)<length(g)-t
-  list(g=g[q], d=((pa-pb)[q]*180/pi), m=circm((pa-pb)[q]))
+  d<-Arg(exp(1i*(pa-pb)))*180/pi
+  list(g=g[q], d=d[q], m=circm((pa-pb)[q]))
 }
 ## Pairwise phase differences for the three section pairs: envelope route (P_am), direct route
 ## (P_di) and the envelope route with the splined Klonk curve (P_old).
@@ -16710,7 +16745,7 @@ local({
   AM24 <- list()
   DIR24 <- list()
   LPk <- numeric(0)
-  for (n in names(SECN)) {
+  for (n in c("M", "K")) {
     S[[n]] <- toT(RAW[[n]], TPR[[n]])
     .y_dt <- stats::residuals(stats::lm(S[[n]]$y ~ S[[n]]$g))
     E100[[n]] <- bpf(.y_dt, DT, 95, 125, mirror = TRUE)
@@ -16719,17 +16754,47 @@ local({
     DIR24[[n]] <- bpf(.y_dt, DT, 1800, 2800, mirror = TRUE)
     LPk[n] <- at1(TPR[[n]], LP[[n]])
   }
+  # Cellon: include below-hiatus data (25.60-28.47 m, Cardiola Fm) across the fixed 28.47 m hiatus (361.62 kyr; Arts et al. 2024)
+  .cs0 <- sortNave(read.csv(file.path(DATA, "strat_column.csv"), header = FALSE), genplot = FALSE, verbose = FALSE)
+  .cs0[, 2] <- (((.cs0[, 2] - min(.cs0[, 2])) / (max(.cs0[, 2]) - min(.cs0[, 2]))) * 4) + 1
+  .scd0 <- read.csv(file.path(DATA, "strat_column_depths.csv")); .scd0 <- .scd0[complete.cases(.scd0), ]
+  .csd_all <- detrend(linterp(tune(.cs0, .scd0, extrapolate = TRUE, genplot = FALSE, check = FALSE, verbose = FALSE),
+      dt = 0.01, genplot = FALSE, verbose = FALSE), genplot = FALSE, verbose = FALSE)
+  .cb0 <- read.csv(file.path(DATA, "cellon_below_hiatus_arts2024.csv"))
+  .h_kyr <- .cb0$hiatus_2847_kyr[1]
+  .sub_a <- .csd_all[.csd_all[, 1] >= 28.47 & .csd_all[, 1] <= 58.16, ]
+  .sub_b <- .csd_all[.csd_all[, 1] >= 25.60 & .csd_all[, 1] <  28.47, ]
+  .ta <- at1(TPR[["C"]], .sub_a[, 1])
+  CEL_HIATUS <- c(max(.ta), max(.ta) + .h_kyr)
+  .tb <- stats::approx(.cb0$depth_m, .cb0$kyr_below_2847 + CEL_HIATUS[2], xout = .sub_b[, 1], rule = 2)$y
+  .t_all <- c(.ta, .tb); .v_all <- c(.sub_a[, 2], .sub_b[, 2])
+  .o <- order(.t_all); .t_all <- .t_all[.o]; .v_all <- .v_all[.o]; .q <- !duplicated(.t_all)
+  .gc <- seq(ceiling(min(.t_all[.q])), floor(max(.t_all[.q])), by = DT)
+  .yc_lin <- stats::residuals(stats::lm(as.numeric(scale(stats::approx(.t_all[.q], .v_all[.q], xout = .gc)$y)) ~ .gc))
+  .in_gap <- .gc > CEL_HIATUS[1] & .gc < CEL_HIATUS[2]
+  .yc_lin[.in_gap] <- 0
+  .e100_c <- bpf(.yc_lin, DT, 95, 125, mirror = TRUE)
+  .ec_lin <- envf(.e100_c)
+  .yc_p <- .yc_lin; .yc_p[.in_gap] <- NA_real_
+  .e100_p <- .e100_c; .e100_p[.in_gap] <- NA_real_
+  .env_p <- .ec_lin; .env_p[.in_gap] <- NA_real_
+  S[["C"]]     <- list(g = .gc, y = .yc_p, y_lin = .yc_lin, keep = .gc <= CEL_HIATUS[1])
+  E100[["C"]]  <- .e100_p
+  ENV[["C"]]   <- .env_p
+  ENV_LIN_C    <- .ec_lin
+  AM24[["C"]]  <- bpf(.ec_lin, DT, 1800, 2800, mirror = TRUE)
+  DIR24[["C"]] <- bpf(.yc_lin, DT, 1800, 2800, mirror = TRUE)
+  LPk["C"]     <- at1(TPR[["C"]], LP[["C"]])
 
   # Agreement of the 2.4-Myr cycles between the sections (Section S6)
   iph <- function(y) {
+    y <- y - mean(y)
     n <- length(y)
-    np <- 2^ceiling(log2(2 * n))
-    Y <- fft(c(y - mean(y), rep(0, np - n)))
-    h <- rep(0, np)
-    h[1] <- 1
-    h[2:(np / 2)] <- 2
-    h[np / 2 + 1] <- 1
-    Arg(fft(Y * h, inverse = TRUE) / np)[1:n]
+    yp <- c(rev(y), y, rev(y)); n2 <- length(yp)
+    np <- 2^ceiling(log2(2 * n2))
+    Y <- fft(c(yp, rep(0, np - n2)))
+    h <- rep(0, np); h[1] <- 1; h[2:(np / 2)] <- 2; h[np / 2 + 1] <- 1
+    Arg(fft(Y * h, inverse = TRUE) / np)[(n + 1):(2 * n)]
   }
   circm <- function(d) {
     Arg(mean(exp(1i * d))) * 180 / pi
@@ -16737,8 +16802,9 @@ local({
   pdiff <- function(a, ga, b, gb) {
     ov <- c(max(min(ga), min(gb)), min(max(ga), max(gb)))
     g <- seq(ov[1], ov[2], by = DT)
-    pa <- stats::approx(ga, iph(a), xout = g)$y
-    pb <- stats::approx(gb, iph(b), xout = g)$y
+    pa_v <- iph(a); pb_v <- iph(b)
+    pa <- atan2(stats::approx(ga, sin(pa_v), xout = g)$y, stats::approx(ga, cos(pa_v), xout = g)$y)
+    pb <- atan2(stats::approx(gb, sin(pb_v), xout = g)$y, stats::approx(gb, cos(pb_v), xout = g)$y)
     t <- round(0.15 * length(g))
     q <- seq_along(g) > t & seq_along(g) < length(g) - t
     circm((pa - pb)[q])
@@ -16749,20 +16815,30 @@ local({
   for (k in 1:3) {
     a <- pairs[[k]][1]
     b <- pairs[[k]][2]
-    m_am[k] <- pdiff(AM24[[a]], S[[a]]$g, AM24[[b]], S[[b]]$g)
-    m_di[k] <- pdiff(DIR24[[a]], S[[a]]$g, DIR24[[b]], S[[b]]$g)
+    ga_k <- if (a == "C") S$C$g[S$C$keep] else S[[a]]$g
+    gb_k <- if (b == "C") S$C$g[S$C$keep] else S[[b]]$g
+    am_a <- if (a == "C") AM24$C[S$C$keep] else AM24[[a]]
+    am_b <- if (b == "C") AM24$C[S$C$keep] else AM24[[b]]
+    di_a <- if (a == "C") DIR24$C[S$C$keep] else DIR24[[a]]
+    di_b <- if (b == "C") DIR24$C[S$C$keep] else DIR24[[b]]
+    m_am[k] <- pdiff(am_a, ga_k, am_b, gb_k)
+    m_di[k] <- pdiff(di_a, ga_k, di_b, gb_k)
   }
   sc_am <- mean(cos(m_am * pi / 180))
   c1 <- cos(m_di * pi / 180)
   sc_di <- max(c(c1[1] + c1[2] + c1[3], c1[1] - c1[2] - c1[3], -c1[1] + c1[2] - c1[3], -c1[1] - c1[2] + c1[3]) / 3)
-  cat(sprintf("agreement: envelope route %+.3f, direct route (best of four sign patterns) %+.3f\n", sc_am, sc_di))
+  cat(sprintf("agreement: envelope route %+.3f (M-K %+.1f, M-C %+.1f, K-C %+.1f), direct route %+.3f\n",
+      sc_am, m_am[1], m_am[2], m_am[3], sc_di))
   sgn <- c(M = 1, K = -1, C = -1)   # the best sign pattern of the direct route
 
   # Wavelets
   WV <- list()
   for (n in names(SECN)) {
-    WV[[n]] <- list(r = wvl(S[[n]]$g, S[[n]]$y, dj = 1 / 50, lowerPeriod = 40, upperPeriod = 4000),
-        e = wvl(S[[n]]$g, ENV[[n]], dj = 1 / 50, lowerPeriod = 40, upperPeriod = 4000))
+    y_wv <- if (n == "C") S$C$y_lin[S$C$keep] else S[[n]]$y
+    e_wv <- if (n == "C") ENV_LIN_C[S$C$keep] else ENV[[n]]
+    g_wv <- if (n == "C") S$C$g[S$C$keep] else S[[n]]$g
+    WV[[n]] <- list(r = wvl(g_wv, y_wv, dj = 1 / 50, lowerPeriod = 40, upperPeriod = 4000),
+        e = wvl(g_wv, e_wv, dj = 1 / 50, lowerPeriod = 40, upperPeriod = 4000))
   }
 
 FIGDATA[["Fig09_24Myr"]] <<- environment()
@@ -23839,7 +23915,8 @@ fig_env("Fig09_24Myr", {
   nrm <- function(y) {
     y / sd(y, na.rm = TRUE)
   }
-  XR <- c(min(T4z$astro_top_kyr - mean(SDA)), max(T4z$astro_base_kyr - mean(SDA)))
+  .b_l4_xr <- max(T4z$astro_base_kyr)
+  XR <- c(min(T4z$astro_top_kyr - mean(SDA)), .b_l4_xr + 1215 - mean(SDA))
   ORD <- c("C", "M", "K")
   X24 <- 3.65
   draw <- function() {
@@ -23847,19 +23924,26 @@ fig_env("Fig09_24Myr", {
         c(7, 7, 7, 7), c(8, 9, 10, 11)), heights = c(0.20, 0.22, 0.92, 0.92, 0.92, 0.72, 0.78, 0.95))
     par(oma = c(0, 0, 0.25, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
     MR9 <- 7.8
-    # Stages and astrochronozones above the panels, at the mean position of the three sections relative to their
-    # Silurian-Devonian boundary (the sections differ by up to 180 kyr)
+    # Stages and astrochronozones above the panels (extended through Ludf-3..Ludf-1 to cover Cellon below the 28.47 m hiatus)
     par(mar = c(0, 4.0, 0.5, MR9))
     st <- UN(c("Lochkovian", "Přídolí", "Ludfordian"), c(min(XR), 0, mean(LPk)), c(0, mean(LPk), max(XR)))
     strat_strip(st, XR, identity, "stage", fill = as.list(STAGE_COL))
     par(mar = c(0, 4.0, 0, MR9))
-    az <- UN(sub("Prid-", "P\u0159id-", T4z$zone), T4z$astro_top_kyr - mean(SDA), T4z$astro_base_kyr - mean(SDA))
-    strat_strip(az, XR, identity, "astrochrono-\nzone", cex = 0.62)
+    .b_l4 <- max(T4z$astro_base_kyr)
+    .az_nm <- c(sub("Prid-", "P\u0159id-", T4z$zone), "Ludf-3", "Ludf-2", "Ludf-1")
+    .az_tp <- c(T4z$astro_top_kyr,  .b_l4,       .b_l4 + 405, .b_l4 + 810) - mean(SDA)
+    .az_bs <- c(T4z$astro_base_kyr, .b_l4 + 405, .b_l4 + 810, .b_l4 + 1215) - mean(SDA)
+    az <- UN(.az_nm, .az_tp, .az_bs)
+    strat_strip(az, XR, identity, "astrochrono-\nzone", cex = 0.58)
     for (i in 1:3) {
       n <- ORD[i]
       par(mar = c(0.3, 4.0, 0.95, MR9))
       plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.3), 3.0), type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-3.5, 5.2),
           xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
+      if (n == "C" && exists("CEL_HIATUS")) {
+        rect(CEL_HIATUS[1], -4, CEL_HIATUS[2], 6, col = "grey88", border = NA)
+        text(mean(CEL_HIATUS), -2.45, "hiatus\n(28.47 m)", cex = 0.62, col = "grey30")
+      }
       axis(2, at = c(-3, 0, 3))
       mtext("standardised", side = 2, line = 1.7, las = 0, cex = 0.85)
       lines(S[[n]]$g, E100[[n]], col = COL[[n]], lwd = 0.85)
@@ -23898,8 +23982,8 @@ fig_env("Fig09_24Myr", {
       legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.78, seg.len = 1.45,
           legend = c("Cellon", "Milaičiai-103", "Klonk core"), col = c(COL[["C"]], COL[["M"]], COL[["K"]]),
           lwd = 1.95, lty = if (j == 1) { 1 } else { 2 })
-      mtext(if (j == 1) { sprintf("envelope route, agreement %+.2f", sc_am) } else {
-        sprintf("direct route, agreement %+.2f", sc_di) }, side = 3, line = 0.05, adj = 0.04, cex = 0.9)
+      mtext(if (j == 1) { sprintf("envelope route, agreement %+.3f", sc_am) } else {
+        sprintf("direct route, agreement %+.3f", sc_di) }, side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       if (j == 2) {
         mtext("time before the Silurian-Devonian boundary (kyr), older to the right", side = 1, line = 1.35, cex = 0.9)
       }
