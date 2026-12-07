@@ -12686,7 +12686,6 @@ per_of.fig_astro <- function(k,g){
 }
 TERMS <- list("k+s6"=S6,"k+s3"=S3,"k+g5"=G5,"k+g2"=G2,"k+g4/g3"=G4)
 KOUR <- 21.43                       # Cellon multiplet Solution 2 (60.48 arcsec/yr, 21.43 kyr; Section S7)
-K_CURVE_421 <- 1296 / 60.3532       # Data-constrained monotone k(t) curve at 421 Ma (60.35 arcsec/yr, 21.47 kyr; Section S7)
 n <- length(LAB)
 yy <- n:1
 ## Colour by section.
@@ -12696,8 +12695,8 @@ record_start(7.2, 7.0, 9)
 layout(rbind(c(1,1,1,2,3,4), c(5,5,5,6,6,6)), heights=c(1, 1.08))
 par(oma=c(0,0,1.6,0.3), mgp=c(2.0,0.45,0), tcl=-0.3, cex=1, cex.axis=0.85, cex.lab=0.9)
 ## (a) the observed period RANGE in each multiplet band, per record. Coloured bands are +/-4% around the period predicted
-## for k = KOUR (21.43 kyr = 60.48 arcsec/yr); orange solid, grey dashed and red dotted verticals are the predictions for
-## the data-constrained monotone k(t) curve (60.35 arcsec/yr), AstroGeo22 (61.35 arcsec/yr) and Zeeden et al. (2023; 62.61 arcsec/yr).
+## for k = KOUR (21.43 kyr = 60.48 arcsec/yr); grey dashed and red dotted verticals are the published predictions for
+## AstroGeo22 (61.35 arcsec/yr; Farhat et al. 2022) and Zeeden et al. (2023; 62.61 arcsec/yr).
 TCOL <- c("k+s6"="#3F3A8C", "k+s3"="#6A3D9A", "k+g5"="#00875A", "k+g2"="#D44900", "k+g4/g3"="#C51B7D")
 par(mar=c(3.4,8.2,3.2,0.4))
 plot(NA, xlim=c(14.5,40.5), ylim=c(0.4,n+0.65), yaxt="n", xlab="period (kyr)", ylab="", xaxs="i")
@@ -12709,12 +12708,10 @@ for (t in names(TERMS)) {
 box(col="black", lwd=0.85)
 axis(2, yy, LAB, las=1, cex.axis=0.78)
 for (t in names(TERMS)) {
-  qk <- per_of.fig_astro(K_CURVE_421, TERMS[[t]])
-  segments(qk, 0.4, qk, n+0.65, col="#D35400", lty=1, lwd=1.05)
   q2 <- per_of.fig_astro(21.12, TERMS[[t]])
-  segments(q2, 0.4, q2, n+0.65, col="grey30", lty=2, lwd=0.95)
+  segments(q2, 0.4, q2, n+0.65, col="grey30", lty=2, lwd=1.05)
   q <- per_of.fig_astro(20.70, TERMS[[t]])
-  segments(q, 0.4, q, n+0.65, col="#C1121F", lty=3, lwd=0.95)
+  segments(q, 0.4, q, n+0.65, col="#C1121F", lty=3, lwd=1.05)
 }
 alp <- function(cl) {
   a <- c("55","8C","C4","FF")[findInterval(cl, c(-1,90,95,99))]
@@ -12773,18 +12770,6 @@ E$lod_solar_hhi <- st_vec(E$khi, "lod_solar_h")
 m <- nrow(E)
 ye <- m:1
 CE <- c(PAL["C"], "#2A9D8F", PAL["M"])
-KCURVE <- read.csv(file.path(DATA, "kcurve_monotone_all.csv"))
-kc421 <- list(
-  k_med = approx(KCURVE$age_ma, KCURVE$k_med, 421)$y,
-  k_lo  = approx(KCURVE$age_ma, KCURVE$k_lo95, 421)$y,
-  k_hi  = approx(KCURVE$age_ma, KCURVE$k_hi95, 421)$y,
-  a_med = approx(KCURVE$age_ma, KCURVE$a_RE, 421)$y,
-  a_lo  = approx(KCURVE$age_ma, KCURVE$a_lo95, 421)$y,
-  a_hi  = approx(KCURVE$age_ma, KCURVE$a_hi95, 421)$y,
-  l_med = approx(KCURVE$age_ma, KCURVE$lod_h, 421)$y,
-  l_lo  = approx(KCURVE$age_ma, KCURVE$lod_lo95, 421)$y,
-  l_hi  = approx(KCURVE$age_ma, KCURVE$lod_hi95, 421)$y
-)
 WUC_REF <- data.frame(
     age_ma = c(0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650),
     k_arcsec = c(50.468, 51.224, 52.671, 53.328, 53.856, 56.427, 58.460, 60.506,
@@ -12793,14 +12778,12 @@ WUC_REF <- data.frame(
         57.770, 57.549, 57.356, 57.270, 57.131, 56.732),
     lod_h = c(23.936, 23.752, 23.413, 23.264, 23.148, 22.610, 22.217, 21.846,
         21.744, 21.567, 21.415, 21.348, 21.240, 20.936))
-pan.fig_astro <- function(x,lo,hi,kc_v,kc_rng,ref,wu_ref,zee,xlab,lab,xlim,top_kyr=FALSE){
+pan.fig_astro <- function(x,lo,hi,ref,wu_ref,zee,xlab,lab,xlim,top_kyr=FALSE){
   par(mar=c(3.4,0.70,3.2,0.50))
   plot(NA, xlim=xlim, ylim=c(0.45,m+0.92), yaxt="n", xlab=xlab, ylab="", xaxs="i")
-  rect(kc_rng[1], -1, kc_rng[2], m+2, col="#D3540022", border=NA)
-  abline(v=kc_v, col="#D35400", lty=1, lwd=1.35)
-  abline(v=ref, col="grey35", lty=2, lwd=1.15)
-  abline(v=wu_ref, col="#6A3D9A", lty=4, lwd=1.05)
-  abline(v=zee, col="#B2182B", lty=3, lwd=1.15)
+  abline(v=ref, col="grey35", lty=2, lwd=1.2)
+  abline(v=wu_ref, col="#6A3D9A", lty=4, lwd=1.15)
+  abline(v=zee, col="#B2182B", lty=3, lwd=1.2)
   segments(lo, ye, hi, ye, col=CE, lwd=3)
   points(x, ye, pch=16, col=CE, cex=1.1)
   for (ii in seq_along(ye)) {
@@ -12824,34 +12807,31 @@ pan.fig_astro <- function(x,lo,hi,kc_v,kc_rng,ref,wu_ref,zee,xlab,lab,xlim,top_k
 }
 ag <- astrogeo22(421)
 zk <- st(20.70)
-pan.fig_astro(E$k_arcsec, E$k_arcsec_lo, E$k_arcsec_hi, kc421$k_med, c(kc421$k_lo, kc421$k_hi), ag$p_arcsec,
+pan.fig_astro(E$k_arcsec, E$k_arcsec_lo, E$k_arcsec_hi, ag$p_arcsec,
     approx(WUC_REF$age_ma, WUC_REF$k_arcsec, 421)$y, 1296/20.70,
     "k (arcsec/yr)", "(b) precession const.", c(58.9,63.3), top_kyr=TRUE)
-pan.fig_astro(E$a_RE, E$a_RElo, E$a_REhi, kc421$a_med, c(kc421$a_lo, kc421$a_hi), ag$a_RE,
+pan.fig_astro(E$a_RE, E$a_RElo, E$a_REhi, ag$a_RE,
     approx(WUC_REF$age_ma, WUC_REF$a_RE, 421)$y, zk$a_RE,
     expression("distance ("*R[E]*")"), "(c) Earth-Moon\ndistance", c(57.2,58.2))
-pan.fig_astro(E$lod_solar_h, E$lod_solar_hlo, E$lod_solar_hhi, kc421$l_med, c(kc421$l_lo, kc421$l_hi), ag$lod_solar_h,
+pan.fig_astro(E$lod_solar_h, E$lod_solar_hlo, E$lod_solar_hhi, ag$lod_solar_h,
     approx(WUC_REF$age_ma, WUC_REF$lod_h, 421)$y, zk$lod_solar_h,
     "solar day (h)", "(d) length\nof day", c(21.4,22.25))
-## (e) and (f): the Phanerozoic compilation with the data-constrained monotone k(t) curve (Section S7)
+## (e) and (f): the Phanerozoic compilation (published constraints only; Section S7)
 CMP <- read.csv(file.path(DATA, "earthmoon_compilation.csv"))
-KRD <- read.csv(file.path(DATA, "k_prior_test_readings.csv"), stringsAsFactors = FALSE)
 AGT <- read.table(file.path(DATA, "AstroGeo22.txt"), comment.char="%")
 AG  <- data.frame(age_ma=AGT[[1]]*1000, a_RE=AGT[[2]], a_min=AGT[[3]], a_max=AGT[[4]],
     lod=AGT[[5]], lod_min=AGT[[6]], lod_max=AGT[[7]])
 XR  <- c(0, 560)
 CMP <- CMP[CMP$age_ma <= XR[2] & CMP$set %in% c("cyclo22", "rhythmite", "wu2024", "post2022"), ]
-KRD <- KRD[KRD$age_Ma <= XR[2], ]
-KCU <- KCURVE[KCURVE$age_ma <= XR[2], ]
 WUC <- WUC_REF[WUC_REF$age_ma <= XR[2], ]
 ours <- list(a=E[1, c("a_RE","a_RElo","a_REhi")],
     l=E[1, c("lod_solar_h","lod_solar_hlo","lod_solar_hhi")])
-cpanel <- function(yv, sdv, kcv, kclo, kchi, krd_v, krd_sd, agv, agmin, agmax, ylab, lab) {
+cpanel <- function(yv, sdv, agv, agmin, agmax, ylab, lab) {
   par(mar=c(3.4, 3.6, 2.2, 0.6))
   k <- AG$age_ma <= XR[2]
   yy <- c(CMP[[yv]] - ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]),
       CMP[[yv]] + ifelse(is.na(CMP[[sdv]]), 0, CMP[[sdv]]),
-      KCU[[kclo]], KCU[[kchi]], AG[[agmin]][k], AG[[agmax]][k])
+      AG[[agmin]][k], AG[[agmax]][k])
   yr <- range(yy, na.rm=TRUE)
   yr <- yr + c(-0.07, 0.07) * diff(yr)
   plot(NA, xlim=XR, ylim=yr, yaxs="i", xlab="age (Ma)", ylab=ylab)
@@ -12860,21 +12840,17 @@ cpanel <- function(yv, sdv, kcv, kclo, kchi, krd_v, krd_sd, agv, agmin, agmax, y
       c(AG[[agmin]][k], rev(AG[[agmax]][k])), col="#4A6FA52A", border=NA)
   lines(AG$age_ma[k], AG[[agv]][k], col="grey25", lwd=2.0, lty=2)
   # Wu et al. (2024) curve
-  lines(WUC$age_ma, WUC[[yv]], col="#6A3D9A", lwd=1.5, lty=4)
-  # Data-constrained monotone k(t) curve + 95% band (Section S7)
-  polygon(c(KCU$age_ma, rev(KCU$age_ma)),
-      c(KCU[[kclo]], rev(KCU[[kchi]])), col="#D354002E", border=NA)
-  lines(KCU$age_ma, KCU[[kcv]], col="#D35400", lwd=2.3)
-  # Unscreened / prior-dominated published cyclostratigraphic points in light open symbols
+  lines(WUC$age_ma, WUC[[yv]], col="#6A3D9A", lwd=1.6, lty=4)
+  # Published cyclostratigraphic constraints
   d_pub <- CMP[CMP$set %in% c("wu2024", "post2022", "cyclo22"), ]
   if (nrow(d_pub)) {
     ok_p <- is.finite(d_pub[[sdv]])
     if (any(ok_p)) {
       arrows(d_pub$age_ma[ok_p], d_pub[[yv]][ok_p]-d_pub[[sdv]][ok_p], d_pub$age_ma[ok_p],
-          d_pub[[yv]][ok_p]+d_pub[[sdv]][ok_p], length=0.014, angle=90, code=3,
-          col="#8C96A066", lwd=0.7)
+          d_pub[[yv]][ok_p]+d_pub[[sdv]][ok_p], length=0.015, angle=90, code=3,
+          col="#005EB880", lwd=0.8)
     }
-    points(d_pub$age_ma, d_pub[[yv]], pch=1, col="#7A8692B0", cex=0.76, lwd=0.8)
+    points(d_pub$age_ma, d_pub[[yv]], pch=21, bg="#005EB8B8", col="#003E7E", cex=0.84, lwd=0.75)
   }
   # Tidal rhythmites (orange squares)
   d_rhy <- CMP[CMP$set == "rhythmite", ]
@@ -12887,19 +12863,6 @@ cpanel <- function(yv, sdv, kcv, kclo, kchi, krd_v, krd_sd, agv, agmin, agmax, y
     }
     points(d_rhy$age_ma, d_rhy[[yv]], pch=22, bg="#D97706D9", col="#9A5200", cex=0.92, lwd=0.85)
   }
-  # Data-constrained Bayesian estimates (strong & weak; Section S7)
-  d_dat <- KRD[KRD$reading %in% c("D strong", "D weak") & is.finite(KRD[[krd_v]]), ]
-  if (nrow(d_dat)) {
-    ok_d <- is.finite(d_dat[[krd_sd]])
-    if (any(ok_d)) {
-      arrows(d_dat$age_Ma[ok_d], d_dat[[krd_v]][ok_d]-d_dat[[krd_sd]][ok_d], d_dat$age_Ma[ok_d],
-          d_dat[[krd_v]][ok_d]+d_dat[[krd_sd]][ok_d], length=0.018, angle=90, code=3,
-          col="#005EB8BF", lwd=1.0)
-    }
-    is_st <- d_dat$reading == "D strong"
-    points(d_dat$age_Ma, d_dat[[krd_v]], pch=21,
-        bg=ifelse(is_st, "#005EB8E6", "#FFFFFF"), col="#005EB8", cex=0.94, lwd=1.0)
-  }
   # This study (Cellon, 421 Ma)
   o <- if (yv=="a_RE") { ours$a } else { ours$l }
   arrows(421, as.numeric(o[2]), 421, as.numeric(o[3]), length=0.03, angle=90,
@@ -12908,24 +12871,20 @@ cpanel <- function(yv, sdv, kcv, kclo, kchi, krd_v, krd_sd, agv, agmin, agmax, y
   box(col="black", lwd=0.85)
   mtext(lab, 3, 0.5, adj=0, cex=0.9)
 }
-cpanel("a_RE", "a_sd", "a_RE", "a_lo95", "a_hi95", "a_RE_main", "a_sd_main",
-    "a_RE", "a_min", "a_max", expression("Earth-Moon distance ("*R[E]*")"),
+cpanel("a_RE", "a_sd", "a_RE", "a_min", "a_max", expression("Earth-Moon distance ("*R[E]*")"),
     "(e) Earth-Moon distance through time")
-legend("bottomleft", bty="n", cex=0.64, y.intersp=0.90,
-    legend=c("data-constrained monotone k(t) + 95%",
-        "AstroGeo22 + envelope (Farhat et al. 2022)",
+legend("bottomleft", bty="n", cex=0.66, y.intersp=0.96,
+    legend=c("AstroGeo22 + envelope (Farhat et al. 2022)",
         "Wu et al. (2024) curve",
-        "data-constrained cyclostrat. (strong / weak)",
-        "prior-dominated / unscreened cyclostrat.",
+        "published cyclostratigraphy",
         "tidal rhythmites (Farhat et al. 2022)",
         "this study (Cellon, 421 Ma)"),
-    pch=c(NA,NA,NA,21,1,22,23),
-    pt.bg=c(NA,NA,NA,"#005EB8E6",NA,"#D97706D9","#00875A"),
-    pt.cex=c(1,1,1,0.92,0.78,0.92,1.32),
-    col=c("#D35400","grey25","#6A3D9A","#005EB8","#7A8692","#9A5200","black"),
-    lty=c(1,2,4,NA,NA,NA,NA), lwd=c(2.3,2.0,1.5,NA,NA,NA,NA))
-cpanel("lod_h", "lod_sd", "lod_h", "lod_lo95", "lod_hi95", "lod_h_main", "lod_sd_main",
-    "lod", "lod_min", "lod_max", "length of solar day (h)",
+    pch=c(NA,NA,21,22,23),
+    pt.bg=c(NA,NA,"#005EB8B8","#D97706D9","#00875A"),
+    pt.cex=c(1,1,0.88,0.92,1.32),
+    col=c("grey25","#6A3D9A","#003E7E","#9A5200","black"),
+    lty=c(2,4,NA,NA,NA), lwd=c(2.0,1.6,NA,NA,NA))
+cpanel("lod_h", "lod_sd", "lod", "lod_min", "lod_max", "length of solar day (h)",
     "(f) length of day through time")
 mtext("The astronomical multiplet on the Přídolí time scale and the Earth-Moon state it implies",
     3, outer=TRUE, line=0.3, cex=1.0, adj=0.02)
@@ -23812,6 +23771,9 @@ fig_env("Fig07_astrochronozonation", {
       }
       par(mar = c(0, 0, 0, 0.3))
       h_avg(W, orb = orb, xlab = "", show_axis = (n == "K"))
+      if (n == "K") {
+        mtext("power", side = 1, line = 1.45, cex = 0.82)
+      }
     }
     par(mar = c(0, ML, 0, MR))
     plot(NA, xlim = XR, ylim = c(0, 1), axes = FALSE, xlab = "", ylab = "", xaxs = "i")
