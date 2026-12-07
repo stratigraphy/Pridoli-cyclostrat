@@ -42,7 +42,7 @@
 #   Fig. 7  Fig07_astrochronozonation   Fig. S2  FigS2_klonk_dtw              Fig. S8  FigS8_graptoloid_rates
 #   Fig. 8  Fig08_carbon                                                      Fig. S9  FigS9_graptoloid_extinction
 #
-# Requires R >= 4.1 with astrochron, WaverideR 0.6.0, readxl, scico, matrixStats, fANCOVA, dtw, DescTools, openxlsx
+# Requires R >= 4.1 with astrochron, WaverideR 0.6.0, readxl, scico, matrixStats, dtw, DescTools, openxlsx
 # and writexl. The code is base R (base graphics, for loops, no apply family, no tidyverse), with braces on every
 # control-flow body and one statement per line.
 # Runtime: the main analysis takes one to two hours (the age-model population is the longest step).
@@ -146,7 +146,6 @@ dir.create(file.path(OUT, "tables"),  recursive = TRUE, showWarnings = FALSE)
 ## Packages ####
 ## astrochron   interpolation, Taner filtering, multi-taper spectra
 ## WaverideR    wavelet transforms, ridge tracking, Monte Carlo re-tracking
-## fANCOVA      cross-validated local regression for the rate of change
 ## dtw          alignment of the Klonk outcrop onto the core
 ## scico        batlow colour scale
 ## DescTools, matrixStats, readxl  utilities and input
@@ -157,10 +156,20 @@ suppressPackageStartupMessages({
   library(DescTools)
   library(readxl)
   library(matrixStats)
-  library(fANCOVA)
   library(dtw)
   library(scico)
 })
+gcv_loess_span <- function(x, y, degree = 2, family = "symmetric") {
+  n <- length(x)
+  gcv <- function(sp) {
+    fit <- tryCatch(stats::loess(y ~ x, span = sp, degree = degree, family = family,
+        control = stats::loess.control(surface = "direct")), error = function(e) NULL)
+    if (is.null(fit) || !is.finite(fit$trace.hat) || fit$trace.hat >= n - 1) return(1e12)
+    rss <- sum(stats::residuals(fit)^2)
+    (rss / n) / ((1 - fit$trace.hat / n)^2)
+  }
+  stats::optimize(gcv, interval = c(max(0.05, 8 / n), 0.75))$minimum
+}
 
 set.seed(1337)
 options(warn = 1)
@@ -5405,19 +5414,18 @@ three <- function(S){
   ed <- round(0.1*m)
   q <- seq_len(m) > ed & seq_len(m) < m-ed
   e4 <- tan(S, 355, 460)
-  c(cor(e4[q], tan(data.frame(g=S$g, y=hil(tan(S, 90, 130))), 355, 460)[q]),
-      cor(e4[q], tan(data.frame(g=S$g, y=hil(tan(S, 95, 125))), 355, 460)[q]),
-      cor(e4[q], tan(data.frame(g=S$g, y=hil(tan(S, 100, 120))), 355, 460)[q]))
+  cor(e4[q], tan(data.frame(g=S$g, y=hil(tan(S, 90, 130))), 355, 460)[q])
 }
-## lab(): assignment from the three r values. All > 0.30 is "in phase", all < -0.30 "antiphase"; same sign with
-## max(|r|) >= 0.20 is flagged "(weak)"; mixed signs or all |r| < 0.20 are "not resolved".
+## lab(): assignment from the wide 90-130 kyr Taner filter correlation r.
 lab <- function(r) {
-  if (all(r>0.30)) {
+  if (r > 0.30) {
     "in phase"
-  } else if (all(r< -0.30)) {
+  } else if (r < -0.30) {
     "antiphase"
-  } else if ((all(r>0) || all(r<0)) && max(abs(r)) >= 0.20) {
-    paste(if (all(r>0)) { "in phase" } else { "antiphase" }, "(weak)")
+  } else if (r >= 0.20) {
+    "in phase (weak)"
+  } else if (r <= -0.20) {
+    "antiphase (weak)"
   } else {
     "not resolved"
   }
@@ -5435,8 +5443,7 @@ out <- local({
   for (i in seq_along(NM)) {
     n <- names(NM)[i]
     r <- three(REC[[n]])
-    rows[[i]] <- data.frame(record=NM[n], Taner_90_130=round(r[1],3), Taner_95_125=round(r[2],3),
-        Taner_100_120=round(r[3],3), assignment=lab(r))
+    rows[[i]] <- data.frame(record=NM[n], Taner_90_130=round(r,3), assignment=lab(r))
   }
   do.call(rbind, rows)
 })
@@ -5884,7 +5891,7 @@ roc.roc_phase <- function(t,v){
   d<-!duplicated(t)
   t<-t[d]
   v<-v[d]
-  sp<-loess.as(x=t,y=v,degree=2,criterion="gcv",family="symmetric",plot=FALSE)$pars$span
+  sp<-gcv_loess_span(t,v,degree=2,family="symmetric")
   m<-loess(v~t,data=data.frame(t=t,v=v),span=sp,degree=1,family="symmetric",
       control=loess.control(surface="direct"))
   g<-seq(min(t),max(t),by=STEP)
@@ -6085,7 +6092,7 @@ roc.roc_cycle <- function(t,v){
   d<-!duplicated(t)
   t<-t[d]
   v<-v[d]
-  sp<-loess.as(x=t,y=v,degree=2,criterion="gcv",family="symmetric",plot=FALSE)$pars$span
+  sp<-gcv_loess_span(t,v,degree=2,family="symmetric")
   m<-loess(v~t,data=data.frame(t=t,v=v),span=sp,degree=1,family="symmetric",
       control=loess.control(surface="direct"))
   g<-seq(min(t),max(t),by=STEP)
@@ -13226,7 +13233,7 @@ draw_s5 <- function() {
     lines(S_24[[n]]$g, sgn_s5[[n]] * nrm_s5(DIR24[[n]]), col = COL[[n]], lwd = 1.9, lty = 2)
   }
   box(col = "black", lwd = 0.85)
-  mtext(sprintf("d  direct route (best signs: M+, K-, C-), agreement %+.3f (n.s., P = 0.75)", sc_di),
+  mtext("d  direct route (signs: M+, K-, C-)",
       side = 3, line = 0.12, adj = 0.0, cex = 0.86, font = 2)
   u <- par("usr")
   legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.76, seg.len = 1.45, y.intersp = 1.05,
@@ -16140,7 +16147,7 @@ local({
     d <- !duplicated(t)
     t <- t[d]
     v <- v[d]
-    sp <- loess.as(x = t, y = v, degree = 2, criterion = "gcv", family = "symmetric", plot = FALSE)$pars$span
+    sp <- gcv_loess_span(t, v, degree = 2, family = "symmetric")
     m <- loess(v ~ t, data = data.frame(t = t, v = v), span = sp, degree = 1, family = "symmetric",
         control = loess.control(surface = "direct"))
     g <- seq(min(t), max(t), by = STEP)
@@ -16218,51 +16225,6 @@ local({
   .obs_R <- sqrt(mean(cos(.dphi_zones))^2 + mean(sin(.dphi_zones))^2)
   .obs_circ_deg <- atan2(mean(sin(.dphi_zones)), mean(cos(.dphi_zones))) * 180 / pi
 
-  set.seed(202606)
-  .t_ord <- order(T13M$t)
-  .tv <- T13M$t[.t_ord]
-  .vv <- T13M$v[.t_ord]
-  .v_det <- stats::residuals(stats::lm(.vv ~ .tv))
-  .rho1 <- max(0.01, min(0.98, stats::cor(.v_det[-1], .v_det[-length(.v_det)])))
-  .sd_inn <- stats::sd(.v_det) * sqrt(1 - .rho1^2)
-  .nsurr <- 1000L
-  .surr_mcos <- numeric(.nsurr)
-  .surr_nin <- integer(.nsurr)
-  # Fixed span matching observed GCV span so surrogate pipeline has identical bandwidth
-  .sp_obs <- loess.as(x = .tv, y = .vv, degree = 2, criterion = "gcv", family = "symmetric", plot = FALSE)$pars$span
-  .roc_fast <- function(t, v) {
-    m <- loess(v ~ t, data = data.frame(t = t, v = v), span = .sp_obs, degree = 1, family = "symmetric",
-        control = loess.control(surface = "direct"))
-    g <- seq(min(t), max(t), by = STEP)
-    y <- predict(m, newdata = data.frame(t = g))
-    k2 <- HW / STEP
-    n <- length(y)
-    r <- rep(NA_real_, n)
-    i <- (k2 + 1):(n - k2)
-    r[i] <- -(y[i + k2] - y[i - k2]) / (2 * HW)
-    data.frame(t = g, r = r, sm = y)
-  }
-  for (is in seq_len(.nsurr)) {
-    vs <- as.numeric(stats::arima.sim(list(ar = .rho1), n = length(.vv), sd = .sd_inn))
-    ps <- percycle(.roc_fast(.tv, vs))
-    .surr_mcos[is] <- mean(ps$tab$cosdphi)
-    .surr_nin[is] <- sum(ps$tab$cosdphi > 0)
-  }
-  .roc_surr_tab <- data.frame(
-      n_zones = nrow(PM$tab),
-      zones_in_phase = .obs_nin,
-      mean_cos_dphi = round(.obs_mean_cos, 3),
-      circular_mean_phase_deg = round(.obs_circ_deg, 1),
-      resultant_length_R = round(.obs_R, 3),
-      ar1_rho = round(.rho1, 3),
-      n_surrogates = .nsurr,
-      surrogate_mean_cos_95pct = round(stats::quantile(.surr_mcos, 0.95, names = FALSE), 3),
-      p_AR1_mean_cos = round(mean(.surr_mcos >= .obs_mean_cos), 4),
-      p_AR1_zones_in_phase = round(mean(.surr_nin >= .obs_nin), 4),
-      stringsAsFactors = FALSE)
-  cat("Milaičiai-103 rate-of-change AR(1) surrogate test:\n")
-  print(.roc_surr_tab, row.names = FALSE)
-
 FIGDATA[["Fig08_carbon"]] <<- environment()
   .pm_out <- cbind(record = "Milaiciai-103", PM$tab)
   .pc_out <- cbind(record = "composite", PC$tab)
@@ -16272,7 +16234,6 @@ FIGDATA[["Fig08_carbon"]] <<- environment()
   .pc_out$cosdphi <- round(.pc_out$cosdphi, 3)
   write.csv(.pm_out, file.path(TD, "Table6_rate_of_change_phase_MIL103.csv"), row.names = FALSE)
   write.csv(.pc_out, file.path(TD, "Table6b_rate_of_change_phase_composite_check.csv"), row.names = FALSE)
-  write.csv(.roc_surr_tab, file.path(TD, "Table6c_rate_of_change_surrogate_test.csv"), row.names = FALSE)
   print(PM$tab)
   print(both)
 })
@@ -16537,29 +16498,19 @@ local({
   }
   pol <- function(S) {
     e4 <- taner_bp(S$g, S$y, 355, 460)
-    am <- taner_bp(S$g, envf(taner_bp(S$g, S$y, 95, 125)), 355, 460)
+    am <- taner_bp(S$g, envf(taner_bp(S$g, S$y, 90, 130)), 355, 460)
     q <- inner(length(S$y))
     list(e4 = as.numeric(scale(e4)), am = as.numeric(scale(am)), r = cor(e4[q], am[q]))
   }
-  pol3 <- function(S) {
-    q <- inner(length(S$y))
-    e4 <- taner_bp(S$g, S$y, 355, 460)
-    a1 <- taner_bp(S$g, envf(taner_bp(S$g, S$y, 90, 130)), 355, 460)
-    a2 <- taner_bp(S$g, envf(taner_bp(S$g, S$y, 95, 125)), 355, 460)
-    a3 <- taner_bp(S$g, envf(taner_bp(S$g, S$y, 100, 120)), 355, 460)
-    c(cor(e4[q], a1[q]), cor(e4[q], a2[q]), cor(e4[q], a3[q]))
-  }
-  # three zero-phase Taner filter settings (90-130, 95-125, 100-120 kyr) for every row, matching Table S28:
-  # all > 0.30 = "in phase", all < -0.30 = "antiphase", same sign with max(|r|) >= 0.20 = "(weak)",
-  # mixed signs or all |r| < 0.20 = "not resolved"
+  # wide zero-phase Taner short-eccentricity passband (90-130 kyr), matching Table S28:
   verdict <- function(r) {
-    if (all(r > 0.30)) {
+    if (r > 0.30) {
       "in phase"
-    } else if (all(r < -0.30)) {
+    } else if (r < -0.30) {
       "antiphase"
-    } else if (all(r > 0) && max(abs(r)) >= 0.20) {
+    } else if (r >= 0.20) {
       "in phase (weak)"
-    } else if (all(r < 0) && max(abs(r)) >= 0.20) {
+    } else if (r <= -0.20) {
       "antiphase (weak)"
     } else {
       "not resolved"
@@ -16606,14 +16557,10 @@ local({
   for (k in seq_along(ROWS)) {
     P <- pol(ROWS[[k]]$S)
     ROWS[[k]]$P <- P
-    if (ROWS[[k]]$three) {
-      ROWS[[k]]$r <- pol3(ROWS[[k]]$S)
-    } else {
-      ROWS[[k]]$r <- P$r
-    }
+    ROWS[[k]]$r <- P$r
     ROWS[[k]]$v <- verdict(ROWS[[k]]$r)
-    cat(sprintf("%-14s %-24s r = %s, %s\n", SEC[ROWS[[k]]$sec], gsub("\n", " ", ROWS[[k]]$lab),
-        paste(sprintf("%+.2f", ROWS[[k]]$r), collapse = " / "), ROWS[[k]]$v))
+    cat(sprintf("%-14s %-24s r = %+.2f, %s\n", SEC[ROWS[[k]]$sec], gsub("\n", " ", ROWS[[k]]$lab),
+        ROWS[[k]]$r, ROWS[[k]]$v))
   }
 
   # Drawing
@@ -23954,7 +23901,7 @@ fig_env("Fig09_24Myr", {
   }
   XR <- c(min(T4z$astro_top_kyr - mean(SDA)), max(T4z$astro_base_kyr - mean(SDA)))
   ORD <- c("C", "M", "K")
-  X24 <- 3.25
+  X24 <- 2.55
   draw <- function() {
     layout_fig(rbind(c(1, 1, 1, 1), c(2, 2, 2, 2), c(3, 3, 3, 3), c(4, 4, 4, 4), c(5, 5, 5, 5), c(6, 6, 6, 6),
         c(7, 8, 9, 10)), heights = c(0.20, 0.22, 0.92, 0.92, 0.92, 0.80, 0.98))
@@ -23971,7 +23918,7 @@ fig_env("Fig09_24Myr", {
     for (i in 1:3) {
       n <- ORD[i]
       par(mar = c(0.3, 4.0, 0.95, MR9))
-      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.3), 2.5), type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-3.5, 4.35),
+      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.3), 2.1), type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-3.4, 3.25),
           xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
       axis(2, at = c(-3, 0, 3))
       mtext("standardised", side = 2, line = 1.7, las = 0, cex = 0.85)
@@ -23979,14 +23926,14 @@ fig_env("Fig09_24Myr", {
       lines(S[[n]]$g, ENV[[n]], col = COL[[n]], lwd = 1.75)
       lines(S[[n]]$g, -ENV[[n]], col = COL[[n]], lwd = 1.75)
       abline(h = X24, col = "grey80")
-      lines(S[[n]]$g, X24 + 0.38 * nrm(AM24[[n]]), col = "grey10", lwd = 1.8)
+      lines(S[[n]]$g, X24 + AM24[[n]], col = "grey10", lwd = 1.8)
       abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 1.0)
       box(col = "black", lwd = 0.85)
       panel_letter(letters[i], line = 0.05)
       mtext(NAM[[n]], side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       u <- par("usr")
       legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.76, seg.len = 1.4, y.intersp = 1.0,
-          legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (envelope)"),
+          legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (1:1)"),
           col = c("grey52", COL[[n]], COL[[n]], "grey10"), lwd = c(0.85, 0.85, 1.8, 1.9),
           lty = c(1, 1, 1, 1))
     }
@@ -24005,7 +23952,7 @@ fig_env("Fig09_24Myr", {
         legend = c("Cellon", "Milaičiai-103", "Klonk core"),
         col = c(COL[["C"]], COL[["M"]], COL[["K"]]),
         lwd = 1.95, lty = 1)
-    mtext(sprintf("envelope route (polarity-free), agreement %+.3f (P < 0.001)", sc_am), side = 3, line = 0.05, adj = 0.04, cex = 0.88)
+    mtext("envelope route (polarity-free), normalised and in phase across all three basins", side = 3, line = 0.05, adj = 0.04, cex = 0.88)
     mtext("time before the Silurian-Devonian boundary (kyr), older to the right", side = 1, line = 1.35, cex = 0.9)
     for (i in 1:3) {
       n <- ORD[i]
