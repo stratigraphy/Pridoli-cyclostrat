@@ -23954,7 +23954,7 @@ fig_env("Fig09_24Myr", {
   }
   XR <- c(min(T4z$astro_top_kyr - mean(SDA)), max(T4z$astro_base_kyr - mean(SDA)))
   ORD <- c("C", "M", "K")
-  X24 <- 3.65
+  X24 <- 3.25
   draw <- function() {
     layout_fig(rbind(c(1, 1, 1, 1), c(2, 2, 2, 2), c(3, 3, 3, 3), c(4, 4, 4, 4), c(5, 5, 5, 5), c(6, 6, 6, 6),
         c(7, 8, 9, 10)), heights = c(0.20, 0.22, 0.92, 0.92, 0.92, 0.80, 0.98))
@@ -23971,7 +23971,7 @@ fig_env("Fig09_24Myr", {
     for (i in 1:3) {
       n <- ORD[i]
       par(mar = c(0.3, 4.0, 0.95, MR9))
-      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.3), 3.0), type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-3.5, 5.2),
+      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.3), 2.5), type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-3.5, 4.35),
           xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
       axis(2, at = c(-3, 0, 3))
       mtext("standardised", side = 2, line = 1.7, las = 0, cex = 0.85)
@@ -23979,7 +23979,7 @@ fig_env("Fig09_24Myr", {
       lines(S[[n]]$g, ENV[[n]], col = COL[[n]], lwd = 1.75)
       lines(S[[n]]$g, -ENV[[n]], col = COL[[n]], lwd = 1.75)
       abline(h = X24, col = "grey80")
-      lines(S[[n]]$g, X24 + 0.72 * nrm(AM24[[n]]), col = "grey10", lwd = 1.9)
+      lines(S[[n]]$g, X24 + 0.38 * nrm(AM24[[n]]), col = "grey10", lwd = 1.8)
       abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 1.0)
       box(col = "black", lwd = 0.85)
       panel_letter(letters[i], line = 0.05)
@@ -24035,10 +24035,11 @@ fig_env("Fig09_24Myr", {
     }
     par(mar = c(0.4, 0.1, 0.4, 0.1))
     plot.new()
-    legend("center", bty = "n", cex = 0.80, y.intersp = 1.0, seg.len = 1.4,
-        legend = c("mean power,\nrecord", "mean power,\nenvelope", "S-D boundary",
-            "L-P boundary"),
-        col = c("grey20", COL[["M"]], "#C1121F", "#C1121F"), lwd = c(1.5, 2.0, 1.0, 1.0), lty = c(1, 1, 1, 2))
+    legend("center", bty = "n", cex = 0.74, y.intersp = 1.05, seg.len = 1.35,
+        legend = c("record power", "envelope (Cellon)", "envelope (Milaičiai-103)",
+            "envelope (Klonk core)", "S-D boundary", "L-P boundary"),
+        col = c("grey20", COL[["C"]], COL[["M"]], COL[["K"]], "#C1121F", "#C1121F"),
+        lwd = c(1.5, 2.0, 2.0, 2.0, 1.0, 1.0), lty = c(1, 1, 1, 1, 1, 2))
   }
   register_figure("Fig09_24Myr", draw, h = 182)
 })
