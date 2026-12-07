@@ -23918,23 +23918,22 @@ fig_env("Fig09_24Myr", {
     for (i in 1:3) {
       n <- ORD[i]
       par(mar = c(0.3, 4.0, 0.95, MR9))
-      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.3), 2.1), type = "l", col = "grey52", lwd = 0.55, xlim = XR, ylim = c(-3.4, 3.25),
+      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.1), 2.5), type = "l", col = "grey55", lwd = 0.50, xlim = XR, ylim = c(-3.2, 2.7),
           xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
-      axis(2, at = c(-3, 0, 3))
+      axis(2, at = c(-3, 0, 2))
       mtext("standardised", side = 2, line = 1.7, las = 0, cex = 0.85)
-      lines(S[[n]]$g, E100[[n]], col = COL[[n]], lwd = 0.85)
-      lines(S[[n]]$g, ENV[[n]], col = COL[[n]], lwd = 1.75)
-      lines(S[[n]]$g, -ENV[[n]], col = COL[[n]], lwd = 1.75)
-      abline(h = X24, col = "grey80")
-      lines(S[[n]]$g, X24 + AM24[[n]], col = "grey10", lwd = 1.8)
+      lines(S[[n]]$g, E100[[n]], col = COL[[n]], lwd = 0.80)
+      lines(S[[n]]$g, ENV[[n]], col = COL[[n]], lwd = 1.70)
+      lines(S[[n]]$g, -ENV[[n]], col = COL[[n]], lwd = 1.70)
+      lines(S[[n]]$g, mean(ENV[[n]], na.rm = TRUE) + 2 * AM24[[n]], col = "grey10", lwd = 2.0)
       abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 1.0)
       box(col = "black", lwd = 0.85)
       panel_letter(letters[i], line = 0.05)
       mtext(NAM[[n]], side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       u <- par("usr")
       legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.76, seg.len = 1.4, y.intersp = 1.0,
-          legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (1:1)"),
-          col = c("grey52", COL[[n]], COL[[n]], "grey10"), lwd = c(0.85, 0.85, 1.8, 1.9),
+          legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (2x)"),
+          col = c("grey55", COL[[n]], COL[[n]], "grey10"), lwd = c(0.85, 0.85, 1.7, 2.0),
           lty = c(1, 1, 1, 1))
     }
     par(mar = c(2.4, 4.0, 0.95, MR9))
