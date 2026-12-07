@@ -563,13 +563,16 @@ rec_panel <- function(z, y, xlim, ylim = NULL, col = "grey45", extra = NULL, tie
 # depth_unit: rows record / scalogram for one record (the mean power goes in the right-hand column of the
 # scalogram row). Call with the layout prepared; draws three panels (record, scalogram, mean power).
 depth_unit <- function(z, y, W, xlim, orb, extra = NULL, tie = NULL, tiecol = "black", track = NULL, s = NULL,
-    letter = NULL, title = "", xaxis = FALSE, ML = 4.4, MR = 0, per_lab = "period (m)", xlab = "", col_rec = "grey45") {
+    letter = NULL, title = "", xaxis = FALSE, ML = 4.4, MR = 0, per_lab = "period (m)", xlab = "", col_rec = "grey45", ylab_rec = "") {
   par(mar = c(0.14, ML, 0.9, MR))
   rec_panel(z, y, xlim, col = col_rec, extra = extra, tie = tie, tiecol = tiecol)
   if (!is.null(s)) {
     h_bounds(s)
   }
   box()
+  if (nzchar(ylab_rec)) {
+    mtext(ylab_rec, side = 2, line = 2.1, las = 0, cex = 0.85)
+  }
   if (!is.null(letter)) {
     panel_letter(letter, line = 0.05)
   }
@@ -591,6 +594,9 @@ depth_unit <- function(z, y, W, xlim, orb, extra = NULL, tie = NULL, tiecol = "b
   }
   par(mar = c(if (xaxis) { 2.3 } else { 0 }, 0, 0, 0.3))
   h_avg(W, orb = orb, xlab = "", show_axis = xaxis)
+  if (xaxis) {
+    mtext("power", side = 1, line = 1.3, cex = 0.82)
+  }
 }
 
 # Data of each paper figure, saved where it is computed and drawn in section FIGURES at the end of the script
@@ -23471,10 +23477,10 @@ fig_env("Fig02_all_data", {
       0.82)
   layout_fig(matrix(seq_along(h), ncol = 1), heights = h)
   par(oma = c(0, 0, 0.6, 0.2), mgp = c(1.5, 0.35, 0), tcl = -0.22, las = 1)
-  ML <- 6.6
+  ML <- 8.2
   MR <- 0.5
-  rowp <- function(z, v, xl, col, lab, pts = FALSE, lwd = 0.65, letter = NULL, title = NULL, ylim = NULL, xlab = NULL) {
-    par(mar = c(if (is.null(xlab)) { 0.14 } else { 2.35 }, ML, 0.14, MR))
+  rowp <- function(z, v, xl, col, lab, pts = FALSE, lwd = 0.72, letter = NULL, title = NULL, ylim = NULL, xlab = NULL) {
+    par(mar = c(if (is.null(xlab)) { 0.14 } else { 2.45 }, ML, 0.14, MR))
     ok_z <- z >= min(xl) & z <= max(xl)
     z <- z[ok_z]
     v <- v[ok_z]
@@ -23485,19 +23491,19 @@ fig_env("Fig02_all_data", {
     plot(z, v, type = "l", col = col, lwd = lwd, xlim = xl, ylim = ylim, xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "",
         yaxt = "n")
     if (pts) {
-      points(z, v, pch = 16, cex = 0.28, col = col)
+      points(z, v, pch = 16, cex = 0.32, col = col)
     }
-    box(col = "black", lwd = 0.80)
+    box(col = "black", lwd = 0.85)
     at_v <- pretty(ylim, 4)
     at_v <- at_v[at_v > ylim[1] + 0.10 * diff(ylim) & at_v < ylim[2] - 0.10 * diff(ylim)]
     if (length(at_v) < 2) {
       at_v <- pretty(ylim * 0.82, 2)
     }
-    axis(2, at = at_v, cex.axis = 0.82)
-    mtext(lab, side = 2, line = 1.95, las = 1, cex = 0.78, adj = 1, at = mean(ylim))
+    axis(2, at = at_v, cex.axis = 0.92)
+    mtext(lab, side = 2, line = 2.2, las = 1, cex = 0.94, adj = 1, at = mean(ylim))
     if (!is.null(xlab)) {
-      axis(1)
-      mtext(xlab, side = 1, line = 1.35, cex = 0.85)
+      axis(1, cex.axis = 0.92)
+      mtext(xlab, side = 1, line = 1.45, cex = 0.94)
     }
   }
   # (a) Cellon (above the Cardiola-Alticola hiatus at 28.47 m)
@@ -23518,8 +23524,8 @@ fig_env("Fig02_all_data", {
     rowp(A[, 1], A[, 2], xl, CP2[[n]], PRXL2[[n]], lwd = 0.65)
     h_bounds("M")
     if (n == "mag_net") {
-      mtext(expression("(" * 10^-8 ~ m^3 ~ kg^-1 * ")"), side = 2, line = 1.95, las = 1, cex = 0.65, adj = 1,
-          at = par("usr")[3] + 0.14 * diff(par("usr")[3:4]))
+      mtext(expression("(" * 10^-8 ~ m^3 ~ kg^-1 * ")"), side = 2, line = 2.2, las = 1, cex = 0.78, adj = 1,
+          at = par("usr")[3] + 0.12 * diff(par("usr")[3:4]))
     }
   }
   rowp(d13M[, 1], d13M[, 2], xl, "grey15", expression(delta^13 * C[carb] ~ "(‰)"), pts = TRUE, lwd = 1.0,
@@ -23540,8 +23546,8 @@ fig_env("Fig02_all_data", {
   box(col = "black", lwd = 0.80)
   at_k <- pretty(yr_k * 0.8, 3)
   at_k <- at_k[at_k > yr_k[1] + 0.10 * diff(yr_k) & at_k < yr_k[2] - 0.10 * diff(yr_k)]
-  axis(2, at = at_k, cex.axis = 0.82)
-  mtext("core MS\n(z-score)", side = 2, line = 2.15, las = 1, cex = 0.78, adj = 1, at = mean(yr_k))
+  axis(2, at = at_k, cex.axis = 0.92)
+  mtext("core MS\n(z-score)", side = 2, line = 2.2, las = 1, cex = 0.94, adj = 1, at = mean(yr_k))
   h_bounds("K")
   yr_gs <- range(GSz, na.rm = TRUE)
   yr_gs <- yr_gs + c(-0.09, 0.09) * diff(yr_gs)
@@ -23580,7 +23586,8 @@ fig_env("Fig03_Cellon", {
     y405_z <- as.numeric(scale(stats::approx(bp_t[, 1], bp_t[, 2], xout = t_rel, rule = 2)$y)) * 0.95
     depth_unit(g, y, W, xl, orbc, s = "C", ML = 4.6, xaxis = TRUE, xlab = "height in the Cellon section (m)",
         extra = list(list(x = g, y = y405_z, col = "#00875A", lwd = 1.65)),
-        track = CT[, c(2, 3)], letter = NULL, title = "induration (grey) and its 405-kyr eccentricity component (green)")
+        track = CT[, c(2, 3)], letter = NULL, title = "induration (grey) and its 405-kyr eccentricity component (green)",
+        ylab_rec = "induration\n(z-score)")
   }
   register_figure("Fig03_Cellon", draw, h = 104)
 })
@@ -23692,10 +23699,10 @@ fig_env("Fig05_Klonk", {
   depth_unit(Ck$z, Ck$y, Wk, xl, orbk, s = "K", ML = 4.6, letter = "a",
       title = "core magnetic susceptibility (Crick et al. 2001, fig. 5) and its 405-kyr eccentricity component",
       extra = list(list(x = Ck$z, y = bpf(Ck$y, 0.02, 1.4, 3.2) * 2.0, col = "#D44900", lwd = 1.65)),
-      track = as.matrix(KT[, c(2, 3)]))
+      track = as.matrix(KT[, c(2, 3)]), ylab_rec = "MS\n(z-score)")
   depth_unit(Gk$z, Gk$y, Wg, xl, orbg, s = "K", ML = 4.6, letter = "b", xaxis = TRUE, xlab = "depth in the Klonk core (m)",
       title = "GSSP outcrop magnetic susceptibility (their fig. 2), on the core depth scale",
-      extra = list(list(x = Gk$z, y = e4g * 2.0, col = "#005EB8", lwd = 1.65)))
+      extra = list(list(x = Gk$z, y = e4g * 2.0, col = "#005EB8", lwd = 1.65)), ylab_rec = "MS\n(z-score)")
   }
   register_figure("Fig05_Klonk", draw, h = 144)
 })
@@ -23918,14 +23925,15 @@ fig_env("Fig09_24Myr", {
     for (i in 1:3) {
       n <- ORD[i]
       par(mar = c(0.3, 4.0, 0.95, MR9))
-      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.1), 2.5), type = "l", col = "grey55", lwd = 0.50, xlim = XR, ylim = c(-3.2, 2.7),
+      plot(S[[n]]$g, pmin(pmax(S[[n]]$y, -3.1), 1.55), type = "l", col = "grey55", lwd = 0.50, xlim = XR, ylim = c(-3.2, 2.95),
           xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "", yaxt = "n")
       axis(2, at = c(-3, 0, 2))
       mtext("standardised", side = 2, line = 1.7, las = 0, cex = 0.85)
       lines(S[[n]]$g, E100[[n]], col = COL[[n]], lwd = 0.80)
       lines(S[[n]]$g, ENV[[n]], col = COL[[n]], lwd = 1.70)
       lines(S[[n]]$g, -ENV[[n]], col = COL[[n]], lwd = 1.70)
-      lines(S[[n]]$g, mean(ENV[[n]], na.rm = TRUE) + 2 * AM24[[n]], col = "grey10", lwd = 2.0)
+      abline(h = 2.05, col = "grey82")
+      lines(S[[n]]$g, 2.05 + 2 * AM24[[n]], col = "grey10", lwd = 2.0)
       abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 1.0)
       box(col = "black", lwd = 0.85)
       panel_letter(letters[i], line = 0.05)
