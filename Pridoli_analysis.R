@@ -13186,28 +13186,72 @@ mtext("(a-c) record, its 95-125 kyr band and the amplitude envelope of that band
     3, outer=TRUE, line=1.1, cex=0.56, adj=0.02)
 dev.off()
 
-### Paper Fig. S5: pairwise phase differences of the 2.4-Myr eccentricity cycle (file FigS5_24Myr_phases) ####
-## Instantaneous phase differences between the 2.4-Myr cycles of the three sections on the envelope route (wrapped
-## onto the branch centred on each pair's mean), shaded +/-45 degrees; time on x, younger to the left. Only the
-## digitised Klonk record is used (the comparison with the splined curve, P_old, is no longer drawn).
+### Paper Fig. S5: direct-route 2.4-Myr extractions and envelope-route pairwise phase differences (file FigS5_24Myr_phases) ####
+## (a-c) Each tuned record with its direct-route 2.4-Myr band-pass (dashed, best sign pattern M+, K-, C-)
+##       compared against the polarity-free envelope-route 2.4-Myr cycle (solid).
+## (d)   Direct-route 2.4-Myr cycle compared across all three sections (best signs M+, K-, C-; non-significant).
+## (e)   Instantaneous pairwise phase differences of the 2.4-Myr cycle on the envelope route, shaded +/-45 deg.
 draw_s5 <- function() {
-  par(mar=c(3.0,3.6,2.0,0.6), mgp=c(1.8,0.4,0), tcl=-0.25, las=1, cex=1, cex.axis=0.85, cex.lab=0.9)
-  xr_s5 <- c(-400, 4800)
-  plot(NA, xlim=xr_s5, ylim=c(-95,105), xlab="", ylab="", yaxt="n", xaxs="i", yaxs="i")
-  mtext(paste0(YL, ", older to the right"), 1, 1.8, cex=0.9)
-  mtext("phase difference (degrees)", 2, 2.3, las=0, cex=0.9)
-  axis(2, seq(-90, 90, 45))
-  rect(xr_s5[1], -45, xr_s5[2], 45, col="#4A6FA528", border=NA)
-  abline(h=0, col="grey45")
-  for (nm in c("MK","MC","KC")) {
-    lines(P_am[[nm]]$g, wrapm(P_am[[nm]]$d, P_am[[nm]]$m), col=PCOL[nm], lwd=2.1)
+  ord_s5 <- c("C", "M", "K")
+  sgn_s5 <- c(M = 1, K = -1, C = -1)
+  xr_s5  <- c(-1015, 5500)
+  nrm_s5 <- function(y) y / sd(y, na.rm = TRUE)
+  layout(matrix(1:5, 5, 1), heights = c(0.88, 0.88, 0.88, 0.85, 1.15))
+  par(oma = c(0.2, 0.1, 0.25, 0.1), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1, cex = 1, cex.axis = 0.85, cex.lab = 0.9)
+  MR_s5 <- 8.2
+  for (i in 1:3) {
+    n <- ord_s5[i]
+    par(mar = c(0.25, 3.9, 1.05, MR_s5))
+    plot(S_24[[n]]$g, pmin(pmax(S_24[[n]]$y, -3.2), 3.0), type = "l", col = "grey65", lwd = 0.50,
+        xlim = xr_s5, ylim = c(-3.4, 3.6), xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
+    axis(2, at = c(-3, 0, 3))
+    mtext("standardised", side = 2, line = 1.85, las = 0, cex = 0.80)
+    abline(h = 0, col = "grey82")
+    lines(S_24[[n]]$g, 1.15 * nrm_s5(AM24[[n]]), col = "grey10", lwd = 1.85)
+    lines(S_24[[n]]$g, 1.15 * sgn_s5[[n]] * nrm_s5(DIR24[[n]]), col = COL[[n]], lwd = 1.65, lty = 2)
+    abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 0.95)
+    box(col = "black", lwd = 0.85)
+    mtext(paste0(letters[i], "  ", NAM[[n]]), side = 3, line = 0.12, adj = 0.0, cex = 0.88, font = 2)
+    u <- par("usr")
+    legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.74, seg.len = 1.4, y.intersp = 1.05,
+        legend = c("tuned record", "2.4-Myr (envelope)", if (sgn_s5[[n]] > 0) "2.4-Myr (direct, +)" else "2.4-Myr (direct, -)"),
+        col = c("grey60", "grey10", COL[[n]]), lwd = c(0.8, 1.85, 1.65), lty = c(1, 1, 2))
   }
-  box(col="black", lwd=0.85)
-  legend("topleft", c("Milaičiai-103 - Klonk","Milaičiai-103 - Cellon","Klonk - Cellon"),
-      col=PCOL, lwd=2.1, bty="n", cex=0.85, inset=c(0.02, 0.02))
-  mtext("Phase differences of the 2.4-Myr cycle (envelope route)", 3, 0.5, adj=0, cex=0.9)
+  par(mar = c(0.35, 3.9, 1.15, MR_s5))
+  plot(NA, xlim = xr_s5, ylim = c(-2.4, 2.4), xaxs = "i", yaxs = "i", xaxt = "n", xlab = "", ylab = "")
+  mtext("2.4-Myr cycle", side = 2, line = 1.85, las = 0, cex = 0.80)
+  abline(h = 0, col = "grey75")
+  abline(v = c(0, LPk), lty = c(1, 2, 2, 2), col = "grey55")
+  for (n in ord_s5) {
+    lines(S_24[[n]]$g, sgn_s5[[n]] * nrm_s5(DIR24[[n]]), col = COL[[n]], lwd = 1.9, lty = 2)
+  }
+  box(col = "black", lwd = 0.85)
+  mtext(sprintf("d  direct route (best signs: M+, K-, C-), agreement %+.3f (n.s., P = 0.75)", sc_di),
+      side = 3, line = 0.12, adj = 0.0, cex = 0.86, font = 2)
+  u <- par("usr")
+  legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.76, seg.len = 1.45, y.intersp = 1.05,
+      legend = c("Cellon (-)", "Milaičiai-103 (+)", "Klonk core (-)"),
+      col = c(COL[["C"]], COL[["M"]], COL[["K"]]), lwd = 1.9, lty = 2)
+  par(mar = c(2.6, 3.9, 1.15, MR_s5))
+  plot(NA, xlim = xr_s5, ylim = c(-95, 105), xlab = "", ylab = "", yaxt = "n", xaxs = "i", yaxs = "i")
+  mtext(paste0(YL, ", older to the right"), 1, 1.55, cex = 0.85)
+  mtext("phase diff. (deg)", 2, 2.15, las = 0, cex = 0.80)
+  axis(2, seq(-90, 90, 45))
+  rect(xr_s5[1], -45, xr_s5[2], 45, col = "#4A6FA528", border = NA)
+  abline(h = 0, col = "grey45")
+  abline(v = c(0, LPk), lty = c(1, 2, 2, 2), col = "grey65")
+  for (nm in c("MK", "MC", "KC")) {
+    lines(P_am[[nm]]$g, wrapm(P_am[[nm]]$d, P_am[[nm]]$m), col = PCOL[nm], lwd = 2.1)
+  }
+  box(col = "black", lwd = 0.85)
+  u <- par("usr")
+  legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.73, seg.len = 1.4, y.intersp = 1.05,
+      legend = c("Milaičiai - Klonk", "Milaičiai - Cellon", "Klonk - Cellon"),
+      col = PCOL[c("MK", "MC", "KC")], lwd = 2.1)
+  mtext("e  pairwise phase differences of the 2.4-Myr cycle (envelope route, shaded +/-45 deg)",
+      side = 3, line = 0.12, adj = 0.0, cex = 0.86, font = 2)
 }
-register_legacy("FigS5_24Myr_phases", draw_s5, 6.85, 2.85, 9)
+register_legacy("FigS5_24Myr_phases", draw_s5, 7.2, 8.2, 9)
 cat("2.4-Myr figures written\n")
 
 
@@ -23913,7 +23957,7 @@ fig_env("Fig09_24Myr", {
   X24 <- 3.65
   draw <- function() {
     layout_fig(rbind(c(1, 1, 1, 1), c(2, 2, 2, 2), c(3, 3, 3, 3), c(4, 4, 4, 4), c(5, 5, 5, 5), c(6, 6, 6, 6),
-        c(7, 7, 7, 7), c(8, 9, 10, 11)), heights = c(0.20, 0.22, 0.92, 0.92, 0.92, 0.72, 0.78, 0.95))
+        c(7, 8, 9, 10)), heights = c(0.20, 0.22, 0.92, 0.92, 0.92, 0.80, 0.98))
     par(oma = c(0, 0, 0.25, 0.2), mgp = c(1.6, 0.35, 0), tcl = -0.22, las = 1)
     MR9 <- 7.8
     # Stages and astrochronozones above the panels, at the mean position of the three sections relative to their
@@ -23936,44 +23980,33 @@ fig_env("Fig09_24Myr", {
       lines(S[[n]]$g, -ENV[[n]], col = COL[[n]], lwd = 1.75)
       abline(h = X24, col = "grey80")
       lines(S[[n]]$g, X24 + 0.72 * nrm(AM24[[n]]), col = "grey10", lwd = 1.9)
-      lines(S[[n]]$g, X24 + 0.72 * sgn[[n]] * nrm(DIR24[[n]]), col = "grey10", lwd = 1.25, lty = 2)
       abline(v = c(0, LPk[[n]]), lty = c(1, 2), col = "#C1121F", lwd = 1.0)
       box(col = "black", lwd = 0.85)
       panel_letter(letters[i], line = 0.05)
       mtext(NAM[[n]], side = 3, line = 0.05, adj = 0.04, cex = 0.9)
       u <- par("usr")
-      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.74, seg.len = 1.4, y.intersp = 0.95,
-          legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (envelope)",
-              if (sgn[[n]] > 0) "2.4-Myr (direct, +)" else "2.4-Myr (direct, -)"),
-          col = c("grey52", COL[[n]], COL[[n]], "grey10", "grey10"), lwd = c(0.85, 0.85, 1.8, 1.9, 1.25),
-          lty = c(1, 1, 1, 1, 2))
+      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.76, seg.len = 1.4, y.intersp = 1.0,
+          legend = c("tuned record", "95-125 kyr band", "amplitude envelope", "2.4-Myr (envelope)"),
+          col = c("grey52", COL[[n]], COL[[n]], "grey10"), lwd = c(0.85, 0.85, 1.8, 1.9),
+          lty = c(1, 1, 1, 1))
     }
-    for (j in 1:2) {
-      par(mar = c(if (j == 2) { 2.4 } else { 0.3 }, 4.0, 0.95, MR9))
-      plot(NA, xlim = XR, ylim = c(-2.4, 2.4), xaxs = "i", yaxs = "i", xlab = "", ylab = "", xaxt = if (j == 2) { "s" } else { "n" })
-      mtext("2.4-Myr cycle", side = 2, line = 1.7, las = 0, cex = 0.85)
-      abline(h = 0, col = "grey75")
-      abline(v = c(0, LPk), lty = c(1, 2, 2, 2), col = "grey50")
-      for (n in ORD) {
-        if (j == 1) {
-          lines(S[[n]]$g, nrm(AM24[[n]]), col = COL[[n]], lwd = 1.95)
-        } else {
-          lines(S[[n]]$g, sgn[[n]] * nrm(DIR24[[n]]), col = COL[[n]], lwd = 1.95, lty = 2)
-        }
-      }
-      box(col = "black", lwd = 0.85)
-      panel_letter(letters[3 + j], line = 0.05)
-      u <- par("usr")
-      legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.78, seg.len = 1.45,
-          legend = if (j == 1) c("Cellon", "Milaičiai-103", "Klonk core") else c("Cellon (-)", "Milaičiai-103 (+)", "Klonk core (-)"),
-          col = c(COL[["C"]], COL[["M"]], COL[["K"]]),
-          lwd = 1.95, lty = if (j == 1) { 1 } else { 2 })
-      mtext(if (j == 1) { sprintf("envelope route (polarity-free), agreement %+.3f (P < 0.001)", sc_am) } else {
-        sprintf("direct route (best signs: M+, K-, C-), agreement %+.3f (n.s., P = 0.75)", sc_di) }, side = 3, line = 0.05, adj = 0.04, cex = 0.88)
-      if (j == 2) {
-        mtext("time before the Silurian-Devonian boundary (kyr), older to the right", side = 1, line = 1.35, cex = 0.9)
-      }
+    par(mar = c(2.4, 4.0, 0.95, MR9))
+    plot(NA, xlim = XR, ylim = c(-2.4, 2.4), xaxs = "i", yaxs = "i", xlab = "", ylab = "")
+    mtext("2.4-Myr cycle", side = 2, line = 1.7, las = 0, cex = 0.85)
+    abline(h = 0, col = "grey75")
+    abline(v = c(0, LPk), lty = c(1, 2, 2, 2), col = "grey50")
+    for (n in ORD) {
+      lines(S[[n]]$g, nrm(AM24[[n]]), col = COL[[n]], lwd = 1.95)
     }
+    box(col = "black", lwd = 0.85)
+    panel_letter("d", line = 0.05)
+    u <- par("usr")
+    legend(u[2], mean(u[3:4]), xjust = 0, yjust = 0.5, xpd = NA, bty = "n", cex = 0.78, seg.len = 1.45,
+        legend = c("Cellon", "Milaičiai-103", "Klonk core"),
+        col = c(COL[["C"]], COL[["M"]], COL[["K"]]),
+        lwd = 1.95, lty = 1)
+    mtext(sprintf("envelope route (polarity-free), agreement %+.3f (P < 0.001)", sc_am), side = 3, line = 0.05, adj = 0.04, cex = 0.88)
+    mtext("time before the Silurian-Devonian boundary (kyr), older to the right", side = 1, line = 1.35, cex = 0.9)
     for (i in 1:3) {
       n <- ORD[i]
       par(mar = c(2.5, if (i == 1) { 4.0 } else { 0.8 }, 3.1, 0.3))
@@ -23997,7 +24030,7 @@ fig_env("Fig09_24Myr", {
       tk <- tk[tk > min(pr) & tk < max(pr)]
       axis(1, log2(tk), tk)
       box(col = "black", lwd = 0.85)
-      panel_letter(letters[5 + i], line = 2.15)
+      panel_letter(letters[4 + i], line = 2.15)
       mtext(sub("mag\\. susceptibility", "mag. susc.", NAM[[n]]), side = 3, line = 2.15, adj = 0.14, cex = 0.78, col = COL[[n]], font = 2)
     }
     par(mar = c(0.4, 0.1, 0.4, 0.1))
@@ -24007,7 +24040,7 @@ fig_env("Fig09_24Myr", {
             "L-P boundary"),
         col = c("grey20", COL[["M"]], "#C1121F", "#C1121F"), lwd = c(1.5, 2.0, 1.0, 1.0), lty = c(1, 1, 1, 2))
   }
-  register_figure("Fig09_24Myr", draw, h = 202)
+  register_figure("Fig09_24Myr", draw, h = 182)
 })
 
 ## Fig. S1: the digitised Klonk core record ####
