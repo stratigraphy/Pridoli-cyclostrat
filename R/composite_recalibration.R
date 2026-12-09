@@ -1,3 +1,451 @@
+# Standalone R functions for monotone piecewise-linear composite recalibration
+# (exact active-set quadratic solver + Monte Carlo propagation of U-Pb dates,
+# floating astrochronologies with free offsets, and composite spacing uncertainty).
+# Sourced directly by Pridoli_analysis.R — requires only base R (stats, utils, parallel).
+
+
+## ---- exact.R ----
+## Exact solver for the age-model fit (solver "exact"): active-set method for the convex, piecewise-quadratic
+## objective of .fit_once with lower bounds (non-negative increments).
+##
+## f(p) = |Aw p - bw|^2 + lambda |Dm p|^2 + sum(max(HL p - hyw, 0)^2) + sum(min(HH p - hyw, 0)^2)
+##
+## The fit is the quadratic program min p'Hp - 2 b'p with p_k >= 0 for the bounded
+## parameters, solved with the active-set method of Lawson and Hanson (1974, NNLS) generalised to a quadratic
+## objective with unbounded parameters: the unconstrained minimum over the passive set is computed with a
+## Cholesky factorisation; a step that would leave the feasible region stops at the first bound, and a bound
+## is released when its gradient is negative. The method ends after a finite number of steps at the exact
+## minimum (Karush-Kuhn-Tucker conditions to the precision of the linear algebra).
+## Hinge rows of position ranges: max(r, 0)^2 = min_{s >= 0} (r + s)^2 and min(r, 0)^2 = min_{s >= 0} (r - s)^2, so every hinge row becomes an
+## ordinary least-squares row with one non-negative slack parameter, and the whole fit is one bound-constrained
+## quadratic program, solved exactly by the same active-set method.
+## L-BFGS-B with the tolerance of the earlier L-BFGS-B solver often stops before the minimum on this ill-conditioned problem.
+
+.qp_dense <- function(cons, knots, lambda) {
+  K <- length(knots)
+  h <- diff(knots)
+  sp <- .fit_spec(cons, knots)
+  nF <- sp$nF
+  np <- K + nF
+  dense <- function(r) {
+    if (!length(r)) {
+      return(matrix(0, 0, np))
+    }
+    B <- matrix(0, length(r$y), np)
+    B[, 1] <- r$c0
+    B[, 2:K] <- .basis_rows_from(r$j1, r$f1, K) * r$c1 + .basis_rows_from(r$j2, r$f2, K) * r$c2
+    if (nF) {
+      for (i in which(r$g > 0)) {
+        B[i, K + r$g[i]] <- r$cg[i]
+      }
+    }
+    B
+  }
+  Aw <- dense(sp$rows) * if (length(sp$rows)) { sp$rows$w } else { 1 }
+  bw <- if (length(sp$rows)) { sp$rows$y * sp$rows$w } else { numeric(0) }
+  Dm <- matrix(0, max(K - 2, 0), np)
+  for (k in seq_len(K - 2)) {
+    Dm[k, k + 1] <- -1 / h[k]
+    Dm[k, k + 2] <- 1 / h[k + 1]
+  }
+  Dm <- Dm * mean(h) / sp$rate0
+  HL <- if (length(sp$hl)) { dense(sp$hl) * sp$hl$w } else { NULL }
+  HH <- if (length(sp$hh)) { dense(sp$hh) * sp$hh$w } else { NULL }
+  hyw <- if (length(sp$hl)) { sp$hl$y * sp$hl$w } else { numeric(0) }
+  list(Q = crossprod(Aw) + lambda * crossprod(Dm), c = as.numeric(crossprod(Aw, bw)), bb = sum(bw^2),
+      HL = HL, HH = HH, hyw = hyw, bounded = is.finite(sp$lower), np = np,
+      M = rbind(Aw, sqrt(lambda) * Dm), y = c(bw, rep(0, nrow(Dm))))
+}
+
+## objective and the hinge rows violated at p
+.qp_eval <- function(p, P) {
+  f <- sum(p * as.numeric(P$Q %*% p)) - 2 * sum(P$c * p) + P$bb
+  al <- logical(0)
+  ah <- logical(0)
+  if (!is.null(P$HL)) {
+    rl <- as.numeric(P$HL %*% p) - P$hyw
+    rh <- as.numeric(P$HH %*% p) - P$hyw
+    al <- rl > 0
+    ah <- rh < 0
+    f <- f + sum(rl[al]^2) + sum(rh[ah]^2)
+  }
+  list(f = f, al = al, ah = ah)
+}
+
+## min p'Hp - 2 b'p, p[bounded] >= 0, from the start x (Lawson-Hanson active set). H = M'M and b = M'y: every
+## solve over the passive set uses the Cholesky factor of H[P, P] and one refinement step from the residual
+## y - M x (corrected semi-normal equations, as accurate as a QR solve of M for cond(M) < 1e8; the normal
+## equations alone square the condition number, about 1e7 here at small lambda). The gradient used to release
+## a bound is computed from the residual as well.
+.qp_active_set <- function(H, b, bounded, x, M, y, maxit = 10 * length(b)) {
+  n <- length(b)
+  x[bounded] <- pmax(x[bounded], 0)
+  passive <- !bounded | x > 0
+  excl <- logical(n)
+  scale <- max(1, max(abs(diag(H))))
+  cn <- sqrt(colSums(M^2))
+  solve_passive <- function(ps) {
+    z <- numeric(n)
+    idx <- which(ps)
+    if (length(idx)) {
+      Hp <- H[idx, idx, drop = FALSE]
+      R <- tryCatch(chol(Hp), error = function(e) {
+        chol(Hp + diag(1e-12 * scale, length(idx)))
+      })
+      Mp <- M[, idx, drop = FALSE]
+      zi <- backsolve(R, forwardsolve(t(R), b[idx]))
+      r <- y - as.numeric(Mp %*% zi)
+      zi <- zi + backsolve(R, forwardsolve(t(R), as.numeric(crossprod(Mp, r))))
+      z[idx] <- zi
+    }
+    z
+  }
+  it <- 0
+  conv <- FALSE
+  repeat {
+    # inner loop: minimum over the passive set, moving back to the bounds where it is infeasible
+    repeat {
+      it <- it + 1
+      z <- solve_passive(passive)
+      bad <- passive & bounded & z <= 0
+      if (!any(bad) || it > maxit) {
+        x <- z
+        break
+      }
+      k <- which(bad)
+      r <- x[k] / (x[k] - z[k])
+      a <- min(r)
+      kb <- k[which.min(r)]                                   # the blocking bound
+      x <- x + a * (z - x)
+      x[kb] <- 0
+      x[k[x[k] <= 1e-14 * max(1, max(abs(x)))]] <- 0
+      passive <- passive & !(bounded & x <= 0)
+    }
+    x[bounded] <- pmax(x[bounded], 0)
+    res <- y - as.numeric(M %*% x)
+    w <- as.numeric(crossprod(M, res))                       # minus half the gradient
+    tol <- 1e-12 * cn * max(sqrt(sum(res^2)), 1e-300)        # scale-free: column norm x residual norm
+    cand <- which(!passive & bounded & w > tol & !excl)
+    if (!length(cand) || it > maxit) {
+      conv <- !length(cand)
+      break
+    }
+    j <- cand[which.max(w[cand])]
+    passive[j] <- TRUE
+    # anti-cycling (Lawson and Hanson 1974): a parameter that is not positive right after it enters goes back
+    # and is excluded until another parameter has entered
+    if (solve_passive(passive)[j] <= 0) {
+      passive[j] <- FALSE
+      excl[j] <- TRUE
+      next
+    }
+    excl[] <- FALSE
+  }
+  list(x = x, iterations = it, converged = conv)
+}
+
+.qp_solve <- function(P, p, engine = "R") {
+  np <- P$np
+  nh <- length(P$hyw)
+  H <- P$Q
+  b <- P$c
+  bnd <- P$bounded
+  z <- p
+  M <- P$M
+  y <- P$y
+  if (nh) {
+    # parameters (p, sl, sh): rows HL p + sl - hyw and HH p - sh - hyw, sl, sh >= 0
+    HL <- P$HL
+    HH <- P$HH
+    H <- rbind(cbind(P$Q + crossprod(HL) + crossprod(HH), t(HL), -t(HH)),
+        cbind(HL, diag(nh), matrix(0, nh, nh)),
+        cbind(-HH, matrix(0, nh, nh), diag(nh)))
+    b <- c(P$c + as.numeric(crossprod(HL, P$hyw)) + as.numeric(crossprod(HH, P$hyw)), P$hyw, -P$hyw)
+    bnd <- c(bnd, rep(TRUE, 2 * nh))
+    M <- rbind(cbind(M, matrix(0, nrow(M), 2 * nh)),
+        cbind(HL, diag(nh), matrix(0, nh, nh)),
+        cbind(HH, matrix(0, nh, nh), -diag(nh)))
+    y <- c(y, P$hyw, P$hyw)
+    p[P$bounded] <- pmax(p[P$bounded], 0)
+    z <- c(p, pmax(P$hyw - as.numeric(HL %*% p), 0), pmax(as.numeric(HH %*% p) - P$hyw, 0))   # optimal slacks at p
+  }
+  qp <- if (engine == "cpp") { .conop_env$qp(H, b, bnd, z, M, y) } else { .qp_active_set(H, b, bnd, z, M, y) }
+  par <- qp$x[seq_len(np)]
+  list(par = par, value = .qp_eval(par, P)$f, iterations = qp$iterations, converged = qp$converged)
+}
+
+.fit_once_exact_R <- function(cons, knots, lambda, start = NULL) {
+  P <- .qp_dense(cons, knots, lambda)
+  p0 <- if (is.null(start) || length(start) != P$np) { .start_dense(cons, knots, lambda) } else { start }
+  .qp_solve(P, p0)$par
+}
+
+.fit_once_exact_cpp <- function(cons, knots, lambda, start = NULL) {
+  .conop_load_cpp(getOption("recal.cpp_cache", NULL))
+  P <- .qp_dense(cons, knots, lambda)
+  p0 <- if (is.null(start) || length(start) != P$np) { .start_dense(cons, knots, lambda) } else { start }
+  .qp_solve(P, p0, engine = "cpp")$par
+}
+
+
+## ---- engine.R ----
+## Fit engines and solvers of .fit_once.
+## engine "R": dense matrices in R (default; no compiler needed). engine "cpp": the same solvers in C++
+## (inst/cpp/conop_fast.cpp, compiled on first use with Rcpp::sourceCpp; needs Rcpp and a compiler, Rtools on
+## Windows or the Xcode command line tools on macOS). The package itself has no compiled code.
+## solver "lbfgsb": stats::optim L-BFGS-B, as in the earlier L-BFGS-B solver (the C++ engine calls lbfgsb() of the R API, the
+## routine behind optim, with the same settings, on an objective that uses the ramp structure of the rows).
+## solver "exact": active-set method, the exact minimum of the same objective (R/exact.R).
+
+.conop_env <- new.env(parent = emptyenv())
+
+#' Choose the fit engine of the recalibration script
+#'
+#' @param engine "R" (default; no compiler needed) or "cpp" (the same solvers in C++; compiled once per R
+#'   session and loaded by every PSOCK worker when \code{cores > 1}).
+#' @param solver "lbfgsb" (default; stats::optim L-BFGS-B with factr = 1e5, as in the earlier L-BFGS-B solver) or "exact"
+#'   (active-set method, the exact minimum of the same convex objective; see Details).
+#' @param cache_dir directory where Rcpp keeps the compiled engine between sessions and where the PSOCK
+#'   workers load it from (default: the user cache directory of the recalibration script, \code{tools::R_user_dir("the recalibration script", "cache")}).
+#' @return engine and solver in use, invisibly.
+#' @details Engine and solver are session options (\code{options(recal.engine = , recal.solver = )}).
+#'   The objective is convex and piecewise quadratic (penalised least squares with non-negative increments
+#'   and one-sided hinge terms for position ranges). L-BFGS-B with the tolerance of the earlier L-BFGS-B solver often stops
+#'   before the minimum on this ill-conditioned problem (260 knots): in the Silurian recalibration single
+#'   knot ages were up to about 0.5 Myr from the minimum, mostly where few constraints fix the model.
+#'   The "exact" solver is the active-set method of Lawson and Hanson (1974) for this quadratic program, with
+#'   the hinge terms written as least-squares rows with non-negative slacks; it ends at the minimum (to about
+#'   1e-5 Myr) and is 4-6 (R) or about 10 (C++) times faster than "lbfgsb" in R. With "exact" the two engines
+#'   agree to about 1e-5 Myr; with "lbfgsb" only to the point where the optimiser stops, which differs between
+#'   the engines because sums are taken in a different order.
+#' @export
+conop_engine <- function(engine = c("R", "cpp"), solver = c("lbfgsb", "exact"),
+                         cache_dir = getOption("recal.cpp_cache", tools::R_user_dir("the recalibration script", "cache"))) {
+  engine <- match.arg(engine)
+  solver <- match.arg(solver)
+  if (engine == "cpp") {
+    .conop_load_cpp(cache_dir)
+  }
+  options(recal.engine = engine, recal.solver = solver, recal.cpp_cache = cache_dir)
+  invisible(c(engine = engine, solver = solver))
+}
+
+.conop_engine <- function() {
+  e <- getOption("recal.engine", "R")
+  if (!e %in% c("R", "cpp")) {
+    stop("option recal.engine must be 'R' or 'cpp'")
+  }
+  e
+}
+
+.conop_solver <- function() {
+  s <- getOption("recal.solver", "lbfgsb")
+  if (!s %in% c("lbfgsb", "exact")) {
+    stop("option recal.solver must be 'lbfgsb' or 'exact'")
+  }
+  s
+}
+
+.conop_load_cpp <- function(cache_dir = NULL) {
+  if (!is.null(.conop_env$fit)) {
+    return(invisible(TRUE))
+  }
+  if (!requireNamespace("Rcpp", quietly = TRUE)) {
+    stop("engine 'cpp' needs the Rcpp package (install.packages('Rcpp')) and a C++ compiler; use conop_engine('R')")
+  }
+  src <- system.file("cpp", "conop_fast.cpp", package = "base")
+  if (!nzchar(src)) {
+    stop("conop_fast.cpp not found in the the recalibration script installation")
+  }
+  e <- new.env()
+  args <- list(file = src, env = e)
+  if (!is.null(cache_dir)) {
+    dir.create(cache_dir, showWarnings = FALSE, recursive = TRUE)
+    args$cacheDir <- cache_dir
+  }
+  ok <- tryCatch({
+    do.call(Rcpp::sourceCpp, args)
+    TRUE
+  }, error = function(err) {
+    stop("could not compile the C++ engine (", conditionMessage(err), "). On Windows install Rtools; ",
+        "or use conop_engine('R').", call. = FALSE)
+  })
+  .conop_env$fit <- e$conop_fit_cpp
+  .conop_env$objective <- e$conop_objective_cpp
+  .conop_env$qp <- e$conop_qp_cpp
+  invisible(ok)
+}
+
+## ramp description of positions t on the knots: interval j (1..K-1) and fraction f in [0, 1]
+.ramp <- function(t, knots) {
+  h <- diff(knots)
+  j <- findInterval(t, knots, all.inside = TRUE)
+  f <- pmin(pmax((t - knots[j]) / h[j], 0), 1)
+  list(j = as.integer(j), f = f)
+}
+
+.rows <- function(c0, t1, c1, t2, c2, g, cg, w, y, knots) {
+  n <- length(y)
+  if (!n) {
+    return(list())
+  }
+  r1 <- .ramp(t1, knots)
+  r2 <- if (length(t2)) { .ramp(t2, knots) } else { list(j = rep(1L, n), f = rep(0, n)) }
+  list(c0 = rep_len(as.numeric(c0), n), j1 = r1$j, f1 = r1$f, c1 = rep_len(as.numeric(c1), n),
+      j2 = r2$j, f2 = r2$f, c2 = rep_len(as.numeric(c2), n), g = as.integer(rep_len(g, n)),
+      cg = rep_len(as.numeric(cg), n), w = as.numeric(w), y = as.numeric(y))
+}
+
+.rbind_rows <- function(a, b) {
+  if (!length(a)) {
+    return(b)
+  }
+  if (!length(b)) {
+    return(a)
+  }
+  out <- a
+  for (nm in names(a)) {
+    out[[nm]] <- c(a[[nm]], b[[nm]])
+  }
+  out
+}
+
+## Row sets, smoothness scale and bounds of one fit, in the order of .fit_once_R
+.fit_spec <- function(cons, knots) {
+  K <- length(knots)
+  h <- diff(knots)
+  nF <- if (length(cons$gset)) { max(cons$gset) } else { 0L }
+  rows <- list()
+  hl <- list()
+  hh <- list()
+  iv_d <- if (is.null(cons$tdl)) { rep(FALSE, length(cons$td)) } else { !is.na(cons$tdl) }
+  if (any(!iv_d)) {
+    k <- which(!iv_d)
+    rows <- .rbind_rows(rows, .rows(1, cons$td[k], 1, numeric(0), 0, 0L, 0, 1 / cons$sA[k], cons$A[k], knots))
+  }
+  if (any(iv_d)) {
+    k <- which(iv_d)
+    hl <- .rbind_rows(hl, .rows(1, cons$tdl[k], 1, numeric(0), 0, 0L, 0, 1 / cons$sA[k], cons$A[k], knots))
+    hh <- .rbind_rows(hh, .rows(1, cons$tdh[k], 1, numeric(0), 0, 0L, 0, 1 / cons$sA[k], cons$A[k], knots))
+  }
+  if (length(cons$tf)) {
+    rows <- .rbind_rows(rows, .rows(0, cons$tt, 1, cons$tf, -1, 0L, 0, 1 / cons$sD, cons$D, knots))
+  }
+  if (length(cons$tg)) {
+    iv_g <- if (is.null(cons$tgl)) { rep(FALSE, length(cons$tg)) } else { !is.na(cons$tgl) }
+    if (any(!iv_g)) {
+      k <- which(!iv_g)
+      rows <- .rbind_rows(rows, .rows(1, cons$tg[k], 1, numeric(0), 0, cons$gset[k], -1, 1 / cons$sG[k], cons$G[k], knots))
+    }
+    if (any(iv_g)) {
+      k <- which(iv_g)
+      hl <- .rbind_rows(hl, .rows(1, cons$tgl[k], 1, numeric(0), 0, cons$gset[k], -1, 1 / cons$sG[k], cons$G[k], knots))
+      hh <- .rbind_rows(hh, .rows(1, cons$tgh[k], 1, numeric(0), 0, cons$gset[k], -1, 1 / cons$sG[k], cons$G[k], knots))
+    }
+  }
+  rate0 <- 1
+  if (length(cons$td) >= 2 && diff(range(cons$td)) > 0) {
+    rate0 <- abs(diff(range(cons$A)) / diff(range(cons$td)))
+  } else if (length(cons$tf)) {
+    rate0 <- sum(cons$D) / sum(abs(cons$tt - cons$tf))
+  }
+  if (!is.finite(rate0) || rate0 <= 0) {
+    rate0 <- 1
+  }
+  list(K = K, nF = as.integer(nF), h = h, sD = mean(h) / rate0, rate0 = rate0, rows = rows, hl = hl, hh = hh,
+      lower = c(-Inf, rep(0, K - 1), rep(-Inf, nF)))
+}
+
+## Starting values when no start is given: the unconstrained penalised least-squares solution, as in
+## .fit_once_R (needs the dense normal equations once per fit; Monte Carlo draws start from the central fit)
+.start_dense <- function(cons, knots, lambda) {
+  K <- length(knots)
+  h <- diff(knots)
+  nF <- if (length(cons$gset)) { max(cons$gset) } else { 0L }
+  np <- K + nF
+  sp <- .fit_spec(cons, knots)
+  dense <- function(r) {
+    if (!length(r)) {
+      return(matrix(0, 0, np))
+    }
+    B <- matrix(0, length(r$y), np)
+    B[, 1] <- r$c0
+    W1 <- .basis_rows_from(r$j1, r$f1, K) * r$c1
+    W2 <- .basis_rows_from(r$j2, r$f2, K) * r$c2
+    B[, 2:K] <- W1 + W2
+    if (nF) {
+      for (i in which(r$g > 0)) {
+        B[i, K + r$g[i]] <- r$cg[i]
+      }
+    }
+    B
+  }
+  Aw <- dense(sp$rows) * if (length(sp$rows)) { sp$rows$w } else { 1 }
+  bw <- if (length(sp$rows)) { sp$rows$y * sp$rows$w } else { numeric(0) }
+  Dm <- matrix(0, max(K - 2, 0), np)
+  for (k in seq_len(K - 2)) {
+    Dm[k, k + 1] <- -1 / h[k]
+    Dm[k, k + 2] <- 1 / h[k + 1]
+  }
+  Dm <- Dm * mean(h) / sp$rate0
+  H0 <- crossprod(Aw) + lambda * crossprod(Dm)
+  b0 <- crossprod(Aw, bw)
+  if (length(sp$hl)) {
+    M <- (dense(sp$hl) * sp$hl$w + dense(sp$hh) * sp$hh$w) / 2
+    H0 <- H0 + crossprod(M)
+    b0 <- b0 + crossprod(M, sp$hl$y * sp$hl$w)
+  }
+  p0 <- tryCatch(as.numeric(solve(H0 + diag(1e-9, np), b0)), error = function(e) {
+    NULL
+  })
+  if (is.null(p0)) {
+    p0 <- c(mean(cons$A), rep(0.01, K - 1), rep(0, nF))
+  }
+  p0[2:K] <- pmax(p0[2:K], 1e-6)
+  p0
+}
+
+.basis_rows_from <- function(j, f, K) {
+  W <- matrix(0, length(j), K - 1)
+  for (i in seq_along(j)) {
+    if (j[i] > 1) {
+      W[i, seq_len(j[i] - 1)] <- 1
+    }
+    W[i, j[i]] <- f[i]
+  }
+  W
+}
+
+.fit_once_cpp <- function(cons, knots, lambda, start = NULL) {
+  if (.conop_solver() == "exact") {
+    return(.fit_once_exact_cpp(cons, knots, lambda, start = start))
+  }
+  .conop_load_cpp(getOption("recal.cpp_cache", NULL))
+  sp <- .fit_spec(cons, knots)
+  np <- sp$K + sp$nF
+  p0 <- if (is.null(start) || length(start) != np) { .start_dense(cons, knots, lambda) } else { start }
+  fit <- .conop_env$fit(sp$K, sp$nF, sp$h, sp$sD, lambda, sp$rows, sp$hl, sp$hh, p0, sp$lower)
+  if (fit$convergence == 52) {
+    warning("L-BFGS-B (C++ engine): ", fit$message, call. = FALSE)
+  }
+  fit$par
+}
+
+## The fit of one set of constraints, by the engine chosen with conop_engine()
+.fit_once <- function(cons, knots, lambda, start = NULL) {
+  if (.conop_engine() == "cpp") {
+    .fit_once_cpp(cons, knots, lambda, start = start)
+  } else {
+    if (.conop_solver() == "exact") {
+      .fit_once_exact_R(cons, knots, lambda, start = start)
+    } else {
+      .fit_once_R(cons, knots, lambda, start = start)
+    }
+  }
+}
+
+
+## ---- calibrate.R ----
 ## Calibrate a composite section (or any monotone stratigraphic coordinate) to
 ## numerical age with radioisotopic dates and astrochronological durations.
 ##
@@ -386,11 +834,11 @@ calibrate_composite <- function(dates, durations = NULL, x_out = NULL,
 ##     assumed. Monte Carlo draws perturb the ages, not the positions.
 ##   "uniform": the position is drawn uniformly within the range in every Monte Carlo draw and the
 ##     midpoint is used in the central fit (behaviour before October 2026).
-## Set with options(conopR.position_ranges = "uniform").
+## Set with options(recal.position_ranges = "uniform").
 .range_mode <- function() {
-  m <- getOption("conopR.position_ranges", "interval")
+  m <- getOption("recal.position_ranges", "interval")
   if (!m %in% c("interval", "uniform")) {
-    stop("option conopR.position_ranges must be 'interval' or 'uniform'")
+    stop("option recal.position_ranges must be 'interval' or 'uniform'")
   }
   m
 }
@@ -470,7 +918,7 @@ calibrate_composite <- function(dates, durations = NULL, x_out = NULL,
       xg <- ties$x
       if (!interval) {
         xg <- .draw_pos(ties$x, ties$x_min, ties$x_max)
-        if (isTRUE(getOption("conopR.ordered_ties", TRUE))) {
+        if (isTRUE(getOption("recal.ordered_ties", TRUE))) {
           xg <- .draw_pos_ordered(ties, xg, sgn)
         }
       }
@@ -670,11 +1118,24 @@ calibrate_composite <- function(dates, durations = NULL, x_out = NULL,
   }
   cl <- parallel::makePSOCKcluster(cores)
   on.exit(parallel::stopCluster(cl), add = TRUE)
-  parallel::clusterEvalQ(cl, suppressPackageStartupMessages(library(conopR)))
-  # engine and solver of the master; a compiled engine is loaded from the cache directory of the master
-  parallel::clusterCall(cl, function(engine, solver, cache) {
-    conopR::conop_engine(engine, solver = solver, cache_dir = cache)
-  }, .conop_engine(), .conop_solver(), getOption("conopR.cpp_cache", tools::R_user_dir("conopR", "cache")))
+  helper_path <- getOption("recal.helper_script", NULL)
+  if (is.null(helper_path) || !file.exists(helper_path)) {
+    cands <- c(
+      if (exists("ROOT", inherits = TRUE)) file.path(get("ROOT", inherits = TRUE), "R", "composite_recalibration.R") else "",
+      file.path("R", "composite_recalibration.R"),
+      file.path("..", "R", "composite_recalibration.R")
+    )
+    cands <- cands[nzchar(cands) & file.exists(cands)]
+    helper_path <- if (length(cands)) normalizePath(cands[1]) else stop("R/composite_recalibration.R not found for PSOCK worker")
+  }
+  parallel::clusterCall(cl, function(hp, eng, slv, pr, zm, ot) {
+    source(hp, encoding = "UTF-8", local = FALSE)
+    options(recal.helper_script = hp, recal.engine = eng, recal.solver = slv,
+            recal.position_ranges = pr, recal.z_max = zm, recal.ordered_ties = ot)
+  }, helper_path, .conop_engine(), .conop_solver(),
+     getOption("recal.position_ranges", "interval"),
+     getOption("recal.z_max", 2),
+     getOption("recal.ordered_ties", TRUE))
   parallel::parLapply(cl, X, FUN, ...)
 }
 
@@ -924,12 +1385,12 @@ calibrate_spacing <- function(dates, durations = NULL, direction = c("older_up",
 #' @inheritParams calibrate_composite
 #' @param lambdas grid of candidate values.
 #' @param z_max largest accepted misfit of a single constraint (standard deviations); default 2,
-#'   or \code{options(conopR.z_max = )}.
+#'   or \code{options(recal.z_max = )}.
 #' @return list with \code{table} (lambda, chi2, max_abs_z), \code{best}, \code{range}.
 #' @export
 calibrate_discrepancy <- function(dates, durations = NULL, direction = c("older_up", "younger_up"),
                                   n_knots = 80, range = NULL, lambdas = 10^seq(-3, 6, by = 0.5),
-                                  ties = NULL, z_max = getOption("conopR.z_max", 2)) {
+                                  ties = NULL, z_max = getOption("recal.z_max", 2)) {
   direction <- match.arg(direction)
   dates <- .prep_constraints(dates, "date")
   if (!is.null(durations)) {
@@ -986,4 +1447,431 @@ calibrate_discrepancy <- function(dates, durations = NULL, direction = c("older_
   }
   list(table = data.frame(lambda = lambdas, chi2 = chi2, max_abs_z = zmax, n = n), best = best,
       range = c(best / 100, best))
+}
+
+
+## ---- silurian.R ----
+## Silurian data: GTS2020 graptolite composite boundaries, dates, durations,
+## and a wrapper that recalibrates the GTS2020 composite.
+
+.extdata <- function(file) {
+  cands <- c(
+    if (exists("DATA", inherits = TRUE)) file.path(get("DATA", inherits = TRUE), file) else "",
+    if (exists("ROOT", inherits = TRUE)) file.path(get("ROOT", inherits = TRUE), "data", file) else "",
+    file.path("data", file),
+    file.path("..", "data", file)
+  )
+  cands <- cands[nzchar(cands) & file.exists(cands)]
+  if (!length(cands)) stop("data file not found in data/: ", file)
+  cands[1]
+}
+
+#' GTS2020 Silurian (and latest Ordovician) graptolite-zone and stage bases
+#'
+#' Zone and stage bases of the GTS2020 Ordovician-Silurian CONOP graptolite
+#' composite, expressed as their GTS2020 spline ages (Melchin et al. 2020, Table
+#' 21.1; Goldman et al. 2020, Table 20.1; Agterberg et al. 2020, Table 14A.2).
+#' Because the GTS2020 spline is monotone in composite position, these ages serve
+#' as a monotone stand-in for the (unpublished) CONOP composite levels: the column
+#' \code{x_gts2020} is the coordinate that \code{\link{recalibrate_gts2020}} maps
+#' onto new numerical ages.
+#'
+#' Above the Silurian-Devonian boundary the composite is extended with the
+#' Lochkovian and Pragian conodont-zone bases of the GTS2020 Devonian chapter
+#' (Becker et al. 2020, Fig. 22.11 and Table 22.3) up to the current base of
+#' the Emsian (410.5 Ma). Their x values are GTS2020 Devonian ages, which join
+#' the Ordovician-Silurian spline at 419.0 Ma. Below the Katian the composite
+#' is extended with the Ordovician graptolite-zone bases of GTS2020 Table 20.1
+#' down to the base of the Tremadocian (486.85 Ma).
+#'
+#' @return data.frame (oldest first).
+#' @export
+silurian_boundaries <- function() {
+  b <- utils::read.csv(.extdata("gts2020_silurian_boundaries.csv"), stringsAsFactors = FALSE)
+  b[order(-b$x_gts2020, b$kind == "zone"), ]
+}
+
+#' Silurian radioisotopic dates (curated)
+#'
+#' One row per date with its graptolite-zone position. The position is given as
+#' a range from \code{zone_lo}/\code{pos_lo} to \code{zone_hi}/\code{pos_hi},
+#' where \code{zone_*} is a zone base from \code{\link{silurian_boundaries}} and
+#' \code{pos_*} the fraction of that zone (0 = base, 1 = top). Column \code{use}
+#' holds the default selection (CA-ID-TIMS dates with a zonal position; older
+#' dates of beds that were re-dated are switched off and point to their
+#' replacement in \code{superseded_by}). Edit the CSV or the returned table to
+#' change positions or the selection.
+#'
+#' @param file optional path to an edited copy of the CSV.
+#' @return data.frame.
+#' @export
+silurian_dates <- function(file = NULL) {
+  if (is.null(file)) {
+    file <- .extdata("silurian_dates.csv")
+  }
+  d <- utils::read.csv(file, stringsAsFactors = FALSE)
+  d$use <- as.logical(d$use)
+  d
+}
+
+#' Silurian astrochronological durations (curated)
+#'
+#' Durations between two boundaries of \code{\link{silurian_boundaries}}.
+#' Where a study gives no uncertainty, \code{sd2_assumed = TRUE} and the 2-sigma
+#' is set to one 405-kyr cycle (stage level) or 0.2 Myr (zone level).
+#'
+#' @param file optional path to an edited copy of the CSV.
+#' @return data.frame.
+#' @export
+silurian_durations <- function(file = NULL) {
+  if (is.null(file)) {
+    file <- .extdata("silurian_durations.csv")
+  }
+  d <- utils::read.csv(file, stringsAsFactors = FALSE)
+  d$use <- as.logical(d$use)
+  d
+}
+
+#' Floating astrochronologies tied to the Silurian graptolite composite
+#'
+#' One row per tie horizon of a floating (cycle-based) age model: set (record),
+#' composite position as a zone range (\code{zone_lo}/\code{pos_lo} to
+#' \code{zone_hi}/\code{pos_hi}; \code{pos} NA = exactly at the named
+#' boundary), the record's own age of the horizon \code{t_Ma} (any zero point:
+#' only the differences within a set are used), \code{sd_tie_Myr} (1-sigma error
+#' of placing the horizon in the record), \code{sd_inc_Myr} (1-sigma error of
+#' the increment from the next younger tie), \code{scale_sd} (relative 1-sigma
+#' stretch error of the whole set). See \code{\link{calibrate_composite}}.
+#'
+#' @param file optional path to an edited copy of the CSV.
+#' @return data.frame.
+#' @export
+silurian_astro_ties <- function(file = NULL) {
+  if (is.null(file)) {
+    file <- .extdata("silurian_astro_ties.csv")
+  }
+  d <- utils::read.csv(file, stringsAsFactors = FALSE)
+  d$use <- as.logical(d$use)
+  d
+}
+
+#' Position of a level within a graptolite zone in GTS2020 coordinates
+#'
+#' @param zone zone base name (column \code{boundary} of
+#'   \code{\link{silurian_boundaries}}, kind "zone"), or any boundary (e.g. a
+#'   stage base) when \code{frac} is NA.
+#' @param frac fraction of the zone (0 = base, 1 = top); NA = exactly at the
+#'   named boundary.
+#' @param bounds boundary table.
+#' @return numeric x (GTS2020 Ma coordinate).
+#' @export
+zone_position <- function(zone, frac, bounds = silurian_boundaries()) {
+  zb <- bounds[bounds$kind == "zone", ]
+  zb <- zb[order(-zb$x_gts2020), ]
+  out <- rep(NA_real_, length(zone))
+  for (i in seq_along(zone)) {
+    if (is.na(zone[i]) || !nzchar(zone[i])) {
+      next
+    }
+    if (is.na(frac[i])) {
+      jb <- match(zone[i], bounds$boundary)
+      if (is.na(jb)) {
+        stop("Unknown boundary: ", zone[i])
+      }
+      out[i] <- bounds$x_gts2020[jb]
+      next
+    }
+    j <- match(zone[i], zb$boundary)
+    if (is.na(j)) {
+      stop("Unknown zone base: ", zone[i])
+    }
+    if (j == nrow(zb)) {
+      stop("No zone above ", zone[i])
+    }
+    out[i] <- zb$x_gts2020[j] - frac[i] * (zb$x_gts2020[j] - zb$x_gts2020[j + 1])
+  }
+  out
+}
+
+#' Convert the Silurian constraint tables to composite positions
+#'
+#' Translates the zone positions of \code{\link{silurian_dates}},
+#' \code{\link{silurian_durations}} and \code{\link{silurian_astro_ties}}
+#' (rows with \code{use = TRUE}) into GTS2020 composite coordinates, ready for
+#' \code{\link{calibrate_composite}}, \code{\link{calibrate_cv}} or
+#' \code{\link{calibrate_spacing}}.
+#' @inheritParams recalibrate_gts2020
+#' @return list with \code{dates}, \code{durations}, \code{ties}.
+#' @export
+gts2020_constraints <- function(dates = silurian_dates(), durations = silurian_durations(),
+                                ties = NULL, bounds = silurian_boundaries()) {
+  d <- dates[dates$use %in% TRUE, ]
+  dd <- data.frame(
+    name = d$id,
+    x_min = zone_position(d$zone_hi, d$pos_hi, bounds),
+    x_max = zone_position(d$zone_lo, d$pos_lo, bounds),
+    age = d$age_Ma,
+    sd2 = d$sd2_Ma,
+    stringsAsFactors = FALSE
+  )
+  if (any(is.na(dd$x_min) | is.na(dd$x_max))) {
+    stop("Dates switched on without zone position: ", paste(dd$name[is.na(dd$x_min)], collapse = ", "))
+  }
+  dd$x <- (dd$x_min + dd$x_max) / 2
+  du <- NULL
+  if (!is.null(durations)) {
+    u <- durations[durations$use %in% TRUE, ]
+    if (nrow(u)) {
+      xf <- bounds$x_gts2020[match(u$from, bounds$boundary)]
+      xt <- bounds$x_gts2020[match(u$to, bounds$boundary)]
+      if (any(is.na(xf) | is.na(xt))) {
+        stop("Unknown boundary names in durations: ",
+            paste(unique(c(u$from[is.na(xf)], u$to[is.na(xt)])), collapse = ", "))
+      }
+      du <- data.frame(name = u$id, x_from = xf, x_to = xt, dur = u$dur_Myr, sd2 = u$sd2_Myr,
+          stringsAsFactors = FALSE)
+      ## optional: end points that lie within a zone (fraction range of the zone
+      ## that starts at the named boundary)
+      for (end in c("from", "to")) {
+        lo <- u[[paste0(end, "_pos_lo")]]
+        hi <- u[[paste0(end, "_pos_hi")]]
+        if (is.null(lo)) {
+          next
+        }
+        has <- !is.na(lo) & !is.na(hi)
+        if (!any(has)) {
+          next
+        }
+        x_lo <- rep(NA_real_, nrow(u))
+        x_hi <- rep(NA_real_, nrow(u))
+        x_lo[has] <- zone_position(u[[end]][has], lo[has], bounds)
+        x_hi[has] <- zone_position(u[[end]][has], hi[has], bounds)
+        du[[paste0("x_", end, "_min")]] <- pmin(x_lo, x_hi)
+        du[[paste0("x_", end, "_max")]] <- pmax(x_lo, x_hi)
+        du[[paste0("x_", end)]][has] <- (x_lo[has] + x_hi[has]) / 2
+      }
+    }
+  }
+  tg <- NULL
+  if (!is.null(ties)) {
+    g <- ties[ties$use %in% TRUE, ]
+    if (nrow(g)) {
+      x1 <- zone_position(g$zone_lo, g$pos_lo, bounds)
+      x2 <- zone_position(g$zone_hi, g$pos_hi, bounds)
+      tg <- data.frame(set = g$set, name = g$name, x_min = pmin(x1, x2), x_max = pmax(x1, x2),
+          t = g$t_Ma, sd_tie = g$sd_tie_Myr, sd_inc = g$sd_inc_Myr, scale_sd = g$scale_sd,
+          stringsAsFactors = FALSE)
+      tg$x <- (tg$x_min + tg$x_max) / 2
+      same <- tg$x_min == tg$x_max
+      tg$x_min[same] <- NA
+      tg$x_max[same] <- NA
+    }
+  }
+  list(dates = dd, durations = du, ties = tg)
+}
+
+#' Recalibrate the GTS2020 Silurian graptolite composite
+#'
+#' Re-fits the age model of the GTS2020 Ordovician-Silurian graptolite composite
+#' with the current set of radioisotopic dates and astrochronological durations.
+#' The x coordinate is the GTS2020 spline age of each level (a monotone transform
+#' of the CONOP composite position), so the smoothness penalty shrinks the
+#' new model towards a uniform stretch of the GTS2020 relative spacing; with few
+#' constraints the result therefore stays close to GTS2020 relative durations.
+#'
+#' @param dates table as returned by \code{\link{silurian_dates}} (rows with
+#'   \code{use = TRUE} are used).
+#' @param durations table as returned by \code{\link{silurian_durations}}, or
+#'   NULL for dates only.
+#' @param bounds boundary table (\code{\link{silurian_boundaries}}).
+#' @param ties floating astrochronologies as returned by
+#'   \code{\link{silurian_astro_ties}} (rows with \code{use = TRUE}), or NULL.
+#' @param ... passed to \code{\link{calibrate_composite}} (e.g. \code{n_mc},
+#'   \code{lambda}, \code{n_knots}, \code{cores}, \code{seed}).
+#' @return a \code{conop_calibration}; its \code{summary} gives the new age of
+#'   every boundary and \code{stage_table}/\code{zone_table} compare them with
+#'   GTS2020.
+#' @export
+recalibrate_gts2020 <- function(dates = silurian_dates(), durations = silurian_durations(),
+                                bounds = silurian_boundaries(), ties = NULL, ...) {
+  cc <- gts2020_constraints(dates, durations, ties, bounds)
+  dd <- cc$dates
+  du <- cc$durations
+  tg <- cc$ties
+  xo <- data.frame(name = bounds$boundary, x = bounds$x_gts2020, stringsAsFactors = FALSE)
+  xo <- xo[!duplicated(xo$name), ]
+  cal <- calibrate_composite(dd, du, x_out = xo, direction = "older_up", ties = tg, ...)
+  s <- cal$summary
+  s$kind <- bounds$kind[match(s$name, bounds$boundary)]
+  s$stage <- bounds$stage[match(s$name, bounds$boundary)]
+  s$gts2020 <- bounds$x_gts2020[match(s$name, bounds$boundary)]
+  s$gts2020_sd2 <- bounds$sd2_gts2020[match(s$name, bounds$boundary)]
+  s$shift <- s$age - s$gts2020
+  cal$summary <- s
+  cal$stage_table <- .duration_table(s[s$kind == "stage", ], cal$mc[s$kind == "stage", , drop = FALSE])
+  cal$zone_table <- .duration_table(s[s$kind %in% "zone", ], cal$mc[s$kind %in% "zone", , drop = FALSE])
+  cal$bounds <- bounds
+  class(cal) <- c("gts_recalibration", class(cal))
+  cal
+}
+
+## ages + durations of successive boundaries (rows ordered oldest first).
+## Ages are Monte Carlo medians; uncertainties are given as +- kyr = half the
+## width of the central 95 percent interval (about 2 sigma).
+.duration_table <- function(s, mc) {
+  o <- order(-s$x)
+  s <- s[o, ]
+  n <- nrow(s)
+  age <- s$age
+  pm <- rep(NA_real_, n)
+  if (!is.null(mc)) {
+    mc <- mc[o, , drop = FALSE]
+    age <- s$median
+    pm <- (s$hi95 - s$lo95) / 2
+  }
+  dur <- rep(NA_real_, n)
+  dpm <- rep(NA_real_, n)
+  dg <- rep(NA_real_, n)
+  for (i in seq_len(n - 1)) {
+    dg[i] <- s$gts2020[i] - s$gts2020[i + 1]
+    if (!is.null(mc)) {
+      q <- stats::quantile(mc[i, ] - mc[i + 1, ], c(0.025, 0.5, 0.975), names = FALSE)
+      dur[i] <- q[2]
+      dpm[i] <- (q[3] - q[1]) / 2
+    } else {
+      dur[i] <- s$age[i] - s$age[i + 1]
+    }
+  }
+  data.frame(
+    boundary = s$name,
+    age_Ma = round(age, 3),
+    pm2s_kyr = round(pm * 1000),
+    gts2020_Ma = s$gts2020,
+    gts2020_pm2s_kyr = round(s$gts2020_sd2 * 1000),
+    shift_kyr = round((age - s$gts2020) * 1000),
+    duration_Myr = round(dur, 3),
+    dur_pm2s_kyr = round(dpm * 1000),
+    gts2020_duration_Myr = round(dg, 3),
+    stringsAsFactors = FALSE
+  )
+}
+
+#' Plot a GTS2020 recalibration
+#'
+#' Panel 1: new age model against the GTS2020 coordinate with dates (positions
+#' as horizontal bars) and the 95 percent band. Panel 2: new minus GTS2020 age of
+#' every boundary with stage boundaries labelled.
+#' @param x \code{gts_recalibration}.
+#' @param ... unused.
+#' @export
+plot.gts_recalibration <- function(x, ...) {
+  oldpar <- graphics::par(no.readonly = TRUE)
+  on.exit(graphics::par(oldpar))
+  graphics::layout(matrix(1:2, 1), widths = c(1.2, 1))
+  s <- x$summary
+  o <- order(s$x)
+  graphics::par(mar = c(4.5, 4.5, 1.5, 1))
+  xr <- rev(base::range(s$x))
+  yr <- rev(base::range(c(s$lo95, s$hi95, s$age, x$dates$age), na.rm = TRUE))
+  graphics::plot(NA, xlim = xr, ylim = yr, xlab = "GTS2020 age of composite level (Ma)",
+      ylab = "Recalibrated age (Ma)")
+  graphics::abline(0, 1, lty = 2, col = "grey50")
+  st <- s[s$kind == "stage", ]
+  graphics::abline(v = st$x, col = "grey85")
+  if (!is.null(s$lo95)) {
+    graphics::polygon(c(s$x[o], rev(s$x[o])), c(s$lo95[o], rev(s$hi95[o])),
+        col = grDevices::adjustcolor("steelblue", 0.3), border = NA)
+  }
+  yline <- if (is.null(s$median)) { s$age } else { s$median }
+  graphics::lines(s$x[o], yline[o], lwd = 2, col = "steelblue4")
+  d <- x$dates
+  graphics::segments(d$x_min, d$age, d$x_max, d$age, col = "firebrick", lwd = 1.5)
+  graphics::segments(d$x, d$age - 2 * d$sd, d$x, d$age + 2 * d$sd, col = "firebrick")
+  graphics::points(d$x, d$age, pch = 21, bg = "firebrick", cex = 0.8)
+  graphics::text(d$x, d$age - 2 * d$sd, d$name, cex = 0.55, pos = 3, col = "firebrick")
+  if (!is.null(x$ties)) {
+    g <- x$ties
+    ## a tie fits when age(x) = t + offset of its set
+    offs <- x$par[length(x$knots) + g$set_id]
+    gcol <- c("darkgreen", "darkorange3", "purple", "sienna", "black")[(g$set_id - 1) %% 5 + 1]
+    xl <- ifelse(is.na(g$x_min), g$x, g$x_min)
+    xh <- ifelse(is.na(g$x_max), g$x, g$x_max)
+    graphics::segments(xl, g$t + offs, xh, g$t + offs, col = gcol)
+    graphics::points(g$x, g$t + offs, pch = 24, bg = gcol, col = gcol, cex = 0.7)
+    sets <- unique(g$set)
+    graphics::legend("bottomright", c("dates", paste("floating:", sets)),
+        pch = c(21, rep(24, length(sets))), pt.bg = c("firebrick", unique(gcol)),
+        col = c("black", unique(gcol)), cex = 0.6, bty = "n")
+  }
+  graphics::mtext("dashed: GTS2020", side = 3, adj = 0, cex = 0.7, line = 0.2)
+  graphics::par(mar = c(4.5, 7.5, 1.5, 1))
+  st <- st[order(-st$x), ]
+  yy <- seq_len(nrow(st))
+  pm <- (st$hi95 - st$lo95) / 2
+  dif <- st$median - st$gts2020
+  xr2 <- base::range(c(dif - pm, dif + pm, 0), na.rm = TRUE)
+  graphics::plot(dif, yy, xlim = xr2, ylim = rev(base::range(yy)) + c(0.5, -0.5),
+      yaxt = "n", ylab = "", xlab = "New minus GTS2020 (Myr; bars: 2 sigma)", pch = 19)
+  graphics::abline(v = 0, lty = 2, col = "grey50")
+  graphics::segments(dif - pm, yy, dif + pm, yy)
+  graphics::axis(2, at = yy, labels = sub("base ", "", st$name), las = 1, cex.axis = 0.75)
+  invisible(NULL)
+}
+
+#' Restrict the GTS2020 recalibration to an interval of the composite
+#'
+#' Keeps the boundaries between two named boundaries (inclusive) and switches
+#' off every date, duration and floating tie whose position range reaches
+#' outside that interval. Use it to fit, for example, only the Katian to
+#' Lochkovian part of the composite.
+#'
+#' @param dates,durations,ties tables as returned by \code{\link{silurian_dates}},
+#'   \code{\link{silurian_durations}} and \code{\link{silurian_astro_ties}}
+#'   (\code{durations} and \code{ties} may be NULL).
+#' @param bounds boundary table (\code{\link{silurian_boundaries}}).
+#' @param from,to names of the oldest and youngest boundary kept. The youngest
+#'   boundary must coincide with a zone base, which closes the last zone.
+#' @return list with \code{dates}, \code{durations}, \code{ties} and
+#'   \code{bounds}; the switched-off rows are listed in \code{dropped}.
+#' @export
+gts2020_interval <- function(dates = silurian_dates(), durations = silurian_durations(),
+                             ties = NULL, bounds = silurian_boundaries(),
+                             from = "base Katian", to = "base Pragian") {
+  x_old <- bounds$x_gts2020[match(from, bounds$boundary)]
+  x_young <- bounds$x_gts2020[match(to, bounds$boundary)]
+  if (is.na(x_old) || is.na(x_young) || x_old <= x_young) {
+    stop("'from' and 'to' must be boundary names, 'from' older than 'to'")
+  }
+  tol <- 1e-9
+  inside <- function(x) {
+    !is.na(x) & x <= x_old + tol & x >= x_young - tol
+  }
+  dropped <- character(0)
+  on <- dates$use %in% TRUE
+  x1 <- zone_position(dates$zone_lo, dates$pos_lo, bounds)
+  x2 <- zone_position(dates$zone_hi, dates$pos_hi, bounds)
+  out <- on & !(inside(x1) & inside(x2))
+  dates$use[out] <- FALSE
+  dropped <- c(dropped, dates$id[out])
+  if (!is.null(durations)) {
+    on <- durations$use %in% TRUE
+    xf <- bounds$x_gts2020[match(durations$from, bounds$boundary)]
+    xt <- bounds$x_gts2020[match(durations$to, bounds$boundary)]
+    out <- on & !(inside(xf) & inside(xt))
+    durations$use[out] <- FALSE
+    dropped <- c(dropped, durations$id[out])
+  }
+  if (!is.null(ties)) {
+    on <- ties$use %in% TRUE
+    x1 <- zone_position(ties$zone_lo, ties$pos_lo, bounds)
+    x2 <- zone_position(ties$zone_hi, ties$pos_hi, bounds)
+    out <- on & !(inside(x1) & inside(x2))
+    ties$use[out] <- FALSE
+    dropped <- c(dropped, paste(ties$set[out], ties$name[out], sep = ": "))
+  }
+  b <- bounds[inside(bounds$x_gts2020), ]
+  if (!any(b$kind == "zone" & abs(b$x_gts2020 - x_young) < tol)) {
+    stop("'to' must coincide with a zone base")
+  }
+  list(dates = dates, durations = durations, ties = ties, bounds = b, dropped = dropped)
 }

@@ -11,7 +11,7 @@
 #   tables/                 written by the script: the tables of the paper as CSV (and XLSX where useful)
 #   saved_results/          intermediate results (.RData, .rds) and, in working_figures/, diagnostic figures that
 #                           are not in the paper
-#   conop_pridoli/          output of the optional recalibration with conopR (Fig. 10, Table 7, Tables S35-S36)
+#   conop_pridoli/          output of the composite recalibration (Fig. 10, Table 7, Tables S35-S36)
 #
 # Structure:
 #   Settings and setup: packages, folders, shared helpers, figure device and plotting helpers
@@ -20,7 +20,7 @@
 #     405-kyr eccentricity minimum to the next, with the maximum at its centre), Tables 1-6 and the supplementary
 #     tables. The data of every paper figure are stored in FIGDATA where they are computed.
 #   Optional parts, switched on in RUN_PART below:
-#     conop            recalibration of the GTS2020 graptolite and conodont zonation with conopR (Fig. 10, Table 7,
+#     conop            recalibration of the CONOP graptolite and conodont zonation (Fig. 10, Table 7,
 #                      Tables S35-S36; 30-60 min with 10 000 Monte Carlo draws)
 #     stage_division   candidate levels for a two-stage Pridoli and the long Baltic records
 #     klonk_waverider  tests of the WaverideR 0.6.0 timeOpt and tracking functions on the Klonk core (2-3 h)
@@ -54,16 +54,8 @@ if (!file.exists(file.path(ROOT, "Pridoli_analysis.Rproj"))) {
 }
 RUN_PART <- c(conop = TRUE, stage_division = FALSE, klonk_waverider = FALSE, timeopt_k = FALSE,
     astrogeofit = FALSE, inpefa = FALSE)
-LOCAL_RLIB <- file.path(ROOT, ".Rlib")
-dir.create(LOCAL_RLIB, recursive = TRUE, showWarnings = FALSE)
-.libPaths(c(LOCAL_RLIB, .libPaths()))
-Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
-if (!requireNamespace("conopR", lib.loc = LOCAL_RLIB, quietly = TRUE) ||
-    utils::packageVersion("conopR", lib.loc = LOCAL_RLIB) < "0.2.0") {
-  if (dir.exists(file.path(ROOT, "conopR_0.2.0"))) {
-    utils::install.packages(file.path(ROOT, "conopR_0.2.0"), lib = LOCAL_RLIB, repos = NULL, type = "source")
-  }
-}
+source(file.path(ROOT, "R", "composite_recalibration.R"), encoding = "UTF-8")
+options(recal.helper_script = normalizePath(file.path(ROOT, "R", "composite_recalibration.R")))
 # Folder of the optional side studies (stage_division, timeopt_k, astrogeofit, inpefa): the pridoli project folder
 # that holds Pridoli_stage_division/, TimeOptMCMC_k/, AstroGeoFit_test/ and INPEFA_analysis/
 OPT_ROOT <- normalizePath(file.path(ROOT, ".."), mustWork = FALSE)
@@ -1201,7 +1193,7 @@ ANCHOR_AGE_KYR  <- 422940   # O. crispa-O. baccata / "O." eosteinhornensis s.l.
 ANCHOR_2SD_KYR  <- 530
 ECC_405_KYR     <- 405  # 405-kyr period, kyr
 ECC_405_UNC_KYR <- 2.4      # 1 sigma on the 405-kyr term (Laskar et al. 2011)
-## Numerical age of the zero of the astrochronozone axis, from the recalibration with conopR (conop part, scenario P1;
+## Numerical age of the zero of the astrochronozone axis, from the recalibration with R/composite_recalibration.R (conop part, scenario P1;
 ## median of conop_pridoli_output/astrochronozone_anchor.csv). Used for the age axis of Fig. 11.
 RECAL_AXIS_ZERO_MA <- 418.829
 ## 95% half-width (kyr, including the uncertainty of the 238U decay constant) of the calibrated ages of the
@@ -16798,11 +16790,11 @@ FIGDATA[["Fig09_24Myr"]] <<- environment()
 setwd(ROOT)
 
 
-# Recalibration of the GTS2020 graptolite and conodont zonation (conopR) ####
+# Recalibration of the GTS2020 graptolite and conodont zonation (composite recalibration) ####
 # Re-fits the GTS2020 CONOP graptolite composite between the base of the Gorstian and the base of the Emsian
-# with conopR in five constraint scenarios (P1-P5), writes the zone-age tables and two figures, optionally runs
+# with R/composite_recalibration.R in five constraint scenarios (P1-P5), writes the zone-age tables and two figures, optionally runs
 # the Sl. beatus sensitivity test (run_beatus_sensitivity) and then writes Table 7 and Tables S35-S36.
-# Inputs: ../tables/Table4_astrochronozonation.csv and the constraint tables of conopR.
+# Inputs: ../tables/Table4_astrochronozonation.csv and the constraint tables in data/.
 # Outputs: conop_pridoli_output/ (csv, xlsx, rds, pdf_figures/, tiff_figures/) and ../tables/Table7_biozone_durations,
 # ../tables/TableS35_conop_constraints.csv and ../tables/TableS36_conop_scenarios.
 # Runtime: about 30-60 minutes with 10000 draws (PSOCK workers), twice that with the sensitivity test.
@@ -16810,7 +16802,7 @@ if (RUN_PART[["conop"]]) {
   in_dir(file.path(ROOT, "conop_pridoli"), {
     ## Recalibration of the GTS2020 zonation: constraints and scenarios ####
     # Re-fits the age model of the GTS2020 CONOP graptolite composite (Melchin et al. 2020) between the base of
-    # the Gorstian and the base of the Emsian with conopR (D:/Phd/R/conopR), using
+    # the Gorstian and the base of the Emsian with R/composite_recalibration.R, using
     #   - the CA-ID-TIMS U-Pb dates that lie in this interval (silurian_dates.csv),
     #   - the floating astrochronologies of Cellon (Arts et al. 2024; graptolite levels after Jaeger 1975) and
     #     Kosov (Arts et al. 2026) (silurian_astro_ties.csv, sets CEL1, CEL2, KOS),
@@ -16831,34 +16823,24 @@ if (RUN_PART[["conop"]]) {
     # 405-kyr eccentricity minimum to the next (Table 4); the Cellon depths of their boundaries are interpolated between
     # the tie points at the 405-kyr maxima, so the Cellon levels of set CELT do not depend on where the boundaries lie.
     #
-    # conopR is installed on Windows (R >= 4.0) with
-    #   install.packages("D:/Phd/R/conopR", repos = NULL, type = "source")   # once, after any change to conopR
-    # This block runs in conop_pridoli (in_dir above).
+        # This block runs in conop_pridoli (in_dir above).
     # Position ranges: a level that is only known to lie within a zone range (e.g. the Sl. beatus level at Cellon,
     # or a U-Pb sample) is placed at a position drawn uniformly within that range in every Monte Carlo draw
-    # (conopR option conopR.position_ranges = "uniform"; the levels of one floating section are drawn in
+    # (solver option recal.position_ranges = "uniform"; the levels of one floating section are drawn in
     # stratigraphic order). The central fit uses the middle of the range. The uncertainty of the position of a dated
     # or tuned level within its zone is thus part of the uncertainty of every age.
     # Output: conop_pridoli_output/ (tables as csv, figures as pdf + tif). About 30-60 minutes with 10000 draws, depending on the number of cores.
 
-    library(conopR)
-    if ("conop_engine" %in% getNamespaceExports("conopR")) {
-      conopR::conop_engine("R", solver = "exact")
+    if (!exists("calibrate_composite", mode = "function")) {
+      source(file.path(ROOT, "R", "composite_recalibration.R"), encoding = "UTF-8")
     }
-    # conopR options for this part (restored at its end)
-    old_opt <- options(conopR.position_ranges = "uniform")
-    old_opt <- c(old_opt, options(conopR.z_max = 2))   # smoothing: every constraint must be fitted within 2 sigma
-    if (!exists(".range_mode", envir = asNamespace("conopR"), inherits = FALSE) ||
-        !any(grepl("mc_ties", deparse(body(calibrate_composite)))) ||
-        !("z_max" %in% names(formals(calibrate_discrepancy)))) {
-      stop("conopR is out of date: reinstall it with install.packages(\"D:/Phd/R/conopR\", repos = NULL, type = \"source\")")
-    }
-
-    # conopR before 16 November 2026 used the 2-sigma uncertainties (column sd2) as 1 sigma: in .prep_constraints()
-    # the test is.null(d$sd) matched the column sd2, so sd2 was never halved. The corrected line is is.null(d[["sd"]]).
-    .chk_sd <- conopR:::.prep_constraints(data.frame(name = "a", x = 1, age = 420, sd2 = 0.5), "date")
+    options(recal.helper_script = normalizePath(file.path(ROOT, "R", "composite_recalibration.R")))
+    conop_engine("R", solver = "exact")
+    # recalibration solver options for this part (restored at its end)
+    old_opt <- options(recal.position_ranges = "uniform", recal.z_max = 2)
+    .chk_sd <- .prep_constraints(data.frame(name = "a", x = 1, age = 420, sd2 = 0.5), "date")
     if (!isTRUE(all.equal(.chk_sd[["sd"]], 0.25))) {
-      stop("conopR reads 2-sigma uncertainties as 1 sigma: replace R/calibrate.R by the corrected file (conopR_fix) and reinstall")
+      stop("Unexpected 2-sigma to 1-sigma conversion in .prep_constraints()")
     }
 
     ### Settings ####
@@ -16866,7 +16848,7 @@ if (RUN_PART[["conop"]]) {
     astro_table <- file.path("..", "tables", "Table4_astrochronozonation.csv")
     n_mc <- 10000              # Monte Carlo draws per scenario
     cores <- max(1, parallel::detectCores(logical = FALSE) - 1)   # PSOCK workers (works on Windows)
-    spacing_sd <- 0.2          # composite-spacing error, as in the whole-Silurian run (script 01 of conopR)
+    spacing_sd <- 0.2          # composite-spacing error, as in the whole-Silurian run (script 01 in data/)
     n_knots <- 104             # knot spacing ~0.16 GTS-Myr over 426.7-410.5 Ma, as in the whole-Silurian run
     interval_from <- "base Gorstian"
     interval_to <- "base Emsian"     # the Pragian dates (Rhynie, Merrion Fm) bracket the top of the Lochkovian
@@ -16954,7 +16936,7 @@ if (RUN_PART[["conop"]]) {
     if (any(diff(x_new[order(-x_g)]) > 1e-9, na.rm = TRUE)) {
       stop("the zone bases are not in stratigraphic order on the scale of Crampton et al. (2026)")
     }
-    bounds_all$x_gts2020 <- x_new   # the column name is kept because conopR reads the coordinate from it
+    bounds_all$x_gts2020 <- x_new   # the column name is kept because the recalibration code reads the coordinate from it
     print(data.frame(boundary = bounds_gts$boundary[mid], GTS2020 = x_g[mid], Crampton2026 = round(x_new[mid], 3)),
         row.names = FALSE)
     # Sl. beatus in the composite: from below the base of the Pridoli to the lower part of the bouceki Biozone
@@ -17192,7 +17174,7 @@ if (RUN_PART[["conop"]]) {
     # Keep all individual Devonian dates for the 10-date diagnostic test (Table S38) before combining D4-D6
     dates_all_dev <- dates0
     # Combine D4 (H2-4), D5 (H1-1) and D6 (CV-2 Judds Falls Bentonite) into a single shared Rickard's ash /
-    # Judds Falls horizon in conopR so one ash bed is not triple-counted across position draws:
+    # Judds Falls horizon in the age-model fit so one ash bed is not triple-counted across position draws:
     # published analytical 2s X = c(0.20, 0.21, 0.12) Ma (Husson et al. 2016 Table 1; McAdams et al. 2018) ->
     # inverse-variance mean 417.613 +- 0.092 Ma (2s X, MSWD = 0.35); shared EARTHTIME tracer + 238U decay
     # constant (0.118%, 2s) applied once per Monte Carlo draw afterwards.
@@ -17232,7 +17214,7 @@ if (RUN_PART[["conop"]]) {
         mean(.dur3), 2 * stats::sd(.dur3))
     durations0$reference[j_per1] <- sub("manuscript v22", "manuscript v25", durations0$reference[j_per1], fixed = TRUE)
     ties0 <- silurian_astro_ties()
-    cono <- read.csv(system.file("extdata", "silurian_conodont_graptolite_correlation.csv", package = "conopR"),
+    cono <- read.csv(file.path("..", "data", "silurian_conodont_graptolite_correlation.csv"),
         stringsAsFactors = FALSE)
 
     ### Cellon on the astrochronozone axis of this study (Table 4) ####
@@ -18997,7 +18979,7 @@ if (RUN_PART[["conop"]]) {
     print(chk, row.names = FALSE)
     cat("\nDone. Results in", normalizePath(out_dir), "\n")
 
-    ## Table 7: recalibrated Ludfordian-Pridoli biozones (conopR, scenario P1 and P2) ####
+    ## Table 7: recalibrated Ludfordian-Pridoli biozones (composite recalibration, scenario P1 and P2) ####
     # Reads the saved fits of the recalibration above and writes Table7_biozone_durations.csv / .xlsx.
     # Ages are medians with the half-width of the 95% interval of 10000 Monte Carlo draws.
     # Runs after the recalibration above (former Table7_biozone_durations.R, run from SI_extra_results); the paths
@@ -19012,7 +18994,7 @@ if (RUN_PART[["conop"]]) {
         res[[nm]] <- to_median(add_systematic(res[[nm]]))
         res_raw[[nm]] <- to_median(res_raw[[nm]])
       }
-      bounds <- conopR::silurian_boundaries()
+      bounds <- silurian_boundaries()
 
       # age vector of a level: best fit first, then the Monte Carlo draws
       age_of <- function(r, level) {

@@ -13,7 +13,7 @@ This repository contains the complete, self-contained analytical code, input dat
 Pridoli-cyclostrat/
 ├── Pridoli_analysis.R         # Single end-to-end R script reproducing every analysis, table, and figure
 ├── Pridoli_analysis.Rproj     # RStudio project file (sets working directory automatically)
-├── conopR_0.2.0/              # Bundled conopR 0.2.0 source package (exact solver; auto-installed into .Rlib/)
+├── R/                         # Standalone helper script (composite_recalibration.R; sourced automatically)
 ├── data/                      # All input proxy, chemostratigraphic, biostratigraphic, and astronomical series
 ├── tables/                    # Generated Main Tables 1–7 and Supplementary Tables S9–S47 (CSV & XLSX)
 ├── conop_pridoli/
@@ -34,8 +34,8 @@ Pridoli-cyclostrat/
 
 ### Requirements
 * **R ≥ 4.1** (tested on R 4.4.x)
-* CRAN packages: `astrochron`, `WaverideR` (≥ 0.6.0), `readxl`, `scico`, `matrixStats`, `fANCOVA`, `dtw`, `DescTools`, `openxlsx` (and optionally `writexl`).
-* **`conopR` 0.2.0** is bundled as source in `conopR_0.2.0/` and is **installed automatically** into a local `.Rlib/` folder (propagated across parallel PSOCK workers) on the first run of `Pridoli_analysis.R`.
+* CRAN packages: `astrochron`, `WaverideR` (≥ 0.6.0), `readxl`, `scico`, `matrixStats`, `dtw`, `DescTools`, `openxlsx` (and optionally `writexl`).
+* **No custom R packages required:** the monotone piecewise-linear composite recalibration solver is included directly as plain R code in `R/composite_recalibration.R` and sourced automatically by `Pridoli_analysis.R`.
 
 ### Running the workflow
 Open `Pridoli_analysis.Rproj` in RStudio, or run from the repository root in a terminal:
@@ -51,7 +51,7 @@ Rscript -e "source('Pridoli_analysis.R', encoding = 'UTF-8')"
 
 ## Data Provenance & Licences
 
-* **Code (`Pridoli_analysis.R`, `conopR_0.2.0/`):** Distributed under **GPL-3.0-or-later** (`LICENSE`).
+* **Code (`Pridoli_analysis.R`, `R/composite_recalibration.R`):** Distributed under **GPL-3.0-or-later** (`LICENSE`).
 * **Input datasets (`data/`):**
   * **Milaičiai-103 core proxies, $\delta^{13}\text{C}_{\text{carb}}$, and conodont counts:** Spiridonov et al. (2020), Mendeley Data, <https://doi.org/10.17632/sdnmmd4gzh.3> (**CC BY-NC 4.0** — non-commercial reuse terms apply to those source files).
   * **Cellon section induration & zones:** Walliser (1964); Corradini et al. (2015a); Arts et al. (2024), <https://doi.org/10.3389/feart.2024.1357751> (**CC BY 4.0**).
