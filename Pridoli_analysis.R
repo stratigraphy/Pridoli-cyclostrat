@@ -328,18 +328,18 @@ STRAT <- list(
     M = list(
         chrono = UN(c("Ludfordian", "Přídolí", "Lochk."), c(1162, 1158.5, 939), c(1158.5, 939, 928)),
         litho = UN(c("Ve", "Minija", "Jūra", "Ti"), c(1162, 1153.5, 1016.5, 939), c(1153.5, 1016.5, 939, 928)),
-        bio = UN(c("cr.", "\"Oz.\" eosteinhornensis s.l.", "Oul. el. detortus", "n.r."), c(1162, 1153.5, 1055.5, 939),
+        bio = UN(c("cr.", "Z. zellmeri", "Oul. el. detortus", "n.r."), c(1162, 1153.5, 1055.5, 939),
             c(1153.5, 1055.5, 939, 928))),
     K = list(
         chrono = UN(c("Ludfordian", "Přídolí", "Lochkovian"), c(58.0, 49, 24.8), c(49, 24.8, 14.0)),
         litho = UN(c("Kopanina", "Požáry", "Lochkov"), c(58.0, 49, 24.8), c(49, 24.8, 14.0)),
-        bio = UN(c("not resolved", "Z. klonkensis", "n.r."), c(58.0, 27.31, 24.8), c(27.31, 24.8, 14.0))),
+        bio = UN(c("not resolved", "Z. planilingua", "n.r."), c(58.0, 27.51, 24.8), c(27.51, 24.8, 14.0))),
     C = list(
         chrono = UN(c("Ludfordian", "Přídolí", "Lochk."), c(28.47, 36.25, 55.54), c(36.25, 55.54, 59.0)),
         litho = UN(c("Alticola", "RK"), c(28.47, 55.97), c(55.97, 59.0)),
-        bio = UN(c("l.-s.", "crispa", "eost. s.l.", "L. detortus", "U. detortus", "hesp."),
-            c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 59.0)),
-        # Oz. eosteinhornensis s.s. horizon inside the Lower Oul. el. detortus Zone (Arts et al. 2024)
+        bio = UN(c("l.-s.", "J. crispa", "Z. zellmeri", "detortus", "Z. planilingua", "hesp."),
+            c(28.47, 34.83, 37.73, 44.28, 48.08, 55.54), c(34.83, 37.73, 44.28, 48.08, 55.54, 59.0)),
+        # Z. eosteinhornensis s.s. horizon (base of Z. planilingua Zone; Corradini et al. 2026)
         mark = UN("*", 48.08, 49.26)))
 STAGE_COL <- c(Gorstian = "#38A3A5", Ludfordian = "#52B788", `Přídolí` = "#80D0A8", Lochkovian = "#E89932", Lochk. = "#E89932")
 LP_D <- c(M = 1158.5, K = 49, C = 36.25)
@@ -363,7 +363,8 @@ strat_strip <- function(U, xlim, f = identity, label = "", fill = NULL, cex = 0.
   plot(NA, xlim = xlim, ylim = c(0, 1), xaxs = "i", yaxs = "i", axes = FALSE, xlab = "", ylab = "")
   s_lo <- Inf
   s_hi <- -Inf
-  short_map <- c(`Z. klonkensis` = "Z. klonk.", Lochkovian = "Lochk.", Ludfordian = "Ludf.",
+  short_map <- c(`Z. klonkensis` = "Z. klonk.", `Z. planilingua` = "Z. planil.", `Z. zellmeri` = "Z. zellm.",
+      `J. crispa` = "crispa", Lochkovian = "Lochk.", Ludfordian = "Ludf.",
       `not resolved` = "not resolved", `"Oz." eosteinhornensis s.l.` = "\"Oz.\" eosteinh. s.l.")
   for (k in seq_len(nrow(U))) {
     x0 <- f(U$b[k])
@@ -424,7 +425,8 @@ strat_strips <- function(s, xlim, f = identity, letter = NULL, title = NULL) {
       j <- which(U$b <= M$b[k] & U$t >= M$t[k])[1]
       x0 <- max(min(f(U$b[j]), max(xlim)), min(xlim))
       x1 <- max(min(f(U$t[j]), max(xlim)), min(xlim))
-      rect(x0, 0.04, x1, 0.96, col = if (j %% 2) { "white" } else { "#CBD5E1" }, border = "black", lwd = 0.80, xpd = NA)
+      z_col <- if (j %% 2) { "white" } else { "#CBD5E1" }
+      rect(x0, 0.04, x1, 0.96, col = z_col, border = "black", lwd = 0.80, xpd = NA)
       m0 <- f(M$b[k])
       m1 <- f(M$t[k])
       seg <- if (abs(m0 - x0) >= abs(x1 - m1)) { c(x0, m0) } else { c(m1, x1) }
@@ -433,7 +435,10 @@ strat_strips <- function(s, xlim, f = identity, letter = NULL, title = NULL) {
         lab <- sub("detortus", "det.", lab)
       }
       text(mean(seg), 0.5, lab, cex = 0.78, font = 3)
-      rect(m0, 0.04, m1, 0.96, col = "#CBD5E1", border = "black", lwd = 0.80, xpd = NA)
+      rect(m0, 0.04, m1, 0.96, col = z_col, border = NA, xpd = NA)
+      segments(m0, 0.04, m0, 0.96, col = "black", lwd = 0.80, xpd = NA)
+      segments(m1, 0.04, m1, 0.96, col = "black", lwd = 0.75, lty = 2, xpd = NA)
+      rect(x0, 0.04, x1, 0.96, col = NA, border = "black", lwd = 0.80, xpd = NA)
       text((m0 + m1) / 2, 0.5, M$l[k], cex = 1)
     }
   }
@@ -16263,11 +16268,11 @@ local({
   # Table 2, Milaiciai-103 (units of Spiridonov et al. 2017, 2020)
   T1o <- read.csv(file.path(LEG, "Table1_Milaiciai103.csv"), check.names = FALSE, stringsAsFactors = FALSE)
   nm <- c("ludfordian" = "Ludfordian (part)", "Pridoli" = "Přídolí", "Dev" = "Lochkovian (part)",
-      "O. Crispa" = "Oz. crispa-Oz. baccata (part)",
-      "Oz. eosteinhornensi s.l. orginal" = "\"O.\" eosteinhornensis s.l., boundary at 1055.5 m",
-      "Oul. el. detortus original" = "Oul. el. detortus, boundary at 1055.5 m",
-      "Oz. eosteinhornensi s.l. alt" = "\"O.\" eosteinhornensis s.l., boundary at 1113 m",
-      "Oul. el. detortus alt" = "Oul. el. detortus, boundary at 1113 m",
+      "O. Crispa" = "J. crispa-Oz. baccata (part)",
+      "Oz. eosteinhornensi s.l. orginal" = "Z. zellmeri, boundary at 1055.5 m",
+      "Oul. el. detortus original" = "Oul. el. detortus (incl. Z. planilingua, unresolved), boundary at 1055.5 m",
+      "Oz. eosteinhornensi s.l. alt" = "Z. zellmeri, boundary at 1113 m",
+      "Oul. el. detortus alt" = "Oul. el. detortus (incl. Z. planilingua, unresolved), boundary at 1113 m",
       "Ventpils" = "Ventspils (part)", "Minija" = "Minija", "Jura" = "Jūra", "Tilze" = "Tilžė (part)",
       "Normal_1" = "Normal Přídolí I", "Silale" = "Šilalė NCIE", "Normal_2" = "Normal Přídolí II", "Klev" = "Klonk PCIE")
   for (j in seq_len(nrow(T1o))) {
@@ -16306,16 +16311,16 @@ local({
   T2$`Top (m)` <- T2o$`Top (m)`
   T2$Unit <- sub("klonk event", "Silurian-Devonian boundary event", sub("ludfordian part", "Ludfordian part", T2$Unit))
 
-  # Table 1, Cellon (chronostratigraphy, conodont zones of Corradini et al. 2015, formations and carbon-isotope/bioevents
-  # above the Cardiola-Alticola hiatus at 28.47 m)
+  # Table 1, Cellon (chronostratigraphy, global standard conodont zones of Corradini et al. 2015, 2026,
+  # formations and carbon-isotope/bioevents above the Cardiola-Alticola hiatus at 28.47 m)
   .cel_def <- rbind(
       data.frame(Category = "Chronostratigraphy", Unit = c("Ludfordian (part)", "Přídolí", "Lochkovian (part)"),
           b = c(28.47, 36.25, 55.54), t = c(36.25, 55.54, 58.16), stringsAsFactors = FALSE),
-      data.frame(Category = "Conodont zone", Unit = c("Pe. latialata-Oz. snajdri (part)", "Oz. crispa",
-          "'Oz.' eosteinhornensis s.l.", "Lower Oul. el. detortus",
-          "'Oz.' eosteinhornensis s.s. horizon (FAD Z. planilingua)", "Upper Oul. el. detortus", "Icr. hesperius (part)"),
-          b = c(28.47, 34.83, 37.73, 44.28, 48.08, 52.22, 55.54),
-          t = c(34.83, 37.73, 44.28, 52.22, 49.26, 55.54, 58.16), stringsAsFactors = FALSE),
+      data.frame(Category = "Conodont zone", Unit = c("Pe. latialata-Oz. snajdri (part)", "J. crispa",
+          "Z. zellmeri", "Oul. el. detortus",
+          "Z. eosteinhornensis s.s. horizon (base Z. planilingua)", "Z. planilingua", "Icr. hesperius (part)"),
+          b = c(28.47, 34.83, 37.73, 44.28, 48.08, 48.08, 55.54),
+          t = c(34.83, 37.73, 44.28, 48.08, 49.26, 55.54, 58.16), stringsAsFactors = FALSE),
       data.frame(Category = "Formation", Unit = c("Alticola Formation", "Rauchkofel Formation (part)"),
           b = c(28.47, 55.97), t = c(55.97, 58.16), stringsAsFactors = FALSE),
       data.frame(Category = "Event / isotope interval", Unit = c("Lau PCIE (upper part)", "Klev event",
@@ -17634,11 +17639,13 @@ if (RUN_PART[["conop"]]) {
         "base N. branikensis" = "Neocolonograptus lochkovensis (incl. pridoliensis Subzone)",
         "base M. bouceki" = "Monograptus bouceki (incl. Slovinograptus beatus Subzone)",
         "base M. perneri" = "Monograptus perneri + Skalograptus transgrediens")
-    cono_label <- c("variabilis IZ", "ploeckensis", "siluricus", "latialata\u2013snajdri IZ", "crispa",
-        "eosteinhornensis s.l. IZ", "Lower detortus", "Upper detortus")
+    cono_label <- c("variabilis IZ", "ploeckensis", "siluricus", "latialata\u2013snajdri IZ", "J. crispa",
+        "Z. zellmeri", "Oul. el. detortus", "Z. planilingua")
     cono_full <- c("Kockelella variabilis variabilis Interval Zone", "Ancoradella ploeckensis",
-        "Polygnathoides siluricus", "Pelekysgnathus latialata - Ozarkodina snajdri Interval Zone", "Ozarkodina crispa",
-        "'Ozarkodina' eosteinhornensis s.l. Interval Zone", "Lower Oulodus elegans detortus", "Upper Oulodus elegans detortus")
+        "Polygnathoides siluricus", "Pelekysgnathus latialata - Ozarkodina snajdri Interval Zone", "Jeppsonia crispa",
+        "Zieglerodina zellmeri (Corradini et al. 2026)", "Oulodus elegans detortus (restricted; Corradini et al. 2026)",
+        "Zieglerodina planilingua (base = Z. eosteinhornensis s.s. horizon; Corradini et al. 2026)")
+    frac_plan <- (cellon_axis(44.28) - cellon_axis(48.08)) / (cellon_axis(44.28) - cellon_axis(52.22))
     loch_label <- sub("^base [A-Z]\\. ", "", loch_cono)
 
     # one row per zone: base and top as Monte Carlo vectors
@@ -17674,6 +17681,9 @@ if (RUN_PART[["conop"]]) {
           attr(v, "source") <- NULL
           base_k[[k]] <- v
         }
+      }
+      if (nk >= 8 && !is.null(base_k[[7]]) && !is.null(base_k[[8]])) {
+        base_k[[8]] <- base_k[[7]] + frac_plan * (base_k[[8]] - base_k[[7]])
       }
       for (k in seq_len(nk)) {
         top <- if (k < nk) { base_k[[k + 1]] } else { mc_of(cal, "base Lochkovian") }
@@ -18568,10 +18578,14 @@ if (RUN_PART[["conop"]]) {
         "ploeckensis"              = list(quote(italic("ploeckensis"))),
         "siluricus"                = list(quote(italic("siluricus"))),
         "latialata-snajdri IZ"     = list(quote(italic("latialata-")), quote(italic("snajdri") ~ "IZ")),
-        "crispa"                   = list(quote(italic("crispa"))),
-        "eosteinhornensis s.l. IZ" = list(quote("\u201cOz.\u201d" ~ italic("eostein-")), quote(italic("hornensis") ~ "s.l. IZ")),
-        "Lower detortus"           = list(quote("Lower"), quote(italic("detortus"))),
-        "Upper detortus"           = list(quote("Upper"), quote(italic("detortus"))),
+        "J. crispa"                = list(quote(italic("J. crispa"))),
+        "crispa"                   = list(quote(italic("J. crispa"))),
+        "Z. zellmeri"              = list(quote(italic("Z. zellmeri"))),
+        "Oul. el. detortus"        = list(quote(italic("Oul. el.")), quote(italic("detortus"))),
+        "Z. planilingua"           = list(quote(italic("Z. planilingua"))),
+        "eosteinhornensis s.l. IZ" = list(quote(italic("Z. zellmeri"))),
+        "Lower detortus"           = list(quote(italic("Oul. el.")), quote(italic("detortus"))),
+        "Upper detortus"           = list(quote(italic("Z. planilingua"))),
         "hesperius"                = list(quote(italic("hesperius"))),
         list(nm)
       )
@@ -18591,7 +18605,8 @@ if (RUN_PART[["conop"]]) {
                (r$top_gts < y_bot_box || med(r$top_mc) < y_bot_box))
       }
       if (r$scheme == "conodont") {
-        return(nm %in% c("siluricus", "latialata-snajdri IZ", "crispa",
+        return(nm %in% c("siluricus", "latialata-snajdri IZ", "J. crispa", "crispa",
+            "Z. zellmeri", "Oul. el. detortus", "Z. planilingua",
             "eosteinhornensis s.l. IZ", "Lower detortus", "Upper detortus", "hesperius"))
       }
       if (r$scheme == "astrochronozone") return(TRUE)
@@ -18614,7 +18629,7 @@ if (RUN_PART[["conop"]]) {
     dev.control("enable")
     {
       oldpar <- par(no.readonly = TRUE)
-      par(mar = c(4.5, 4.05, 4.2, 3.35), lheight = 0.88, xpd = NA, fg = "black")
+      par(mar = c(4.9, 4.05, 4.2, 3.35), lheight = 0.88, xpd = NA, fg = "black")
       plot(NA, xlim = c(0, 10.30), ylim = c(y_old, y_young), xaxt = "n", yaxt = "n", xlab = "", ylab = "",
           xaxs = "i", yaxs = "i", bty = "n")
       mtext("Age (Ma)", side = 2, line = 2.90, cex = 0.82)
@@ -18762,7 +18777,16 @@ if (RUN_PART[["conop"]]) {
         if (r$scheme == "stage") {
           b_m <- min(med(r$base_mc), y_bot_box)
           t_m <- max(med(r$top_mc), y_top_astro)
-          draw_box(2.76, 3.28, b_m, t_m, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
+          if (r$name == "Pridoli") {
+            # ICS-approved Jarovian / Radotinian subdivision (base W. bouceki, pending formal IUGS ratification)
+            y_jr <- med(mc_of(res$P1_this_study, "base M. bouceki"))
+            rect(2.76, b_m, 3.28, t_m, col = stage_col[r$name], border = "black", lwd = 0.80, xpd = NA)
+            segments(2.76, y_jr, 3.28, y_jr, col = "black", lty = 2, lwd = 0.90, xpd = NA)
+            text((2.76 + 3.28) / 2, (b_m + y_jr) / 2, "Jarovian*", cex = 0.60, srt = 90, col = "black", xpd = NA)
+            text((2.76 + 3.28) / 2, (y_jr + t_m) / 2, "Radotinian*", cex = 0.66, srt = 90, col = "black", xpd = NA)
+          } else {
+            draw_box(2.76, 3.28, b_m, t_m, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
+          }
         }
         if (r$scheme == "graptolite" && med(r$top_mc) < y_bot_box) {
           b_m <- min(med(r$base_mc), y_bot_box)
@@ -18851,6 +18875,7 @@ if (RUN_PART[["conop"]]) {
       segments(xk[2], yk[3], xk[2] + 0.13, yk[3], col = CI_RED, lwd = 0.90, xpd = NA)
       text(xk[2] + 0.17, yk[3], "Ma\n\u00b195%", adj = c(0, 0.5), cex = 0.46, font = 2, col = "grey10", xpd = NA)
       text(xk[2] + 0.64, yk[3], "stage boundary: median age & 95% credible interval", adj = c(0, 0.5), cex = 0.60, xpd = NA)
+      text(xk[1], y_old + 1.00, "* Jarovian / Radotinian (dashed at base W. bouceki): ICS-approved, pending formal IUGS ratification.", adj = c(0, 0.5), cex = 0.56, font = 3, col = "grey25", xpd = NA)
 
       par(oldpar)
     }
@@ -18998,6 +19023,12 @@ if (RUN_PART[["conop"]]) {
 
       # age vector of a level: best fit first, then the Monte Carlo draws
       age_of <- function(r, level) {
+        if (identical(level[1], "CELT_PLANILINGUA")) {
+          v_lo <- age_of(r, c("CELT: base Lower Oul", "CEL2: base Lower Oul"))
+          v_hi <- age_of(r, c("CELT: Lower/Upper", "CEL2: Lower/Upper"))
+          if (is.null(v_lo) || is.null(v_hi)) return(NULL)
+          return(v_lo + frac_plan * (v_hi - v_lo))
+        }
         j <- match(level[1], r$summary$name)
         if (!is.na(j)) {
           return(c(r$summary$age[j], r$mc[j, ]))
@@ -19036,16 +19067,16 @@ if (RUN_PART[["conop"]]) {
           list("conodont", "A. ploeckensis", "CEL1: base A. ploeckensis", "CEL1: base P. siluricus"),
           list("conodont", "P. siluricus", "CEL1: base P. siluricus", "KOS: top N. kozlowskii = last P. siluricus"),
           list("conodont", "Pe. latialata-Oz. snajdri IZ", "KOS: top N. kozlowskii = last P. siluricus", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa")),
-          list("conodont", "Oz. crispa", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa"), c("CELT: base 'Oz.' eost", "CEL2: base Pridoli")),
-          list("conodont", "“Oz.” eosteinhornensis s.l. IZ", c("CELT: base 'Oz.' eost", "CEL2: base Pridoli"), c("CELT: base Lower Oul", "CEL2: base Lower Oul")),
-          list("conodont", "Lower Oul. el. detortus", c("CELT: base Lower Oul", "CEL2: base Lower Oul"), c("CELT: Lower/Upper", "CEL2: Lower/Upper")),
-          list("conodont", "Upper Oul. el. detortus", c("CELT: Lower/Upper", "CEL2: Lower/Upper"), "base Lochkovian"),
+          list("conodont", "J. crispa", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa"), c("CELT: base 'Oz.' eost", "CEL2: base Pridoli")),
+          list("conodont", "Z. zellmeri", c("CELT: base 'Oz.' eost", "CEL2: base Pridoli"), c("CELT: base Lower Oul", "CEL2: base Lower Oul")),
+          list("conodont", "Oul. el. detortus", c("CELT: base Lower Oul", "CEL2: base Lower Oul"), "CELT_PLANILINGUA"),
+          list("conodont", "Z. planilingua", "CELT_PLANILINGUA", "base Lochkovian"),
           list("conodont", "Icr. hesperius", "base Lochkovian", "base C. postwoschmidti")
       )
       gts_base <- c(425.01, 422.73, 425.01, 424.25, 423.64, 423.14, 422.73, 422.25, 421.48, 420.95,
-          425.278, 424.409, 423.215, 422.874, 422.680, 421.020, 419.517, 419.00)
+          425.278, 424.409, 423.215, 422.874, 422.680, 421.020, NA_real_, 419.00)
       gts_top <- c(422.73, 419.00, 424.25, 423.64, 423.14, 422.73, 422.25, 421.48, 420.95, 419.00,
-          424.409, 423.215, 422.874, 422.680, 421.020, 419.517, 419.00, 417.61)
+          424.409, 423.215, 422.874, 422.680, 421.020, 419.000, NA_real_, 417.61)
 
       n <- length(rows)
       tab <- data.frame(type = character(n), zone = character(n), dated_by = character(n),
@@ -19323,8 +19354,8 @@ local({
       `Milaiciai-103` = list(
           form = U(c("Ventspils", "Minija", "Jūra", "Tilžė"), c(1170, 1153.5, 1016.5, 939), c(1153.5, 1016.5, 939, 890),
               s = c("Ve", "Minija", "Jūra", "Ti")),
-          cono = U(c("crispa-baccata", "\"Oz.\" eosteinhornensis s.l.", "Oul. el. detortus"), c(1162, 1153.5, 1055.5),
-              c(1153.5, 1055.5, 939), s = c("cr.", "\"Oz.\" eosteinh. s.l.", "detortus")),
+          cono = U(c("J. crispa", "Z. zellmeri", "Oul. el. detortus"), c(1162, 1153.5, 1055.5),
+              c(1153.5, 1055.5, 939), s = c("cr.", "Z. zellmeri", "detortus")),
           sub = U(c("n.r.", "L. canadensis", "Z. remscheidensis s.l."), c(1055.5, 1041, 1002), c(1041, 1002, 939),
               nr = c(TRUE, FALSE, FALSE), s = c("", "canadensis", "rems. s.l.")),
           ass = U(c("L-Pc", "Pc-1", "Pc-2", "Pc-3", "Pc-4", "Pc-5", "Pc-6", "Pc-7", "Pc-8", "Pc-9"),
@@ -19332,8 +19363,8 @@ local({
           brach = U(c("Lb", "Pb-1", "Pb-2", "Pb-3"), c(1159.9, 1152.7, 1148.1, 1055.6), c(1152.7, 1148.1, 1055.6, 939))),
       Klonk = list(
           form = U(c("Kopanina", "Požáry", "Lochkov"), c(60.0, 49, 24.8), c(49, 24.8, 12.0), s = c("Ko", "Požáry", "Lochkov")),
-          cono = U(c("not resolved", "no data", "", "Z. klonkensis", "n.r."), c(60.0, kz(0), kz(2.58), kz(2.78), 24.8),
-              c(kz(0), kz(2.58), kz(2.78), 24.8, 12.0), nr = c(TRUE, TRUE, FALSE, FALSE, TRUE), s = c("n.r.", "no data", "", "klonkensis", "n.r.")),
+          cono = U(c("not resolved", "no data", "Z. planilingua", "n.r."), c(60.0, kz(0), kz(2.58), 24.8),
+              c(kz(0), kz(2.58), 24.8, 12.0), nr = c(TRUE, TRUE, FALSE, TRUE), s = c("n.r.", "no data", "Z. planil.", "n.r.")),
           grap = U(c("n.r.", "parultimus-ultimus to perneri\n(not documented in core)", "transgrediens", "uniformis"),
               c(60.0, 49, kz(0), 24.8), c(49, kz(0), 24.8, 12.0), nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, TRUE, FALSE, FALSE),
               s = c("n.r.", "parult.-ult. to perneri (proj.)", "transgrediens", "uniformis")),
@@ -19341,9 +19372,9 @@ local({
               nr = c(TRUE, FALSE, TRUE, FALSE), s = c("n.r.", "urna-kl.", "", "chlupaci"))),
       Cellon = list(
           form = U(c("Alticola", "Rauchkofel"), c(28.47, 55.97), c(55.97, 60.0), s = c("Alticola", "RK")),
-          cono = U(c("latialata-snajdri", "crispa", "\"Oz.\" eosteinhornensis s.l.", "Lower detortus", "Upper detortus", "hesperius"),
-              c(28.47, 34.83, 37.73, 44.28, 52.22, 55.54), c(34.83, 37.73, 44.28, 52.22, 55.54, 60.0),
-              s = c("l.-s.", "crispa", "\"Oz.\" eosteinh. s.l.", "Lower det.", "Upper det.", "hesp.")),
+          cono = U(c("latialata-snajdri", "J. crispa", "Z. zellmeri", "Oul. el. detortus", "Z. planilingua", "hesperius"),
+              c(28.47, 34.83, 37.73, 44.28, 48.08, 55.54), c(34.83, 37.73, 44.28, 48.08, 55.54, 60.0),
+              s = c("l.-s.", "crispa", "Z. zellmeri", "detortus", "Z. planilingua", "hesp.")),
           grap = U(c("n.r.", "parultimus-ultimus\nto bouceki", "upper bouceki to\ntransgrediens", "uniformis"), c(28.47, 36.25, 41.18, 55.54),
               c(36.25, 41.18, 55.54, 60.0), s = c("n.r.", "parult.-bouceki", "u. bouceki-transgr.", "unif."),
               nr = c(TRUE, FALSE, FALSE, FALSE), proj = c(FALSE, FALSE, TRUE, FALSE)),
@@ -19612,8 +19643,8 @@ local({
         }
         if (s == "Klonk") {
           y <- A(s, kz(c(2.58, 2.78)))
-          rect(0, y[1], 1, y[2], col = "white", border = "black", lwd = 0.80)
-          text(0.5, y[1] + 45, "*", cex = CX * 1.45, col = "black")
+          rect(0.60, y[1], 0.96, y[2], col = "white", border = "black", lwd = 0.80)
+          text(0.78, mean(y), "*", cex = CX * 1.45, col = "black")
         }
         col_units(B$grap, s, "graptolite zonation", tx = 0.36)
         if (s == "Cellon") {
@@ -19685,7 +19716,7 @@ local({
     plot.new()
     leg <- as.expression(c("Ludfordian-Přídolí boundary", "Silurian-Devonian boundary", "405-kyr maximum in the middle of Přid-6",
         "FO/FAD of Oul. el. detortus", "", "graptolite occurrence", "", "zone boundaries not resolved or approximate",
-        "* \u201cOz.\u201d eosteinhornensis s.s. horizon / zone", "", "", "not resolved / not studied (n.r.)",
+        "* Z. eosteinhornensis s.s. horizon (base Z. planilingua Z.)", "", "", "not resolved / not studied (n.r.)",
         "graptoloid extinction rate", "interval of enhanced graptoloid extinction", "graptoloid extinction pulse"))
     leg[[5]] <- quote(delta^13 * C ~ "rise through the Přídolí median")
     leg[[7]] <- quote("Šilal" * dot(e) ~ "low (low conodont recovery)")
