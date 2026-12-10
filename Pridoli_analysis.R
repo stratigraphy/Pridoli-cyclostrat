@@ -19473,10 +19473,10 @@ local({
 
   # Drawing Fig. 11 (closed solid black borders on every box/strip/panel, zero header/legend overlap, zero open ends)
   draw <- function() {
-    W <- c(0.74, 0.56, 0.28, 0.52, 0.58, 0.25, 0.29, 0.36, 0.26, 1.08, 0.25, 0.28, 0.28, 0.26, 0.25, 0.56, 1.10, 0.25, 0.28, 0.38, 0.26,
-        1.10, 0.02)
+    W <- c(0.74, 0.52, 0.28, 0.50, 0.56, 0.25, 0.29, 0.36, 0.26, 0.96, 0.25, 0.28, 0.28, 0.26, 0.25, 0.54, 0.98, 0.25, 0.28, 0.38, 0.26,
+        0.98, 0.02)
     layout(matrix(seq_along(W), 1), widths = W)
-    par(oma = c(15.2, 3.6, 9.6, 6.8), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.88, col.axis = INK,
+    par(oma = c(15.2, 3.6, 9.6, 6.4), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.88, col.axis = INK,
         fg = "black", cex = 1)
     T4_vis <- T4[T4$astro_base_kyr <= YL[1] + 5 & T4$astro_top_kyr >= YL[2] - 5, ]
     zb <- function(xr) {
@@ -19722,8 +19722,8 @@ local({
         }
         keep_tk <- ax_tk <= YL[1] + 1 & ax_tk >= YL[2] - 1
         ax_tk <- ax_tk[keep_tk]; tk <- tk[keep_tk]; pm_tk <- pm_tk[keep_tk]
-        axis(4, at = ax_tk, labels = sprintf("%.2f \u00b1 %.2f", tk, pm_tk), cex.axis = CX * 0.82, col = "black", col.ticks = "black")
-        mtext("age (Ma) on the recalibrated composite \u00b1 95% interval", 4, 5.5, las = 0, cex = CX * 0.94)
+        axis(4, at = ax_tk, labels = sprintf("%.2f \u00b1 %.2f", tk, pm_tk), cex.axis = CX * 0.80, col = "black", col.ticks = "black")
+        mtext("age (Ma) on the recalibrated composite \u00b1 95% interval", 4, 5.1, las = 0, cex = CX * 0.92)
       }
       if (s == "Cellon") {
         lab(fC, "FAD detortus", RED, 1, 1, 1.15, 3)
@@ -19763,7 +19763,7 @@ local({
 
   # Output
   dir.create(FIG, showWarnings = FALSE)
-  register_legacy("Fig11_correlation", draw, 7.6, 9.9, 9.5)
+  register_legacy("Fig11_correlation", draw, 7.2, 9.9, 9.5)
   # Fig. S9: graptoloid richness, net diversification, cumulative extinction with the interval of enhanced extinction,
   # extinction rate and the 2.4-Myr eccentricity cycle on the astrochronozone axis (closed solid black outlines)
   draw_s8 <- function() {
