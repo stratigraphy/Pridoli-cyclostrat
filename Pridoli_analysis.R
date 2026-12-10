@@ -19728,9 +19728,6 @@ local({
         lab(A(s, kz(3.69)), "FO detortus", RED, 3, 1, 1.15)
         lab(A(s, kz(0)), "GSSP base", "grey20", 3, 1, 0.95)
       }
-      if (!is.na(rise[s])) {
-        lab(rise[[s]], "median rise", COL[[s]], 4, 2, 1.65)
-      }
       box(col = "black", lwd = 0.85)
       axis(1, at = tks_13, cex.axis = CX * 0.80, col = "black", col.ticks = "black")
       mtext(expression(delta^13 * C[carb] ~ "(‰)"), 1, 1.85, cex = CX * 0.84)
@@ -19743,21 +19740,20 @@ local({
     par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
     plot.new()
     leg <- as.expression(c("Ludfordian-Přídolí boundary", "Silurian-Devonian boundary", "2.4-Myr eccentricity (3-section mean)",
-        "FO/FAD of Oul. el. detortus", "", "graptolite occurrence", "", "zone boundaries not resolved or approximate",
+        "FO/FAD of Oul. el. detortus", "graptolite occurrence", "", "zone boundaries not resolved or approximate",
         "* Z. eosteinhornensis s.s. horizon (base Z. planilingua Z.)", "", "", "not resolved / not studied (n.r.)",
         "graptoloid extinction rate", "interval of enhanced graptoloid extinction", "graptoloid extinction pulse"))
-    leg[[5]] <- quote(delta^13 * C ~ "rise through the Přídolí median")
-    leg[[7]] <- quote("Šilal" * dot(e) ~ "low (low conodont recovery)")
-    leg[[10]] <- quote("Šilal" * dot(e) ~ "negative" ~ delta^13 * C ~ "event (NCIE)")
-    leg[[11]] <- quote("Klonk positive" ~ delta^13 * C ~ "event (PCIE) / SIDE")
+    leg[[6]] <- quote("Šilal" * dot(e) ~ "low (low conodont recovery)")
+    leg[[9]] <- quote("Šilal" * dot(e) ~ "negative" ~ delta^13 * C ~ "event (NCIE)")
+    leg[[10]] <- quote("Klonk positive" ~ delta^13 * C ~ "event (PCIE) / SIDE")
     legend("bottom", ncol = 2, bty = "n", cex = CX * 0.80, inset = 0.002, x.intersp = 0.55, y.intersp = 0.90, seg.len = 1.7,
         legend = leg,
-        col = c(RED, RED, "#005EB8", RED, "grey30", "black", "black", "black", "black", "black", "black", "black", RED, "black", "black"),
-        lty = c(2, 1, 1, 1, 4, 1, NA, NA, NA, NA, NA, NA, 1, NA, NA),
-        lwd = c(1.2, 1.2, 1.65, 1.2, 1.65, 2.4, NA, NA, NA, NA, NA, NA, 1.5, NA, NA),
-        pch = c(NA, NA, NA, NA, NA, NA, 7, 7, 22, 22, 22, 22, NA, 22, 22),
-        pt.bg = c(NA, NA, NA, NA, NA, NA, NA, NA, "white", CS, CK, "white", NA, PRC, PUC_11),
-        pt.cex = c(1, 1, 1, 1, 1, 1, 1.35, 1.35, 1.45, 1.65, 1.65, 1.45, 1, 1.65, 1.65))
+        col = c(RED, RED, "#005EB8", RED, "black", "black", "black", "black", "black", "black", "black", RED, "black", "black"),
+        lty = c(2, 1, 1, 1, 1, NA, NA, NA, NA, NA, NA, 1, NA, NA),
+        lwd = c(1.2, 1.2, 1.65, 1.2, 2.4, NA, NA, NA, NA, NA, NA, 1.5, NA, NA),
+        pch = c(NA, NA, NA, NA, NA, 7, 7, 22, 22, 22, 22, NA, 22, 22),
+        pt.bg = c(NA, NA, NA, NA, NA, NA, NA, "white", CS, CK, "white", NA, PRC, PUC_11),
+        pt.cex = c(1, 1, 1, 1, 1, 1.35, 1.35, 1.45, 1.65, 1.65, 1.45, 1, 1.65, 1.65))
   }
 
   # Output
