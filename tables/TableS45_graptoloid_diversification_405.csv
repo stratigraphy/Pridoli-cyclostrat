@@ -1,11 +1,11 @@
 "quantity","value"
-"MTM AR1 confidence level at 405 kyr (%)",58.09
-"period of the strongest peak, 300-600 kyr (kyr)",500
-"MTM AR1 confidence level of that peak (%)",95.43
-"replicates: period of the strongest peak, 2.5% (kyr)",312.5
+"MTM AR1 confidence level at 405 kyr (%)",97.22
+"period of the strongest peak, 300-600 kyr (kyr)",380.43
+"MTM AR1 confidence level of that peak (%)",99.82
+"replicates: period of the strongest peak, 2.5% (kyr)",315.24
 "replicates: period of the strongest peak, 97.5% (kyr)",593.22
-"amplitude of the 405-kyr sinusoid (species per Myr)",3.1
-"phase of maximum net diversification (degrees; 0 = 405-kyr maximum)",-118.58
-"phase 95% range, lower",-286.71
-"phase 95% range, upper",53.48
-"replicates with maximum net diversification within +-90 degrees of a minimum (%)",53.5
+"amplitude of the 405-kyr sinusoid (species per Myr)",2.76
+"phase of maximum net diversification (degrees; 0 = 405-kyr maximum)",-150.32
+"phase 95% range, lower",-315.18
+"phase 95% range, upper",24.49
+"replicates with maximum net diversification within +-90 degrees of a minimum (%)",45

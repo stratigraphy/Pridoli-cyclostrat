@@ -1,11 +1,11 @@
 "id","sample","section","age_Ma","fit_pm95_Ma","position","model_old_Ma","model_old_hi95_Ma","model_young_Ma","model_young_lo95_Ma","misfit_sigma","agrees","astrochronozone_placement","kyr_after_SD_bracket"
-"D1","H2-1","Section H2, Kalkberg Fm (9.0 m = Coeymans-Kalkberg contact), NY",418.42,0.21,"base C. hesperius 0.08 to base C. hesperius 0.53",418.447,418.753,418.079,417.688,0,TRUE,"Loch-1 to Loch-2","80-774"
-"D2","H2-2","Section H2, Kalkberg Fm (12.5 m), NY",417.85,0.24,"base C. hesperius 0.44 to base C. hesperius 0.93",418.227,418.548,417.763,417.581,0,TRUE,"Loch-1 to above Loch-2","177-1360"
-"D3","H2-3","Section H2, Kalkberg Fm (15.1 m), NY",417.73,0.22,"base C. hesperius 0.97 to base L. omoalpha 0.99",417.754,418.008,417.59,417.169,0,TRUE,"Loch-1 to above Loch-2","395-1966"
-"D4","H2-4","Section H2, Kalkberg Fm (18.4 m), NY",417.56,0.2,"base C. postwoschmidti 0.98 to base A. carlsi 0.78",417.656,417.888,417.502,417.092,0,TRUE,"Loch-2 to above Loch-2","573-2070"
-"D5","H1-1","Section H1, Kalkberg Fm (44.1 m), NY",417.68,0.21,"base C. postwoschmidti 0.98 to base A. carlsi 0.78",417.656,417.888,417.502,417.092,0.17,TRUE,"Loch-2 to above Loch-2","573-2070"
-"D6","CV-2 Judds Falls Bentonite","Cherry Valley, NY (New Scotland Fm)",417.61,0.12,"base C. postwoschmidti 0.98 to base A. carlsi 0.78",417.656,417.888,417.502,417.092,0,TRUE,"Loch-2 to above Loch-2","573-2070"
-"D7","H5-1","Section H5, Corriganville Ls (84.9 m), West Virginia",417.22,0.16,"base A. eoeleanorae 0.12 to base A. eoeleanorae 0.92",417.382,417.647,416.985,414.105,0,TRUE,"Loch-2 to above Loch-2","767-2693"
-"D9","GTS2020 D9","Hill End Trough, NSW",415.6,0.8,"base C. postwoschmidti 0.5 to base A. eleanorae 1",417.7,417.947,415.477,411.623,0,TRUE,NA,NA
-"D10","Rhynie andesite","Rhynie Outlier, NE Scotland",411.5,1.3,"base G. irregularis 0 to base P. serratus 1",412.12,416.099,411.24,395.61,0,TRUE,NA,NA
-"D11","Merrion Fm","Hill End Trough, NSW",411.7,1.2,"base G. irregularis 0 to base G. profunda 1",412.12,416.099,411.35,401.304,0,TRUE,NA,NA
+"D1","H2-1","Section H2, Kalkberg Fm (9.0 m = Coeymans-Kalkberg contact), NY",418.42,0.21,"base C. hesperius 0.08 to base C. hesperius 0.53",418.445,418.761,418.087,417.703,0,TRUE,"Loch-1 to Loch-2","80-774"
+"D2","H2-2","Section H2, Kalkberg Fm (12.5 m), NY",417.85,0.24,"base C. hesperius 0.44 to base C. hesperius 0.93",418.232,418.551,417.764,417.583,0,TRUE,"Loch-1 to above Loch-2","177-1360"
+"D3","H2-3","Section H2, Kalkberg Fm (15.1 m), NY",417.73,0.22,"base C. hesperius 0.97 to base L. omoalpha 0.99",417.754,418.006,417.589,417.164,0,TRUE,"Loch-1 to above Loch-2","395-1966"
+"D4","H2-4","Section H2, Kalkberg Fm (18.4 m), NY",417.56,0.2,"base C. postwoschmidti 0.98 to base A. carlsi 0.78",417.657,417.903,417.499,417.09,0,TRUE,"Loch-2 to above Loch-2","573-2070"
+"D5","H1-1","Section H1, Kalkberg Fm (44.1 m), NY",417.68,0.21,"base C. postwoschmidti 0.98 to base A. carlsi 0.78",417.657,417.903,417.499,417.09,0.17,TRUE,"Loch-2 to above Loch-2","573-2070"
+"D6","CV-2 Judds Falls Bentonite","Cherry Valley, NY (New Scotland Fm)",417.61,0.12,"base C. postwoschmidti 0.98 to base A. carlsi 0.78",417.657,417.903,417.499,417.09,0,TRUE,"Loch-2 to above Loch-2","573-2070"
+"D7","H5-1","Section H5, Corriganville Ls (84.9 m), West Virginia",417.22,0.16,"base A. eoeleanorae 0.12 to base A. eoeleanorae 0.92",417.376,417.648,416.985,413.958,0,TRUE,"Loch-2 to above Loch-2","767-2693"
+"D9","GTS2020 D9","Hill End Trough, NSW",415.6,0.8,"base C. postwoschmidti 0.5 to base A. eleanorae 1",417.702,417.955,415.501,411.652,0,TRUE,NA,NA
+"D10","Rhynie andesite","Rhynie Outlier, NE Scotland",411.5,1.3,"base G. irregularis 0 to base P. serratus 1",412.127,416.011,411.23,394.549,0,TRUE,NA,NA
+"D11","Merrion Fm","Hill End Trough, NSW",411.7,1.2,"base G. irregularis 0 to base G. profunda 1",412.127,416.011,411.348,400.171,0,TRUE,NA,NA

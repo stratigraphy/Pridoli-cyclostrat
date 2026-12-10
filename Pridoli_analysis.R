@@ -17264,14 +17264,22 @@ if (RUN_PART[["conop"]]) {
     eo$zone_hi <- "base N. branikensis"
     eo$pos_hi <- 0.5
     celt <- rbind(celt[1:2, ], eo, celt[-(1:2), ])
-    # The Sl. beatus level (41.18 m, 15-25 cm above bed 35; Jaeger 1975; Kriz et al. 1986): anywhere within the Pridoli
-    # range of the species in the composite of Crampton et al. (2026), i.e. from the base of the Pridoli to its last
-    # appearance in the lower part of the bouceki Biozone
+    # The Sl. beatus level (41.18 m, 15-25 cm above bed 35; Jaeger 1975; Kriz et al. 1986) lies 395 kyr below
+    # the base of Oul. el. detortus (44.28 m = base W. bouceki; Corradini et al. 2026; Manda et al. 2023), so it
+    # is constrained within the Pridoli range of Sl. beatus below base W. bouceki (Sk. parultimus-Sk. lochkovensis)
     jbt <- startsWith(celt$name, "upper bouceki")
     celt$zone_lo[jbt] <- "base N. parultimus"
     celt$pos_lo[jbt] <- 0
     celt$zone_hi[jbt] <- "base M. bouceki"
-    celt$pos_hi[jbt] <- round(beatus_top, 2)
+    celt$pos_hi[jbt] <- 0
+    # Per Corradini et al. (2026) and the ICS-approved Radotinian GSSP (Hvizdalka; Manda et al. 2023),
+    # the base of the Oul. el. detortus Conodont Zone (44.28 m at Cellon) aligns with the base of the
+    # W. bouceki Graptolite Biozone (= base Radotinian Stage)
+    jdet <- startsWith(celt$name, "base Lower Oul")
+    celt$zone_lo[jdet] <- "base M. bouceki"
+    celt$zone_hi[jdet] <- "base M. bouceki"
+    celt$pos_lo[jdet] <- NA
+    celt$pos_hi[jdet] <- NA
     # In this study the first N. parultimus at Cellon (36.25 m) is the Ludlow-Pridoli boundary itself, so the tie
     # is placed exactly at the base of the Pridoli (no position range within the parultimus Zone, which would let
     # the boundary slide up to ~80 kyr older and lengthen the Pridoli).

@@ -4,9 +4,9 @@
 "2.4-Myr minimum",4470,423.09,"Ludf-6",0
 "2.4-Myr maximum",3940,422.56,"Prid-1",530
 "2.4-Myr minimum",3000,421.62,"Prid-4",0
-"onset of enhanced extinction",2953,421.57,"Prid-4",47
-"end of enhanced extinction",2053,420.67,"Prid-6",947
+"onset of enhanced extinction",2753,421.37,"Prid-4",247
 "2.4-Myr maximum",2000,420.62,"Prid-6",1000
+"end of enhanced extinction",1853,420.47,"Prid-6",1147
 "2.4-Myr minimum",950,419.57,"Prid-9",0
 "2.4-Myr maximum",-140,418.48,"Prid-11",1090
-"correlation of extinction rate and 2.4-Myr cycle",NA,NA,NA,-0.02
+"correlation of extinction rate and 2.4-Myr cycle",NA,NA,NA,0.14

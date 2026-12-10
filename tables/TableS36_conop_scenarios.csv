@@ -1,6 +1,6 @@
 "scenario","n_constraints","base_Pridoli_Ma","base_Lochkovian_Ma","Pridoli_kyr","Pridoli_lo95_kyr","Pridoli_hi95_kyr","bouceki_base_fraction","bouceki_base_lo95","bouceki_base_hi95","perneri_base_fraction","perneri_base_lo95","perneri_base_hi95"
-"P1: U-Pb + Cellon + Kosov + this study (main)",30,422.805,418.498,4307,3973,4565,0.21,0.05,0.3,0.39,0.24,0.79
+"P1: U-Pb + Cellon + Kosov + this study (main)",30,422.802,418.496,4306,3979,4572,0.26,0.19,0.3,0.43,0.23,0.81
 "P2: U-Pb + Cellon and Kosov of Arts et al. 2024, 2026, without this study",23,422.798,418.734,4064,3548,4488,0.21,0.15,0.28,0.43,0.33,0.54
 "P3: U-Pb ages only",10,422.749,418.763,3986,2955,4543,0.18,0.12,0.27,0.39,0.23,0.53
-"P4: as P1, fitted from the base of the Homerian with Altajme",38,422.762,418.502,4260,3894,4553,0.2,0.02,0.28,0.4,0.22,0.76
-"P5: as P1, on the GTS2020 zone-base ages as the relative scale",30,422.822,418.542,4280,3913,4575,0.24,0.08,0.29,0.36,0.24,0.66
+"P4: as P1, fitted from the base of the Homerian with Altajme",38,422.804,418.511,4293,3955,4563,0.26,0.19,0.3,0.44,0.23,0.81
+"P5: as P1, on the GTS2020 zone-base ages as the relative scale",30,422.841,418.53,4311,3962,4573,0.26,0.21,0.3,0.36,0.24,0.76
