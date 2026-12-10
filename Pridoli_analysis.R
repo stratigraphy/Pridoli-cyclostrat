@@ -18637,7 +18637,7 @@ if (RUN_PART[["conop"]]) {
     dev.control("enable")
     {
       oldpar <- par(no.readonly = TRUE)
-      par(mar = c(4.9, 4.05, 4.2, 3.35), lheight = 0.88, xpd = NA, fg = "black")
+      par(mar = c(4.5, 4.05, 4.2, 3.35), lheight = 0.88, xpd = NA, fg = "black")
       plot(NA, xlim = c(0, 10.30), ylim = c(y_old, y_young), xaxt = "n", yaxt = "n", xlab = "", ylab = "",
           xaxs = "i", yaxs = "i", bty = "n")
       mtext("Age (Ma)", side = 2, line = 2.90, cex = 0.82)
@@ -18786,12 +18786,12 @@ if (RUN_PART[["conop"]]) {
           b_m <- min(med(r$base_mc), y_bot_box)
           t_m <- max(med(r$top_mc), y_top_astro)
           if (r$name == "Pridoli") {
-            # ICS-approved Jarovian / Radotinian subdivision (base W. bouceki, pending formal IUGS ratification)
+            # Jarovian and Radotinian stages (solid boundary at base W. bouceki = base Oul. el. detortus)
             y_jr <- med(mc_of(res$P1_this_study, "base M. bouceki"))
-            rect(2.76, b_m, 3.28, t_m, col = stage_col[r$name], border = "black", lwd = 0.80, xpd = NA)
-            segments(2.76, y_jr, 3.28, y_jr, col = "black", lty = 2, lwd = 0.90, xpd = NA)
-            text((2.76 + 3.28) / 2, (b_m + y_jr) / 2, "Jarovian*", cex = 0.60, srt = 90, col = "black", xpd = NA)
-            text((2.76 + 3.28) / 2, (y_jr + t_m) / 2, "Radotinian*", cex = 0.66, srt = 90, col = "black", xpd = NA)
+            rect(2.76, b_m, 3.28, y_jr, col = stage_col[r$name], border = "black", lwd = 0.80, xpd = NA)
+            rect(2.76, y_jr, 3.28, t_m, col = stage_col[r$name], border = "black", lwd = 0.80, xpd = NA)
+            text((2.76 + 3.28) / 2, (b_m + y_jr) / 2, "Jarovian", cex = 0.64, srt = 90, col = "black", xpd = NA)
+            text((2.76 + 3.28) / 2, (y_jr + t_m) / 2, "Radotinian", cex = 0.68, srt = 90, col = "black", xpd = NA)
           } else {
             draw_box(2.76, 3.28, b_m, t_m, stage_col[r$name], list(stage_txt[r$name]), cex = 0.70, srt = 90)
           }
@@ -18816,12 +18816,15 @@ if (RUN_PART[["conop"]]) {
       rect(6.78, y_bot_box, 8.44, y_top_recal, col = NA, border = "black", lwd = 0.95, xpd = NA)
       rect(9.36, y_bot_box, 10.30, y_top_astro, col = NA, border = "black", lwd = 0.95, xpd = NA)
 
-      # 4. Stage-boundary 2-line ages & 95% credible intervals (base Pridoli & base Lochkovian; no vertical bars)
+      # 4. Stage-boundary 2-line ages & 95% credible intervals (base Pridoli, base Radotinian, base Lochkovian)
       CI_BLUE <- "#004B87"
       CI_RED  <- "#C1121F"
       st_rows <- Filter(function(r) r$scheme == "stage" && r$name %in% c("Pridoli", "Lochkovian"), z1_f10)
-      st_y    <- sapply(st_rows, function(r) med(r$base_mc))
-      st_pm   <- sapply(st_rows, function(r) { q <- .q3(r$base_mc); round((q[3] - q[1]) / 2 * 1000) / 1000 })
+      jr_mc   <- mc_of(res$P1_this_study, "base M. bouceki")
+      jr_q    <- .q3(jr_mc)
+      st_y    <- c(sapply(st_rows, function(r) med(r$base_mc)), med(jr_mc))
+      st_pm   <- c(sapply(st_rows, function(r) { q <- .q3(r$base_mc); round((q[3] - q[1]) / 2 * 1000) / 1000 }),
+                   round((jr_q[3] - jr_q[1]) / 2 * 1000) / 1000)
       draw_2line_bnds(st_y, round(st_y, 3), st_pm, x_wall = 3.28, col_tk = CI_RED, col_txt = "grey10",
                       cex_txt = 0.57, font_txt = 2, min_sep_ma = 0.30)
 
@@ -18883,7 +18886,6 @@ if (RUN_PART[["conop"]]) {
       segments(xk[2], yk[3], xk[2] + 0.13, yk[3], col = CI_RED, lwd = 0.90, xpd = NA)
       text(xk[2] + 0.17, yk[3], "Ma\n\u00b195%", adj = c(0, 0.5), cex = 0.46, font = 2, col = "grey10", xpd = NA)
       text(xk[2] + 0.64, yk[3], "stage boundary: median age & 95% credible interval", adj = c(0, 0.5), cex = 0.60, xpd = NA)
-      text(xk[1], y_old + 1.00, "* Jarovian / Radotinian (dashed at base W. bouceki): ICS-approved, pending formal IUGS ratification.", adj = c(0, 0.5), cex = 0.56, font = 3, col = "grey25", xpd = NA)
 
       par(oldpar)
     }
