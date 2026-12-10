@@ -19473,8 +19473,8 @@ local({
 
   # Drawing Fig. 11 (closed solid black borders on every box/strip/panel, zero header/legend overlap, zero open ends)
   draw <- function() {
-    W <- c(0.74, 0.28, 0.52, 0.58, 0.25, 0.29, 0.36, 0.26, 1.12, 0.25, 0.28, 0.28, 0.26, 0.25, 0.58, 1.14, 0.25, 0.28, 0.38, 0.26,
-        1.14, 0.02)
+    W <- c(0.74, 0.56, 0.28, 0.52, 0.58, 0.25, 0.29, 0.36, 0.26, 1.08, 0.25, 0.28, 0.28, 0.26, 0.25, 0.56, 1.10, 0.25, 0.28, 0.38, 0.26,
+        1.10, 0.02)
     layout(matrix(seq_along(W), 1), widths = W)
     par(oma = c(15.2, 3.6, 9.6, 6.2), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.88, col.axis = INK,
         fg = "black", cex = 1)
@@ -19485,7 +19485,6 @@ local({
           rect(xr[1], T4_vis$astro_top_kyr[k], xr[2], T4_vis$astro_base_kyr[k], col = "grey92", border = NA)
         }
       }
-      abline(h = MID6, lwd = 1.6, col = "black")
     }
     head <- function(txt, line = 0.28) {
       mtext(txt, 3, line, cex = CX * 0.80, las = 2, adj = 0, col = INK)
@@ -19499,18 +19498,27 @@ local({
       rect(0, T4_vis$astro_top_kyr[k], 1, T4_vis$astro_base_kyr[k],
           col = if (k %% 2) "white" else "#CFDCE8", border = "black", lwd = 0.75, xpd = NA)
       m <- T4_vis$astro_centre_kyr[k]
-      if (abs(m - MID6) < 1) {
-        m <- m + 110
-      }
       if (m < YL[1] - 50 && m > YL[2] + 50) {
         text(0.42, m, sub("Prid-", "Přid-", T4_vis$zone[k]), cex = CX * 0.80, col = "black")
       }
     }
     tt <- seq(YL[2], YL[1], 2)
     lines(0.80 + 0.14 * cos(2 * pi * (tt - 0.5) / 405), tt, col = "black", lwd = 1.05)
-    abline(h = MID6, lwd = 1.6, col = "black")
     box(col = "black", lwd = 0.90)
     head("astrochronozone,\n405-kyr\nmetronome")
+
+    # 1b. Weighted three-section mean 2.4-Myr eccentricity cycle (from 100-kyr envelopes; Fig. 9, Fig. S9e)
+    par(mar = c(0, 0.22, 0, 0.22))
+    plot(NA, xlim = c(-2.2, 2.2), ylim = YL, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
+    zb(c(-10, 10))
+    abline(v = 0, col = "grey45", lwd = 0.70)
+    ok_e24 <- E24$axis_kyr <= YL[1] & E24$axis_kyr >= YL[2] & !is.na(E24$ecc24)
+    lines(E24$ecc24[ok_e24], E24$axis_kyr[ok_e24], col = "#005EB8", lwd = 1.65)
+    box(col = "black", lwd = 0.85)
+    axis(1, at = c(-2, 0, 2), labels = FALSE, col = "black", col.ticks = "black")
+    axis(1, at = -2, labels = "-2", cex.axis = CX * 0.74, hadj = 0.15, tick = FALSE)
+    axis(1, at = 2, labels = "2", cex.axis = CX * 0.74, hadj = 0.80, tick = FALSE)
+    head("2.4-Myr\neccentricity")
 
     # Helper for biozone / formation columns: pads unstudied top/bottom intervals to YL[1]..YL[2] with closed black-bordered boxes
     col_units <- function(D, s, lab, ital = TRUE, cex = CX * 0.78, tx = 0.5) {
@@ -19602,7 +19610,6 @@ local({
     plot(NA, xlim = c(0, rmax11), ylim = YL, yaxs = "i", xaxs = "i", yaxt = "n", xaxt = "n", xlab = "", ylab = "")
     zb(c(-100, 100))
     rect(-100, ENH[1], 100, ENH[2], col = PRC, border = NA)
-    abline(h = MID6, lwd = 1.6, col = "black")
     pulses_11(c(-100, 100))
     lines(GR$richness, GR$axis_kyr, col = "black", lwd = 1.30)
     box(col = "black", lwd = 0.85)
@@ -19617,7 +19624,6 @@ local({
     zb(c(-100, 100))
     rect(-100, ENH[1], 100, ENH[2], col = PRC, border = NA)
     pulses_11(c(-100, 100))
-    abline(h = MID6, lwd = 1.6, col = "black")
     lines(GR$q_per_Myr, GR$axis_kyr, col = RED, lwd = 1.60)
     box(col = "black", lwd = 0.85)
     axis(1, at = c(0, 4, 8), labels = FALSE, col = "black", col.ticks = "black")
@@ -19736,7 +19742,7 @@ local({
     plot.new()
     par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
     plot.new()
-    leg <- as.expression(c("Ludfordian-Přídolí boundary", "Silurian-Devonian boundary", "405-kyr maximum in the middle of Přid-6",
+    leg <- as.expression(c("Ludfordian-Přídolí boundary", "Silurian-Devonian boundary", "2.4-Myr eccentricity (3-section mean)",
         "FO/FAD of Oul. el. detortus", "", "graptolite occurrence", "", "zone boundaries not resolved or approximate",
         "* Z. eosteinhornensis s.s. horizon (base Z. planilingua Z.)", "", "", "not resolved / not studied (n.r.)",
         "graptoloid extinction rate", "interval of enhanced graptoloid extinction", "graptoloid extinction pulse"))
@@ -19746,9 +19752,9 @@ local({
     leg[[11]] <- quote("Klonk positive" ~ delta^13 * C ~ "event (PCIE) / SIDE")
     legend("bottom", ncol = 2, bty = "n", cex = CX * 0.80, inset = 0.002, x.intersp = 0.55, y.intersp = 0.90, seg.len = 1.7,
         legend = leg,
-        col = c(RED, RED, "black", RED, "grey30", "black", "black", "black", "black", "black", "black", "black", RED, "black", "black"),
+        col = c(RED, RED, "#005EB8", RED, "grey30", "black", "black", "black", "black", "black", "black", "black", RED, "black", "black"),
         lty = c(2, 1, 1, 1, 4, 1, NA, NA, NA, NA, NA, NA, 1, NA, NA),
-        lwd = c(1.2, 1.2, 1.6, 1.2, 1.65, 2.4, NA, NA, NA, NA, NA, NA, 1.5, NA, NA),
+        lwd = c(1.2, 1.2, 1.65, 1.2, 1.65, 2.4, NA, NA, NA, NA, NA, NA, 1.5, NA, NA),
         pch = c(NA, NA, NA, NA, NA, NA, 7, 7, 22, 22, 22, 22, NA, 22, 22),
         pt.bg = c(NA, NA, NA, NA, NA, NA, NA, NA, "white", CS, CK, "white", NA, PRC, PUC_11),
         pt.cex = c(1, 1, 1, 1, 1, 1, 1.35, 1.35, 1.45, 1.65, 1.65, 1.45, 1, 1.65, 1.65))
@@ -19756,7 +19762,7 @@ local({
 
   # Output
   dir.create(FIG, showWarnings = FALSE)
-  register_legacy("Fig11_correlation", draw, 7.2, 9.9, 9.5)
+  register_legacy("Fig11_correlation", draw, 7.6, 9.9, 9.5)
   # Fig. S9: graptoloid richness, net diversification, cumulative extinction with the interval of enhanced extinction,
   # extinction rate and the 2.4-Myr eccentricity cycle on the astrochronozone axis (closed solid black outlines)
   draw_s8 <- function() {
@@ -19774,7 +19780,6 @@ local({
       }
       rect(xl[1], ENH[1], xl[2], ENH[2], col = PRC, border = NA)
       pulses(xl)
-      abline(h = MID6, lwd = 1.4, col = "black")
     }
     ttl <- function(txt) {
       mtext(txt, 3, 0.35, cex = 0.76, adj = 0, col = INK)
@@ -19788,14 +19793,10 @@ local({
       rect(0, T4_s9$astro_top_kyr[k], 1, T4_s9$astro_base_kyr[k],
           col = if (k %% 2) "white" else "#CFDCE8", border = "black", lwd = 0.75, xpd = NA)
     }
-    abline(h = MID6, lwd = 1.4, col = "black")
     for (k in seq_len(nrow(T4_s9))) {
       m <- T4_s9$astro_centre_kyr[k]
       if (m < YS[1] - 50 && m > YS[2] + 50) {
         lbl <- sub("Prid-", "Přid-", T4_s9$zone[k])
-        if (T4_s9$zone[k] == "Prid-6") {
-          rect(0.08, m - 85, 0.92, m + 85, col = "white", border = NA)
-        }
         text(0.5, m, lbl, cex = 0.72, col = "black")
       }
     }
