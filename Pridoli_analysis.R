@@ -584,7 +584,6 @@ depth_unit <- function(z, y, W, xlim, orb, extra = NULL, tie = NULL, tiecol = "b
     tk <- track[order(track[, 1]), , drop = FALSE]
     kk <- tk[, 2] > min(W$Period) & tk[, 2] < max(W$Period)
     lines(tk[kk, 1], log2(tk[kk, 2]), col = "#FF2A55", lwd = 1.9)
-    lines(tk[kk, 1], log2(tk[kk, 2]), col = "white", lwd = 0.65, lty = 3)
   }
   if (!is.null(s)) {
     abline(v = c(LP_D[[s]], SD_D[[s]]), col = "white", lwd = 0.9, lty = c(2, 1))
@@ -11997,7 +11996,6 @@ unit <- function(z, y, W, ylim, col, i, lab, ylab="", yaxt="n", orb,
     tk <- track[order(track[,1]), , drop=FALSE]
     kk <- tk[,2] > min(W$Period) & tk[,2] < max(W$Period)
     lines(log2(tk[kk,2]), tk[kk,1], col="#B2182B", lwd=1.8)
-    lines(log2(tk[kk,2]), tk[kk,1], col="white", lwd=0.6, lty=3)
   }
 }
 
