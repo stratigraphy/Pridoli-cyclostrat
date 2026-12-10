@@ -19476,7 +19476,7 @@ local({
     W <- c(0.74, 0.56, 0.28, 0.52, 0.58, 0.25, 0.29, 0.36, 0.26, 1.08, 0.25, 0.28, 0.28, 0.26, 0.25, 0.56, 1.10, 0.25, 0.28, 0.38, 0.26,
         1.10, 0.02)
     layout(matrix(seq_along(W), 1), widths = W)
-    par(oma = c(15.2, 3.6, 9.6, 6.2), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.88, col.axis = INK,
+    par(oma = c(15.2, 3.6, 9.6, 6.8), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.88, col.axis = INK,
         fg = "black", cex = 1)
     T4_vis <- T4[T4$astro_base_kyr <= YL[1] + 5 & T4$astro_top_kyr >= YL[2] - 5, ]
     zb <- function(xr) {
@@ -19712,13 +19712,18 @@ local({
         lab(fC, "Cellon FAD", RED, 2, 1, 1.15)
       }
       if (s == names(COL)[length(COL)]) {
-        tk <- seq(418, 424, 0.5)
-        ax_tk <- (tk - RECAL_AXIS_ZERO_MA) * 1000
-        keep_tk <- ax_tk <= YL[1] & ax_tk >= YL[2]
-        tk <- tk[keep_tk]; ax_tk <- ax_tk[keep_tk]
-        pm_tk <- stats::approx(RECAL_PM_AGE_MA, RECAL_PM95_KYR, xout = tk, rule = 2)$y / 1000
-        axis(4, at = ax_tk, labels = sprintf("%.1f \u00b1 %.2f", tk, pm_tk), cex.axis = CX * 0.86, col = "black", col.ticks = "black")
-        mtext("age (Ma) on the recalibrated composite \u00b1 95% interval", 4, 5.0, las = 0, cex = CX * 0.94)
+        ax_tk <- c(T4_vis$astro_base_kyr, T4_vis$astro_top_kyr[nrow(T4_vis)])
+        if (all(c("age_base_Ma", "age_top_Ma", "age_base_pm95_kyr", "age_top_pm95_kyr") %in% names(T4_vis))) {
+          tk <- c(T4_vis$age_base_Ma, T4_vis$age_top_Ma[nrow(T4_vis)])
+          pm_tk <- c(T4_vis$age_base_pm95_kyr, T4_vis$age_top_pm95_kyr[nrow(T4_vis)]) / 1000
+        } else {
+          tk <- RECAL_AXIS_ZERO_MA + ax_tk / 1000
+          pm_tk <- stats::approx(RECAL_PM_AGE_MA, RECAL_PM95_KYR, xout = tk, rule = 2)$y / 1000
+        }
+        keep_tk <- ax_tk <= YL[1] + 1 & ax_tk >= YL[2] - 1
+        ax_tk <- ax_tk[keep_tk]; tk <- tk[keep_tk]; pm_tk <- pm_tk[keep_tk]
+        axis(4, at = ax_tk, labels = sprintf("%.2f \u00b1 %.2f", tk, pm_tk), cex.axis = CX * 0.82, col = "black", col.ticks = "black")
+        mtext("age (Ma) on the recalibrated composite \u00b1 95% interval", 4, 5.5, las = 0, cex = CX * 0.94)
       }
       if (s == "Cellon") {
         lab(fC, "FAD detortus", RED, 1, 1, 1.15, 3)
