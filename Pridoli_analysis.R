@@ -19704,8 +19704,8 @@ local({
       lab <- function(y, txt, col = INK, lty = 3, side = 1, lwd = 1, font = 1) {
         if (y > YL[1] || y < YL[2]) return(invisible(NULL))
         segments(xr[1], y, xr[2], y, col = col, lty = lty, lwd = lwd)
-        xx <- if (side == 1) xr[1] + 0.04 * diff(xr) else xr[2] - 0.04 * diff(xr)
-        text(xx, y, txt, adj = c(if (side == 1) 0 else 1, -0.35), cex = CX * 0.68, col = col, font = font)
+        xx <- if (side == 1) xr[1] + 0.025 * diff(xr) else xr[2] - 0.025 * diff(xr)
+        text(xx, y, txt, adj = c(if (side == 1) 0 else 1, -0.35), cex = CX * 0.60, col = col, font = font)
       }
       if (s == "Milaiciai-103") {
         lab(Am(1055.5), "FO detortus", RED, 1, 1, 1.15, 3)
