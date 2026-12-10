@@ -924,10 +924,20 @@ calibrate_composite <- function(dates, durations = NULL, x_out = NULL,
       }
       cons$tg <- sgn * xg
       G <- ties$t
+      shared_sets <- getOption("recal.shared_stretch_sets", character(0))
+      orb_sd <- getOption("recal.shared_orbital_sd", 0)
+      z_shared <- stats::rnorm(1)
+      z_orb <- if (is.numeric(orb_sd) && length(orb_sd) == 1 && is.finite(orb_sd) && orb_sd > 0) {
+        stats::rnorm(1, 0, orb_sd)
+      } else {
+        0
+      }
       for (s in unique(ties$set_id)) {
         k <- which(ties$set_id == s)
         if (length(k) > 1) {
-          stretch <- stats::rnorm(1, 1, ties$scale_sd[k[1]])
+          set_nm <- ties$set[k[1]]
+          z_s <- if (set_nm %in% shared_sets) { z_shared } else { stats::rnorm(1) }
+          stretch <- 1 + ties$scale_sd[k[1]] * z_s + z_orb
           inc <- diff(ties$t[k]) * stretch + stats::rnorm(length(k) - 1, 0, ties$sd_inc[k[-1]])
           G[k] <- ties$t[k[1]] + c(0, cumsum(inc))
         }

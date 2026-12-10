@@ -16839,8 +16839,13 @@ if (RUN_PART[["conop"]]) {
     }
     options(recal.helper_script = normalizePath(file.path(ROOT, "R", "composite_recalibration.R")))
     conop_engine("R", solver = "exact")
-    # recalibration solver options for this part (restored at its end)
-    old_opt <- options(recal.position_ranges = "uniform", recal.z_max = 2)
+    # recalibration solver options for this part (restored at its end):
+    # shared 100%-correlated re-tracking stretch across CELT/MILT/KLOT (preventing 1/sqrt(3) shrinkage across
+    # sections correlated on the shared Prid-1 to Prid-11 template) plus shared +-3 kyr (1 sigma; +-6 kyr 2 sigma)
+    # 405-kyr orbital period uncertainty across all floating astrochronologies
+    old_opt <- options(recal.position_ranges = "uniform", recal.z_max = 2,
+        recal.shared_stretch_sets = c("CELT", "MILT", "KLOT"),
+        recal.shared_orbital_sd = 3 / 405)
     .chk_sd <- .prep_constraints(data.frame(name = "a", x = 1, age = 420, sd2 = 0.5), "date")
     if (!isTRUE(all.equal(.chk_sd[["sd"]], 0.25))) {
       stop("Unexpected 2-sigma to 1-sigma conversion in .prep_constraints()")
@@ -17796,11 +17801,11 @@ if (RUN_PART[["conop"]]) {
         return(as.numeric(a0) + axis_kyr / 1000)
       }
       pivot <- mean(lp_axis_kyr)
-      418.70 + axis_kyr / 1000 + off / n_sec + attr(a0, "se") * anchor_noise[seq_along(off)] +
-          (axis_kyr - pivot) / 1000 * period_eps[seq_along(off)]
+      orb_extra <- if (isTRUE(getOption("recal.shared_orbital_sd", 0) > 0)) { 0 } else { (axis_kyr - pivot) / 1000 * period_eps[seq_along(off)] }
+      418.70 + axis_kyr / 1000 + off / n_sec + attr(a0, "se") * anchor_noise[seq_along(off)] + orb_extra
     }
     set.seed(seed + 3)
-    period_eps <- c(0, stats::rnorm(n_mc, 0, 2.4 / 405))   # 405-kyr period, 2.4 kyr (1 sigma; ECC_405_UNC_KYR)
+    period_eps <- c(0, stats::rnorm(n_mc, 0, 3.0 / 405))   # 405-kyr period, 3.0 kyr (1 sigma; +-6 kyr 2 sigma)
     astro_rows <- function(cal) {
       z <- vector("list", nrow(astro))
       for (i in seq_len(nrow(astro))) {
