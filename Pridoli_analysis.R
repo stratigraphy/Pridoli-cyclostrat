@@ -17693,6 +17693,9 @@ if (RUN_PART[["conop"]]) {
       if (nk >= 8 && !is.null(base_k[[7]]) && !is.null(base_k[[8]])) {
         base_k[[8]] <- base_k[[7]] + frac_plan * (base_k[[8]] - base_k[[7]])
       }
+      if (nk >= 7 && !is.null(cal$mc_ties) && any(startsWith(rownames(cal$mc_ties), "CELT: base Lower Oul"))) {
+        base_k[[7]] <- mc_of(cal, "base M. bouceki")
+      }
       for (k in seq_len(nk)) {
         top <- if (k < nk) { base_k[[k + 1]] } else { mc_of(cal, "base Lochkovian") }
         xr <- range(c(cono$g_a[k], cono$g_b[k]))
@@ -19039,6 +19042,12 @@ if (RUN_PART[["conop"]]) {
           if (is.null(v_lo) || is.null(v_hi)) return(NULL)
           return(v_lo + frac_plan * (v_hi - v_lo))
         }
+        if (identical(level[1], "CELT_DETORTUS_PINNED")) {
+          if (!is.null(r$mc_ties) && any(startsWith(rownames(r$mc_ties), "CELT: base Lower Oul"))) {
+            return(age_of(r, "base M. bouceki"))
+          }
+          return(age_of(r, "CEL2: base Lower Oul"))
+        }
         j <- match(level[1], r$summary$name)
         if (!is.na(j)) {
           return(c(r$summary$age[j], r$mc[j, ]))
@@ -19078,8 +19087,8 @@ if (RUN_PART[["conop"]]) {
           list("conodont", "P. siluricus", "CEL1: base P. siluricus", "KOS: top N. kozlowskii = last P. siluricus"),
           list("conodont", "Pe. latialata-Oz. snajdri IZ", "KOS: top N. kozlowskii = last P. siluricus", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa")),
           list("conodont", "J. crispa", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa"), c("CELT: base 'Oz.' eost", "CEL2: base Pridoli")),
-          list("conodont", "Z. zellmeri", c("CELT: base 'Oz.' eost", "CEL2: base Pridoli"), c("CELT: base Lower Oul", "CEL2: base Lower Oul")),
-          list("conodont", "Oul. el. detortus", c("CELT: base Lower Oul", "CEL2: base Lower Oul"), "CELT_PLANILINGUA"),
+          list("conodont", "Z. zellmeri", c("CELT: base 'Oz.' eost", "CEL2: base Pridoli"), "CELT_DETORTUS_PINNED"),
+          list("conodont", "Oul. el. detortus", "CELT_DETORTUS_PINNED", "CELT_PLANILINGUA"),
           list("conodont", "Z. planilingua", "CELT_PLANILINGUA", "base Lochkovian"),
           list("conodont", "Icr. hesperius", "base Lochkovian", "base C. postwoschmidti")
       )
