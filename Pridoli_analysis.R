@@ -16314,7 +16314,7 @@ local({
   .cel_def <- rbind(
       data.frame(Category = "Chronostratigraphy", Unit = c("Ludfordian (part)", "Přídolí", "Lochkovian (part)"),
           b = c(28.47, 36.25, 55.54), t = c(36.25, 55.54, 58.16), stringsAsFactors = FALSE),
-      data.frame(Category = "Conodont zone", Unit = c("Pe. latialata-Oz. snajdri (part)", "J. crispa",
+      data.frame(Category = "Conodont zone", Unit = c("Ped. latialata-Oz. snajdri (part)", "J. crispa",
           "Z. zellmeri", "Oul. el. detortus",
           "Z. eosteinhornensis s.s. horizon (base Z. planilingua)", "Z. planilingua", "Icr. hesperius (part)"),
           b = c(28.47, 34.83, 37.73, 44.28, 48.08, 48.08, 55.54),
@@ -17650,10 +17650,10 @@ if (RUN_PART[["conop"]]) {
         "base N. branikensis" = "Neocolonograptus lochkovensis (incl. pridoliensis Subzone)",
         "base M. bouceki" = "Monograptus bouceki (incl. Slovinograptus beatus Subzone)",
         "base M. perneri" = "Monograptus perneri + Skalograptus transgrediens")
-    cono_label <- c("variabilis IZ", "ploeckensis", "siluricus", "latialata\u2013snajdri IZ", "J. crispa",
+    cono_label <- c("variabilis IZ", "ploeckensis", "siluricus", "Ped. latialata\u2013Oz. snajdri IZ", "J. crispa",
         "Z. zellmeri", "Oul. el. detortus", "Z. planilingua")
     cono_full <- c("Kockelella variabilis variabilis Interval Zone", "Ancoradella ploeckensis",
-        "Polygnathoides siluricus", "Pelekysgnathus latialata - Ozarkodina snajdri Interval Zone", "Jeppsonia crispa",
+        "Polygnathoides siluricus", "Pedavis latialata - Ozarkodina snajdri Interval Zone", "Jeppsonia crispa",
         "Zieglerodina zellmeri (Corradini et al. 2026)", "Oulodus elegans detortus (restricted; Corradini et al. 2026)",
         "Zieglerodina planilingua (base = Z. eosteinhornensis s.s. horizon; Corradini et al. 2026)")
     frac_plan <- (cellon_axis(44.28) - cellon_axis(48.08)) / (cellon_axis(44.28) - cellon_axis(52.22))
@@ -18576,7 +18576,7 @@ if (RUN_PART[["conop"]]) {
     zone_expr_lines <- function(nm_raw, compact = FALSE, gts_conodont_tag = FALSE) {
       nm <- gsub("\u2013", "-", nm_raw)
       if (nm == "hesperius" && gts_conodont_tag) {
-        return(list(quote(italic("hesperius")), quote("(conodont)")))
+        return(list(quote(italic("Icr. hesperius")), quote("(conodont)")))
       }
       switch(nm,
         "scanicus"                 = list(quote(italic("scanicus"))),
@@ -18591,7 +18591,8 @@ if (RUN_PART[["conop"]]) {
         "variabilis IZ"            = list(quote(italic("variabilis")), quote("IZ")),
         "ploeckensis"              = list(quote(italic("ploeckensis"))),
         "siluricus"                = list(quote(italic("siluricus"))),
-        "latialata-snajdri IZ"     = list(quote(italic("latialata-")), quote(italic("snajdri") ~ "IZ")),
+        "Ped. latialata-Oz. snajdri IZ" = list(quote(italic("Ped. latialata-")), quote(italic("Oz. snajdri") ~ "IZ")),
+        "latialata-snajdri IZ"     = list(quote(italic("Ped. latialata-")), quote(italic("Oz. snajdri") ~ "IZ")),
         "J. crispa"                = list(quote(italic("J. crispa"))),
         "crispa"                   = list(quote(italic("J. crispa"))),
         "Z. zellmeri"              = list(quote(italic("Z. zellmeri"))),
@@ -18600,7 +18601,8 @@ if (RUN_PART[["conop"]]) {
         "eosteinhornensis s.l. IZ" = list(quote(italic("Z. zellmeri"))),
         "Lower detortus"           = list(quote(italic("Oul. el.")), quote(italic("detortus"))),
         "Upper detortus"           = list(quote(italic("Z. planilingua"))),
-        "hesperius"                = list(quote(italic("hesperius"))),
+        "hesperius"                = list(quote(italic("Icr. hesperius"))),
+        "postwoschmidti"           = list(quote(italic("C. postwoschmidti"))),
         list(nm)
       )
     }
@@ -18619,7 +18621,7 @@ if (RUN_PART[["conop"]]) {
                (r$top_gts < y_bot_box || med(r$top_mc) < y_bot_box))
       }
       if (r$scheme == "conodont") {
-        return(nm %in% c("siluricus", "latialata-snajdri IZ", "J. crispa", "crispa",
+        return(nm %in% c("siluricus", "Ped. latialata-Oz. snajdri IZ", "latialata-snajdri IZ", "J. crispa", "crispa",
             "Z. zellmeri", "Oul. el. detortus", "Z. planilingua",
             "eosteinhornensis s.l. IZ", "Lower detortus", "Upper detortus", "hesperius"))
       }
@@ -18630,7 +18632,7 @@ if (RUN_PART[["conop"]]) {
     hesp_row <- Filter(function(r) r$scheme == "conodont" && gsub("\u2013", "-", r$name) == "hesperius", z1_f10)[[1]]
     pern_row <- Filter(function(r) r$scheme == "graptolite" && gsub("\u2013", "-", r$name) == "perneri-transgrediens", z1_f10)[[1]]
     y_top_gts   <- hesp_row$top_gts        # 417.610 Ma: top of first Lochkovian zone (hesperius) in GTS2020
-    y_top_recal <- med(hesp_row$top_mc)    # 417.794 Ma: top of first Lochkovian zone (hesperius) in scenario P1
+    y_top_recal <- med(hesp_row$top_mc)    # 417.760 Ma: top of first Lochkovian zone (Icr. hesperius) recalibrated
     y_old       <- 424.62                  # headroom below Ludf-6 for full unclipped 95% bars
     y_young     <- 417.18                  # headroom above Loch-2 for full unclipped 95% bars
 
@@ -18849,7 +18851,7 @@ if (RUN_PART[["conop"]]) {
 
       cono_bnds <- list()
       for (r in z1_f10) {
-        if (r$scheme == "conodont" && med(r$base_mc) < y_bot_box - 1e-3) {
+        if (r$scheme == "conodont" && med(r$base_mc) < y_bot_box - 1e-3 && med(r$base_mc) > y_top_recal + 1e-3) {
           cono_bnds[[length(cono_bnds) + 1L]] <- list(med = med(r$base_mc), q = .q3(r$base_mc))
         }
       }
@@ -19088,7 +19090,7 @@ if (RUN_PART[["conop"]]) {
           list("graptolite", "W. perneri + Sk. transgrediens", "base M. perneri", "base Lochkovian"),
           list("conodont", "A. ploeckensis", "CEL1: base A. ploeckensis", "CEL1: base P. siluricus"),
           list("conodont", "P. siluricus", "CEL1: base P. siluricus", "KOS: top N. kozlowskii = last P. siluricus"),
-          list("conodont", "Pe. latialata-Oz. snajdri IZ", "KOS: top N. kozlowskii = last P. siluricus", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa")),
+          list("conodont", "Ped. latialata-Oz. snajdri IZ", "KOS: top N. kozlowskii = last P. siluricus", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa")),
           list("conodont", "J. crispa", c("CELT: base Oz. crispa", "CEL2: base Oz. crispa"), c("CELT: base 'Oz.' eost", "CEL2: base Pridoli")),
           list("conodont", "Z. zellmeri", c("CELT: base 'Oz.' eost", "CEL2: base Pridoli"), "CELT_DETORTUS_PINNED"),
           list("conodont", "Oul. el. detortus", "CELT_DETORTUS_PINNED", "CELT_PLANILINGUA"),
@@ -19473,8 +19475,8 @@ local({
 
   # Drawing Fig. 11 (closed solid black borders on every box/strip/panel, zero header/legend overlap, zero open ends)
   draw <- function() {
-    W <- c(0.74, 0.52, 0.28, 0.50, 0.56, 0.25, 0.29, 0.36, 0.26, 0.96, 0.25, 0.28, 0.28, 0.26, 0.25, 0.54, 0.98, 0.25, 0.28, 0.38, 0.26,
-        0.98, 0.02)
+    W <- c(0.25, 0.27, 0.70, 0.48, 0.27, 0.48, 0.54, 0.24, 0.28, 0.34, 0.25, 0.92, 0.24, 0.27, 0.27, 0.25, 0.24, 0.52, 0.94, 0.24, 0.27, 0.36, 0.25,
+        0.94, 0.02)
     layout(matrix(seq_along(W), 1), widths = W)
     par(oma = c(15.2, 3.6, 9.6, 6.4), mgp = c(1.6, 0.35, 0), tcl = -0.2, las = 1, cex.axis = CX * 0.88, col.axis = INK,
         fg = "black", cex = 1)
@@ -19489,17 +19491,57 @@ local({
     head <- function(txt, line = 0.28) {
       mtext(txt, 3, line, cex = CX * 0.80, las = 2, adj = 0, col = INK)
     }
-    # 1. Metronome and astrochronozones (closed solid black borders)
+
+    # Exact stage-boundary positions on the astrochronozone axis from recalibrated Table 7 / Table 4
+    t7_f11 <- read.csv(file.path(TD, "Table7_biozone_durations.csv"), stringsAsFactors = FALSE)
+    ax_map <- c(T4_vis$astro_base_kyr, T4_vis$astro_top_kyr[nrow(T4_vis)])
+    ag_map <- if (all(c("age_base_Ma", "age_top_Ma") %in% names(T4_vis))) {
+      c(T4_vis$age_base_Ma, T4_vis$age_top_Ma[nrow(T4_vis)])
+    } else {
+      RECAL_AXIS_ZERO_MA + ax_map / 1000
+    }
+    age_to_ax <- function(a) stats::approx(ag_map, ax_map, xout = a, rule = 2)$y
+    y_LP_st <- age_to_ax(t7_f11$base_Ma[t7_f11$type == "stage" & grepl("^P", t7_f11$zone)][1])
+    y_JR_st <- age_to_ax(t7_f11$base_Ma[t7_f11$zone == "W. bouceki"][1])
+    y_SD_st <- age_to_ax(t7_f11$base_Ma[t7_f11$zone == "Icr. hesperius"][1])
+
+    # 0a. Series column (Ludlow, Pridoli, Lower Devonian) with left astrochronozone y-axis
     par(mar = c(0, 0, 0, 0))
     plot(NA, xlim = c(0, 1), ylim = YL, yaxs = "i", xaxs = "i", xaxt = "n", xlab = "", ylab = "", bty = "n")
     axis(2, at = seq(0, 4000, 500), col = "black", col.ticks = "black")
     mtext("astrochronozone axis (kyr; older down)", 2, 2.35, las = 0, cex = CX * 0.96)
+    rect(0, YL[1], 1, y_LP_st, col = "#4FA87D", border = "black", lwd = 0.75, xpd = NA)
+    rect(0, y_LP_st, 1, y_SD_st, col = "#74C69D", border = "black", lwd = 0.75, xpd = NA)
+    rect(0, y_SD_st, 1, YL[2], col = "#E8922D", border = "black", lwd = 0.75, xpd = NA)
+    text(0.5, (YL[1] + y_LP_st) / 2, "Ludl.", srt = 90, cex = CX * 0.72, col = "black")
+    text(0.5, (y_LP_st + y_SD_st) / 2, "Přídolí", srt = 90, cex = CX * 0.84, col = "black")
+    text(0.5, (y_SD_st + YL[2]) / 2, "L. Dev.", srt = 90, cex = CX * 0.70, col = "black")
+    box(col = "black", lwd = 0.90)
+    head("series")
+
+    # 0b. Stage column (Ludfordian, Jarovian, Radotinian, Lochkovian)
+    par(mar = c(0, 0, 0, 0))
+    plot(NA, xlim = c(0, 1), ylim = YL, yaxs = "i", xaxs = "i", axes = FALSE, xlab = "", ylab = "")
+    rect(0, YL[1], 1, y_LP_st, col = "#4FA87D", border = "black", lwd = 0.75, xpd = NA)
+    rect(0, y_LP_st, 1, y_JR_st, col = "#74C69D", border = "black", lwd = 0.75, xpd = NA)
+    rect(0, y_JR_st, 1, y_SD_st, col = "#74C69D", border = "black", lwd = 0.75, xpd = NA)
+    rect(0, y_SD_st, 1, YL[2], col = "#E8922D", border = "black", lwd = 0.75, xpd = NA)
+    text(0.5, (YL[1] + y_LP_st) / 2, "Ludf.", srt = 90, cex = CX * 0.72, col = "black")
+    text(0.5, (y_LP_st + y_JR_st) / 2, "Jarovian", srt = 90, cex = CX * 0.78, col = "black")
+    text(0.5, (y_JR_st + y_SD_st) / 2, "Radotinian", srt = 90, cex = CX * 0.82, col = "black")
+    text(0.5, (y_SD_st + YL[2]) / 2, "Lochk.", srt = 90, cex = CX * 0.72, col = "black")
+    box(col = "black", lwd = 0.90)
+    head("stage")
+
+    # 1. Metronome and astrochronozones (closed solid black borders)
+    par(mar = c(0, 0, 0, 0))
+    plot(NA, xlim = c(0, 1), ylim = YL, yaxs = "i", xaxs = "i", axes = FALSE, xlab = "", ylab = "", bty = "n")
     for (k in seq_len(nrow(T4_vis))) {
       rect(0, T4_vis$astro_top_kyr[k], 1, T4_vis$astro_base_kyr[k],
           col = if (k %% 2) "white" else "#CFDCE8", border = "black", lwd = 0.75, xpd = NA)
       m <- T4_vis$astro_centre_kyr[k]
       if (m < YL[1] - 50 && m > YL[2] + 50) {
-        text(0.42, m, sub("Prid-", "Přid-", T4_vis$zone[k]), cex = CX * 0.80, col = "black")
+        text(0.42, m, sub("Prid-", "Přid-", T4_vis$zone[k]), cex = CX * 0.78, col = "black")
       }
     }
     tt <- seq(YL[2], YL[1], 2)
@@ -19660,7 +19702,7 @@ local({
         axis(1, at = c(1, 10, 100, 1000), labels = FALSE, col = "black", col.ticks = "black")
         axis(1, at = 1, labels = "1", cex.axis = CX * 0.74, hadj = 0.05, tick = FALSE)
         axis(1, at = 1000, labels = expression(10^3), cex.axis = CX * 0.74, hadj = 0.85, tick = FALSE)
-        mtext("conodonts\nper sample", 1, 2.75, cex = CX * 0.78, adj = 0.92)
+        mtext("conodonts\nper sample", 1, 2.85, cex = CX * 0.72, adj = 0.50)
         text(260, 2640, expression("Šilal" * dot(e) ~ "low"), srt = 90, cex = CX * 0.74, adj = c(0.5, 0.5))
       } else {
         col_units(B$cono, s, "conodont zonation", tx = if (s == "Cellon") 0.34 else 0.5)
@@ -19705,7 +19747,7 @@ local({
         if (y > YL[1] || y < YL[2]) return(invisible(NULL))
         segments(xr[1], y, xr[2], y, col = col, lty = lty, lwd = lwd)
         xx <- if (side == 1) xr[1] + 0.025 * diff(xr) else xr[2] - 0.025 * diff(xr)
-        text(xx, y, txt, adj = c(if (side == 1) 0 else 1, -0.35), cex = CX * 0.60, col = col, font = font)
+        text(xx, y, txt, adj = c(if (side == 1) 0 else 1, -0.35), cex = CX * 0.54, col = col, font = font)
       }
       if (s == "Milaiciai-103") {
         lab(Am(1055.5), "FO detortus", RED, 1, 1, 1.15, 3)
@@ -19736,9 +19778,9 @@ local({
       box(col = "black", lwd = 0.85)
       axis(1, at = tks_13, cex.axis = CX * 0.80, col = "black", col.ticks = "black")
       mtext(expression(delta^13 * C[carb] ~ "(‰)"), 1, 1.85, cex = CX * 0.84)
-      at_hdr <- list(Cellon = mean(xr), `Milaiciai-103` = xr[1] + 0.34 * diff(xr), Klonk = xr[1] + 0.58 * diff(xr))[[s]]
+      at_hdr <- list(Cellon = mean(xr), `Milaiciai-103` = xr[1] + 0.34 * diff(xr), Klonk = xr[1] + 0.66 * diff(xr))[[s]]
       mtext(c(`Milaiciai-103` = "Milaičiai-103", Klonk = "Klonk core", Cellon = "Cellon")[[s]], 3, 0.45,
-          at = at_hdr, adj = 0.5, cex = CX * 0.96, font = 2, col = "black")
+          at = at_hdr, adj = 0.5, cex = CX * 0.90, font = 2, col = "black")
     }
     par(mar = c(0, 0, 0, 0))
     plot.new()
